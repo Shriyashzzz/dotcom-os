@@ -44,10 +44,9 @@ APPLESCRIPT
   fi
 fi
 
-if [[ -f "$INSTALL_DIR/dotcom-os.zsh" ]]; then
-  rm -f "$INSTALL_DIR/dotcom-os.zsh" "$INSTALL_DIR/banner.zsh" "$INSTALL_DIR/themes.zsh" \
-        "$INSTALL_DIR/command.zsh" "$INSTALL_DIR/uninstall.sh" "$PREVIOUS_FILE"
-  rmdir "$INSTALL_DIR" 2>/dev/null || true
+# Only delete the folder if it really is a dotcom.os install.
+if [[ -n "$INSTALL_DIR" && "$INSTALL_DIR" != "$HOME" && -f "$INSTALL_DIR/dotcom-os.zsh" ]]; then
+  rm -rf "$INSTALL_DIR"
   echo "✔ removed $INSTALL_DIR"
 fi
 

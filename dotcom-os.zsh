@@ -21,7 +21,9 @@ typeset -g _dotcom_dir=${${(%):-%x}:A:h}
 # ---------------------------------------------------------------------------
 
 typeset -g _dotcom_config_file=${XDG_CONFIG_HOME:-$HOME/.config}/dotcom-os/config
-typeset -ga _dotcom_config_keys=(DOTCOM_THEME DOTCOM_BANNER DOTCOM_ANIMATION DOTCOM_NAME)
+typeset -ga _dotcom_config_keys=(
+  DOTCOM_THEME DOTCOM_BANNER DOTCOM_ANIMATION DOTCOM_NAME DOTCOM_NOT_FOUND
+)
 
 _dotcom_read_config() {
   # remember which settings ~/.zshrc already chose
@@ -139,7 +141,8 @@ _dotcom_precmd() {
   p+=" %F{${c[spark]}}✦%f"
 
   if (( last_status != 0 )); then
-    p+="  %B%F{${c[error]}}✖ 404%f%b"
+    _dotcom_http_status $last_status "$_dotcom_last_cmd"
+    p+="  %B%F{${c[error]}}✖ ${reply[1]}%f%b %F{${c[error]}}${reply[2]}%f"
     if [[ -n $DOTCOM_SHOW_EXIT_CODE ]]; then
       p+=" %F{${c[dim]}}(exit ${last_status})%f"
     fi
@@ -151,8 +154,31 @@ _dotcom_precmd() {
   RPROMPT=''
 }
 
-# After `clear`, start at the very top again.
+# Turns an exit status into a web-server style code, in $reply:
+#   127 command not found  → 404 not found
+#   126 not allowed to run → 403 forbidden
+#   130 stopped with Ctrl+C → 408 timeout
+#   a failed cd, ls, cat…  → 404 not found
+#   anything else          → 500 server error
+_dotcom_http_status() {
+  local exit_status=$1 cmd=${${2## #}%% *}
+  case $exit_status in
+    127) reply=(404 'not found') ;;
+    126) reply=(403 'forbidden') ;;
+    130) reply=(408 'timeout') ;;
+    *)
+      if [[ $cmd == (cd|pushd|popd|ls|cat|less|open|source|.) ]]; then
+        reply=(404 'not found')
+      else
+        reply=(500 'server error')
+      fi
+      ;;
+  esac
+}
+
 _dotcom_preexec() {
+  typeset -g _dotcom_last_cmd=$1
+  # After `clear`, start at the very top again.
   [[ $1 == (clear|reset)* ]] && unset _dotcom_spaced
 }
 
@@ -165,6 +191,7 @@ add-zsh-hook preexec _dotcom_preexec
 
 source "$_dotcom_dir/banner.zsh"
 source "$_dotcom_dir/command.zsh"
+source "$_dotcom_dir/notfound.zsh"
 
 # Only once per shell, so `dotcom reload` doesn't replay the intro.
 if [[ -z $_dotcom_loaded ]]; then
