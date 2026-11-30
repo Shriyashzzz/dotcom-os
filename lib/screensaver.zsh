@@ -85,6 +85,14 @@ _dotcom_screensaver() {
   local -i max_frames=${DOTCOM_SS_FRAMES:-0}
   local frame key
   local -F delay=0.06
+  # Keys come from the terminal itself: when the screensaver starts on its
+  # own it runs inside the line editor, where stdin isn't the terminal.
+  local keys=''
+  if [[ -t 0 ]]; then
+    keys=stdin
+  elif { : </dev/tty } 2>/dev/null; then
+    keys=tty
+  fi
 
   # scratch state the styles share; each style uses what it needs
   local -a fx fy fz fv sx sy sv sw sn ox oy bx by grid
@@ -99,8 +107,10 @@ _dotcom_screensaver() {
       print -nP -- "$frame"
       (( tick++ ))
       (( max_frames && tick >= max_frames )) && break
-      if [[ -t 0 ]]; then
+      if [[ $keys == stdin ]]; then
         read -s -k -t $delay key && break
+      elif [[ $keys == tty ]]; then
+        read -s -k -t $delay key </dev/tty && break
       else
         _dotcom_nap $(( int(delay * 100) ))
       fi
