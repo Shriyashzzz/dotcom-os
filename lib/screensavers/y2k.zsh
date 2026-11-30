@@ -85,6 +85,9 @@ _dotcom_ss_y2k_frame() {
     rollover)
       st[t]=$(( st[t] + 1 ))
       _dotcom_ss_big_clock $y0 "00:00:00" ${c[error]}
+      # rub out the countdown's longer lines first, so nothing peeks out
+      _dotcom_ss_blank $(( y0 + 5 )) 1 $cols
+      _dotcom_ss_blank $(( y0 + 7 )) 1 $cols
       _dotcom_ss_center $(( y0 + 5 )) ${c[error]} "  January 1, 1900  "
       _dotcom_ss_center $(( y0 + 7 )) ${c[error]} "          uh oh.          "
       (( st[t] > 18 )) && { st[phase]=glitch; st[t]=0; }
