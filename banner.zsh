@@ -20,6 +20,7 @@ _dotcom_nap() {
 # The ticker line for a given Nasdaq value, padded to the box width.
 #   $1 = number, $2 = inner width of the box
 _dotcom_ticker_line() {
+  setopt localoptions no_prompt_subst
   local -A c=("${(@kv)_dotcom_color}")
   local n=$(printf '%d,%03d' $(( $1 / 1000 )) $(( $1 % 1000 )))
   local plain="dotcom.os ── Nasdaq ${n} ▲ ── status: ONLINE ✦"
@@ -29,6 +30,7 @@ _dotcom_ticker_line() {
 }
 
 _dotcom_dialup() {
+  setopt localoptions no_prompt_subst
   local -A c=("${(@kv)_dotcom_color}")
   local steps=20 i pct
 
@@ -45,6 +47,8 @@ _dotcom_dialup() {
 }
 
 _dotcom_banner() {
+  # print -P must not expand $400 or $0 below as variables
+  setopt localoptions no_prompt_subst
   [[ ${DOTCOM_BANNER:-on} == off ]] && return
   [[ -t 1 ]] || return
   # `zsh -i -c 'some command'` shouldn't get a banner
