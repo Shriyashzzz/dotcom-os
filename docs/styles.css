@@ -821,6 +821,9 @@ code {
   top: 24px;
   width: 160px;
   margin: 150px 0 0 24px;
+  /* its own layer, so scrolling past it doesn't repaint (and shimmer) it */
+  transform: translateZ(0);
+  will-change: transform;
 }
 .ad-label {
   margin: 0 0 4px;
@@ -857,6 +860,7 @@ code {
 .ad-small { margin: 0; font-size: 12px; color: var(--silver); }
 .ad-pay {
   margin: 0;
+  white-space: nowrap;
   font-family: var(--mono);
   font-weight: 700;
   font-size: 13px;
