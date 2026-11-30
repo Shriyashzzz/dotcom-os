@@ -1,0 +1,5 @@
+{
+  "name": "dotcom-os",
+  "owner": { "name": "Shriyash" },
+  "plugins": [{ "name": "dotcom-os", "source": "./claude-code" }]
+}
