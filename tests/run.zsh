@@ -64,7 +64,9 @@ refute() {
 print "\nloading"
 check "the theme loads" "version" 'print -r -- "version $DOTCOM_VERSION"'
 check "the dotcom command exists" "yes" '(( $+functions[dotcom] )) && print yes'
-check "/help works" "COMMANDS" '/help'
+check "/help works" "PICK YOUR LOOK" '/help'
+check "/help says how to pick a screensaver" "dotcom screensaver style <name>" '/help'
+check "dotcom banner lists the styles" "big pixel letters" 'dotcom banner'
 
 print "\nthemes"
 check "every built-in theme has ten hex colors" "all good" '

@@ -81,6 +81,9 @@ dotcom() {
     banner)
       if [[ $1 == style ]]; then
         _dotcom_cmd_banner_style $2
+      elif [[ -z $1 ]]; then
+        _dotcom_cmd_toggle banner
+        _dotcom_cmd_banner_style
       else
         _dotcom_cmd_toggle banner "$@"
       fi
@@ -141,47 +144,64 @@ _dotcom_cmd_help() {
   local -A c=("${(@kv)_dotcom_color}")
 
   _dotcom_help_row() {
-    print -P -- "    %F{${c[user]}}${(r:26:)1}%f%F{${c[fg]}}$2%f"
-  }
-  _dotcom_help_value() {
-    print -P -- "    %F{${c[dim]}}${(r:12:)1}%f%F{${c[text]}}${2//\%/%%}%f"
+    print -P -- "    %F{${c[user]}}${(r:34:)1}%f%F{${c[fg]}}${2//\%/%%}%f"
   }
   _dotcom_help_heading() {
     print -P -- "  %B%F{${c[dir]}}$1%f%b"
   }
+  # one thing you can pick: what it is, what it is now, the command, the choices
+  _dotcom_help_pick() {
+    [[ -n $1 ]] && print -P -- "    %B%F{${c[text]}}${(r:13:)1}%f%b %F{${c[dim]}}now:%f %F{${c[branch]}}${2//\%/%%}%f"
+    print -P -- "    ${(r:13:): } %F{${c[user]}}${3//\%/%%}%f"
+    print -P -- "    ${(r:13:): } %F{${c[dim]}}${4//\%/%%}%f"
+  }
+
+  local theme_now=$_dotcom_active_theme
+  [[ $DOTCOM_THEME == auto ]] && theme_now="auto (right now $_dotcom_active_theme)"
+  local saver_now=${DOTCOM_SCREENSAVER_STYLE:-random}
+  if [[ ${DOTCOM_SCREENSAVER:-10} == (off|0) ]]; then
+    saver_now+=", but switched off"
+  else
+    saver_now+=", after ${DOTCOM_SCREENSAVER:-10} idle minutes"
+  fi
+  local banner_now=${DOTCOM_BANNER_STYLE:-ticker}
+  [[ ${DOTCOM_BANNER:-on} == off ]] && banner_now+=", but the banner is off"
 
   print
-  print -P -- "  %F{${c[error]}}●%F{${c[dir]}}●%F{${c[branch]}}●%f %B%F{${c[user]}}dotcom.os%f%b %F{${c[spark]}}✦%f  %F{${c[dim]}}v$DOTCOM_VERSION%f"
+  print -P -- "  %F{${c[error]}}●%F{${c[dir]}}●%F{${c[branch]}}●%f %B%F{${c[user]}}dotcom.os%f%b %F{${c[spark]}}✦%f  %F{${c[dim]}}v$DOTCOM_VERSION · everything you can do%f"
   print
 
-  _dotcom_help_heading "COMMANDS"
-  _dotcom_help_row "dotcom theme"            "list the color themes"
-  _dotcom_help_row "dotcom theme <name>"     "switch theme, e.g. dotcom theme aqua-night"
-  _dotcom_help_row "dotcom theme auto"       "one theme by day, another by night"
-  _dotcom_help_row "dotcom theme create <n>" "make your own theme"
-  _dotcom_help_row "dotcom theme delete <n>" "delete one you made"
-  _dotcom_help_row "dotcom banner style"     "ticker, logo, matrix or minimal"
-  _dotcom_help_row "dotcom screensaver"      "start the screensaver now"
-  _dotcom_help_row "dotcom screensaver list" "all eight, and which one is picked"
-  _dotcom_help_row "dotcom screensaver try"  "preview one, e.g. try burn"
-  _dotcom_help_row "dotcom screensaver <min>" "idle minutes before it starts, or off"
-  _dotcom_help_row "dotcom name <name>"      "change the name in the prompt"
-  _dotcom_help_row "dotcom name --reset"     "go back to your username"
-  _dotcom_help_row "dotcom preview"          "replay the startup intro"
-  _dotcom_help_row "dotcom reload"           "reload after editing the theme files"
-  _dotcom_help_row "dotcom claude"           "your Claude usage: limits and tokens"
-  _dotcom_help_row "dotcom update"           "get the newest version"
-  _dotcom_help_row "dotcom uninstall"        "remove dotcom.os"
-  _dotcom_help_row "dotcom help  ·  /help"   "this screen"
+  _dotcom_help_heading "PICK YOUR LOOK"
+  _dotcom_help_pick "theme" "$theme_now" "dotcom theme <name>" \
+    "${#_dotcom_theme_names} themes. See them all, with previews: dotcom theme"
+  _dotcom_help_pick "banner" "$banner_now" "dotcom banner style <name>" \
+    "${(j: · :)_dotcom_banner_styles}   (replay it any time: dotcom preview)"
+  _dotcom_help_pick "screensaver" "$saver_now" "dotcom screensaver style <name>" \
+    "random · ${(j: · :)_dotcom_screensavers}"
+  _dotcom_help_pick "" "" "dotcom screensaver try <name>" \
+    "watch one right now, without picking it   (all of them: dotcom screensaver list)"
+  print
+
+  _dotcom_help_heading "MORE ABOUT THEMES"
+  _dotcom_help_row "dotcom theme auto [day] [night]" "one theme by day, another by night"
+  _dotcom_help_row "dotcom theme create <name>"      "make your own theme"
+  _dotcom_help_row "dotcom theme delete <name>"      "delete one you made"
+  _dotcom_help_row "dotcom screensaver <minutes>"    "how long before the screensaver starts (or off)"
+  _dotcom_help_row "dotcom name <name>"              "the name in the prompt (--reset for your username)"
+  print
+
+  _dotcom_help_heading "YOUR STUFF"
+  _dotcom_help_row "dotcom claude"           "your Claude limits and token usage"
+  _dotcom_help_row "dotcom stock"            "your session as a stock chart"
+  _dotcom_help_row "dotcom achievements"     "your trophy case"
+  _dotcom_help_row "dotcom webring"          "hop to your next git project (next, prev, random, list)"
   print
 
   _dotcom_help_heading "JUST FOR FUN"
   _dotcom_help_row "dotcom ipo"              "take your terminal public"
   _dotcom_help_row "dotcom y2k"              "relive midnight, December 31 1999"
   _dotcom_help_row "dotcom crash"            "the Nasdaq 1995–2002, as a chart"
-  _dotcom_help_row "dotcom stock"            "your session as a stock chart"
-  _dotcom_help_row "dotcom achievements"     "your trophy case"
-  _dotcom_help_row "dotcom webring"          "hop to your next git project (next, prev, random, list)"
+  _dotcom_help_row "dotcom screensaver"      "start the screensaver now"
   print
 
   _dotcom_help_heading "SWITCHES    dotcom <switch> on|off"
@@ -193,44 +213,24 @@ _dotcom_cmd_help() {
     else
       state="%F{${c[branch]}}on %f"
     fi
-    print -P -- "    %F{${c[user]}}${(r:12:)sw}%f$state  %F{${c[fg]}}${_dotcom_switch_desc[$sw]//\%/%%}%f"
+    print -P -- "    %F{${c[user]}}${(r:13:)sw}%f $state  %F{${c[fg]}}${_dotcom_switch_desc[$sw]//\%/%%}%f"
   done
   print
 
-  _dotcom_help_heading "RIGHT NOW"
-  if [[ $DOTCOM_THEME == auto ]]; then
-    _dotcom_help_value theme "auto, right now $_dotcom_active_theme"
-  else
-    _dotcom_help_value theme "$_dotcom_active_theme"
-  fi
-  _dotcom_help_value banner "${DOTCOM_BANNER_STYLE:-ticker} style"
-  if [[ ${DOTCOM_SCREENSAVER:-10} == (off|0) ]]; then
-    _dotcom_help_value screensaver "off"
-  else
-    _dotcom_help_value screensaver "${DOTCOM_SCREENSAVER_STYLE:-random}, after ${DOTCOM_SCREENSAVER:-10} idle minutes"
-  fi
-  if [[ -n $DOTCOM_NAME ]]; then
-    _dotcom_help_value name "$DOTCOM_NAME"
-  else
-    _dotcom_help_value name "$USERNAME (your username)"
-  fi
-  if [[ $_dotcom_color_mode == truecolor ]]; then
-    _dotcom_help_value colors "24-bit (exact)"
-  else
-    _dotcom_help_value colors "256 (closest match)"
-  fi
+  _dotcom_help_heading "UPKEEP"
+  _dotcom_help_row "dotcom update"           "get the newest version"
+  _dotcom_help_row "dotcom reload"           "reload after editing the theme files"
+  _dotcom_help_row "dotcom uninstall"        "remove dotcom.os"
+  _dotcom_help_row "dotcom help  ·  /help"   "this screen"
   print
 
-  _dotcom_help_heading "FILES"
-  _dotcom_help_value theme    "$(_dotcom_short_path $_dotcom_dir)"
-  _dotcom_help_value settings "$(_dotcom_short_path $_dotcom_config_file)"
-  print
-
+  local colors_now="256 (closest match)"
+  [[ $_dotcom_color_mode == truecolor ]] && colors_now="24-bit (exact)"
+  print -P -- "  %F{${c[dim]}}name: ${${DOTCOM_NAME:-$USERNAME}//\%/%%} · colors: $colors_now · settings: ${$(_dotcom_short_path $_dotcom_config_file)//\%/%%}%f"
   _dotcom_note "Settings in ~/.zshrc (like DOTCOM_THEME=ice) win over these commands."
-  _dotcom_note "Changing single colors and more: see the README."
   print
 
-  unfunction _dotcom_help_row _dotcom_help_value _dotcom_help_heading
+  unfunction _dotcom_help_row _dotcom_help_heading _dotcom_help_pick
 }
 
 # ---------------------------------------------------------------------------
@@ -509,14 +509,20 @@ _dotcom_cmd_banner_style() {
 
   if [[ -z $style ]]; then
     local s
+    local -A what=(
+      ticker  'the box with the Nasdaq ticker, valuation and burn rate'
+      logo    'dotcom.os in big pixel letters'
+      matrix  'a second of falling binary rain, then one line'
+      minimal 'one quiet line'
+    )
     for s in $_dotcom_banner_styles; do
       if [[ $s == $current ]]; then
-        print -P -- "  %F{${_dotcom_color[branch]}}▸%f %B$s%b"
+        print -P -- "  %F{${_dotcom_color[branch]}}▸%f %B${(r:8:)s}%b %F{${_dotcom_color[dim]}}${what[$s]}%f"
       else
-        print -r -- "    $s"
+        print -P -- "    ${(r:8:)s} %F{${_dotcom_color[dim]}}${what[$s]}%f"
       fi
     done
-    _dotcom_note "switch with: dotcom banner style <name>, see it with: dotcom preview"
+    _dotcom_note "pick one: dotcom banner style <name>   (it plays a preview right away)"
     return
   fi
 
@@ -528,7 +534,9 @@ _dotcom_cmd_banner_style() {
 
   typeset -g DOTCOM_BANNER_STYLE=$style
   _dotcom_config_set DOTCOM_BANNER_STYLE $style
-  _dotcom_ok "banner style is now $style. Run dotcom preview to see it."
+  _dotcom_ok "banner style is now $style. Here it is:"
+  DOTCOM_BANNER=on _dotcom_banner
+  [[ ${DOTCOM_BANNER:-on} == off ]] && _dotcom_note "the banner is switched off, so new windows won't show it: dotcom banner on"
   _dotcom_warn_if_preset DOTCOM_BANNER_STYLE
 }
 
@@ -560,6 +568,7 @@ _dotcom_cmd_screensaver() {
       typeset -g DOTCOM_SCREENSAVER_STYLE=$style
       _dotcom_config_set DOTCOM_SCREENSAVER_STYLE $style
       _dotcom_ok "screensaver: $style"
+      [[ $style != random ]] && _dotcom_note "watch it now: dotcom screensaver try $style"
       _dotcom_warn_if_preset DOTCOM_SCREENSAVER_STYLE
       return
       ;;
