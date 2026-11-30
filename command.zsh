@@ -11,6 +11,31 @@
 
 typeset -g DOTCOM_VERSION=1.1.0
 
+# On/off switches: `dotcom <switch> on|off`. Each maps to a setting.
+typeset -ga _dotcom_switch_order=(banner animation timer clock tidy gitstatus badges typos)
+typeset -gA _dotcom_switches=(
+  banner    DOTCOM_BANNER
+  animation DOTCOM_ANIMATION
+  timer     DOTCOM_TIMER
+  clock     DOTCOM_CLOCK
+  tidy      DOTCOM_TRANSIENT
+  gitstatus DOTCOM_GIT_STATUS
+  badges    DOTCOM_BADGES
+  typos     DOTCOM_NOT_FOUND
+)
+typeset -gA _dotcom_switch_desc=(
+  banner    'the startup banner'
+  animation 'the dial-up intro and ticker'
+  timer     '"downloaded in 42s" after slow commands'
+  clock     'the time on the right'
+  tidy      'shrink old prompts to "➜ command"'
+  gitstatus '✱ changes, ↑ to push, ↓ to pull'
+  badges    'Python env and Node version'
+  typos     '404 + "did you mean" for typos'
+)
+# switches that only matter when a window opens
+typeset -ga _dotcom_switch_on_start=(banner animation)
+
 dotcom() {
   # plain zsh options while we run, so print -P never expands $ in our text
   emulate -L zsh
@@ -21,14 +46,17 @@ dotcom() {
   case $cmd in
     help|-h|--help)      _dotcom_cmd_help ;;
     theme|themes)        _dotcom_cmd_theme "$@" ;;
-    banner)              _dotcom_cmd_toggle DOTCOM_BANNER banner "$@" ;;
-    animation|intro)     _dotcom_cmd_toggle DOTCOM_ANIMATION animation "$@" ;;
     name)                _dotcom_cmd_name "$@" ;;
     preview|replay)      DOTCOM_BANNER=on _dotcom_banner ;;
     reload)              _dotcom_cmd_reload ;;
     uninstall)           _dotcom_cmd_uninstall ;;
     version|-v|--version) print -r -- "dotcom.os $DOTCOM_VERSION" ;;
+    intro)               _dotcom_cmd_toggle animation "$@" ;;
     *)
+      if [[ -n ${_dotcom_switches[$cmd]} ]]; then
+        _dotcom_cmd_toggle $cmd "$@"
+        return
+      fi
       _dotcom_fail "unknown command: $cmd"
       print -P -- "  try %B/help%b to see what dotcom can do"
       return 1
@@ -96,8 +124,6 @@ _dotcom_cmd_help() {
   _dotcom_help_heading "COMMANDS"
   _dotcom_help_row "dotcom theme"            "list the color themes"
   _dotcom_help_row "dotcom theme <name>"     "switch theme, e.g. dotcom theme aqua-night"
-  _dotcom_help_row "dotcom banner on|off"    "show or hide the startup banner"
-  _dotcom_help_row "dotcom animation on|off" "turn the dial-up intro on or off"
   _dotcom_help_row "dotcom name <name>"      "change the name in the prompt"
   _dotcom_help_row "dotcom name --reset"     "go back to your username"
   _dotcom_help_row "dotcom preview"          "replay the startup intro"
@@ -106,10 +132,21 @@ _dotcom_cmd_help() {
   _dotcom_help_row "dotcom help  ·  /help"   "this screen"
   print
 
+  _dotcom_help_heading "SWITCHES    dotcom <switch> on|off"
+  local sw state
+  for sw in $_dotcom_switch_order; do
+    state=${(P)_dotcom_switches[$sw]:-on}
+    if [[ $state == off ]]; then
+      state="%F{${c[dim]}}off%f"
+    else
+      state="%F{${c[branch]}}on %f"
+    fi
+    print -P -- "    %F{${c[user]}}${(r:12:)sw}%f$state  %F{${c[fg]}}${_dotcom_switch_desc[$sw]//\%/%%}%f"
+  done
+  print
+
   _dotcom_help_heading "RIGHT NOW"
   _dotcom_help_value theme     "${DOTCOM_THEME:-soft-silver}"
-  _dotcom_help_value banner    "${DOTCOM_BANNER:-on}"
-  _dotcom_help_value animation "${DOTCOM_ANIMATION:-on}"
   if [[ -n $DOTCOM_NAME ]]; then
     _dotcom_help_value name "$DOTCOM_NAME"
   else
@@ -223,14 +260,15 @@ EOF
 }
 
 # ---------------------------------------------------------------------------
-# dotcom banner|animation on|off
+# dotcom <switch> on|off
 # ---------------------------------------------------------------------------
 
 _dotcom_cmd_toggle() {
-  local var=$1 label=$2 value=$3
+  local label=$1 value=$2
+  local var=${_dotcom_switches[$label]}
 
   if [[ -z $value ]]; then
-    print -r -- "$label is ${(P)var:-on}"
+    print -r -- "$label is ${(P)var:-on}: ${_dotcom_switch_desc[$label]}"
     return
   fi
 
@@ -245,7 +283,11 @@ _dotcom_cmd_toggle() {
 
   typeset -g "$var=$value"
   _dotcom_config_set $var $value
-  _dotcom_ok "$label $value, starting with your next window"
+  if (( ${_dotcom_switch_on_start[(Ie)$label]} )); then
+    _dotcom_ok "$label $value, starting with your next window"
+  else
+    _dotcom_ok "$label $value"
+  fi
   _dotcom_warn_if_preset $var
 }
 
@@ -310,13 +352,13 @@ _dotcom_cmd_uninstall() {
 # ---------------------------------------------------------------------------
 
 _dotcom_complete() {
-  local -a commands=(help theme banner animation name preview reload uninstall version)
+  local -a commands=(help theme name preview reload uninstall version $_dotcom_switch_order)
   if (( CURRENT == 2 )); then
     compadd -a commands
   else
     case $words[2] in
       theme)            compadd -a _dotcom_theme_names ;;
-      banner|animation) compadd on off ;;
+      *) (( ${_dotcom_switch_order[(Ie)$words[2]]} )) && compadd on off ;;
       name)             compadd -- --reset ;;
     esac
   fi

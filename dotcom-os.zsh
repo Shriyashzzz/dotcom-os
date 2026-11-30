@@ -7,7 +7,7 @@
 # Nothing to do for scripts and other non-interactive shells.
 [[ -o interactive ]] || return 0
 
-autoload -Uz vcs_info add-zsh-hook
+autoload -Uz add-zsh-hook
 setopt prompt_subst
 
 # Where this file lives: ~/.dotcom-os once installed, or your clone.
@@ -23,6 +23,7 @@ typeset -g _dotcom_dir=${${(%):-%x}:A:h}
 typeset -g _dotcom_config_file=${XDG_CONFIG_HOME:-$HOME/.config}/dotcom-os/config
 typeset -ga _dotcom_config_keys=(
   DOTCOM_THEME DOTCOM_BANNER DOTCOM_ANIMATION DOTCOM_NAME DOTCOM_NOT_FOUND
+  DOTCOM_TIMER DOTCOM_CLOCK DOTCOM_TRANSIENT DOTCOM_GIT_STATUS DOTCOM_BADGES
 )
 
 _dotcom_read_config() {
@@ -92,26 +93,129 @@ fi
 source "$_dotcom_dir/themes.zsh"
 _dotcom_apply_colors
 
+zmodload zsh/datetime            # $EPOCHREALTIME and strftime, for the timer and clock
+autoload -Uz add-zle-hook-widget
+
 # ---------------------------------------------------------------------------
-# Git branch
+# Git: branch, unsaved changes and "uploads"
+#
+#   ⎇ main ✱ ↑2 ↓1   = changes not committed, 2 commits to push, 1 to pull
+#
+# One `git status` call gives all of it, in $reply: branch dirty ahead behind.
+# DOTCOM_GIT_STATUS=off shows only the branch (faster in huge repos).
 # ---------------------------------------------------------------------------
 
-zstyle ':vcs_info:*' enable git
-zstyle ':vcs_info:git:*' formats       '%b'
-zstyle ':vcs_info:git:*' actionformats '%b|%a'
+_dotcom_git_info() {
+  reply=()
+  local out line head='' oid='' ab
+  local -i dirty=0 ahead=0 behind=0
+
+  if [[ ${DOTCOM_GIT_STATUS:-on} == off ]]; then
+    head=$(git symbolic-ref --quiet --short HEAD 2>/dev/null ||
+           git rev-parse --short HEAD 2>/dev/null) || return 1
+    reply=($head 0 0 0)
+    return 0
+  fi
+
+  out=$(git status --porcelain=v2 --branch 2>/dev/null) || return 1
+  for line in ${(f)out}; do
+    case $line in
+      '# branch.head '*) head=${line#\# branch.head } ;;
+      '# branch.oid '*)  oid=${line#\# branch.oid } ;;
+      '# branch.ab '*)
+        ab=${line#\# branch.ab }
+        ahead=${${ab%% *}#+}
+        behind=${${ab##* }#-}
+        ;;
+      '#'*) ;;
+      *) dirty=1 ;;
+    esac
+  done
+  [[ $head == '(detached)' ]] && head=${oid[1,7]}
+  [[ -n $head ]] || return 1
+  reply=($head $dirty $ahead $behind)
+}
+
+# ---------------------------------------------------------------------------
+# Language badges: the active Python environment, and the Node version in
+# folders with a package.json. DOTCOM_BADGES=off hides them.
+# ---------------------------------------------------------------------------
+
+export VIRTUAL_ENV_DISABLE_PROMPT=1   # we show the venv ourselves
+
+_dotcom_badges() {
+  reply=()
+  [[ ${DOTCOM_BADGES:-on} == off ]] && return
+
+  if [[ -n $VIRTUAL_ENV ]]; then
+    local venv=${VIRTUAL_ENV:t}
+    # a venv called .venv or venv is named after its project folder
+    [[ $venv == (.venv|venv|env|.env) ]] && venv=${VIRTUAL_ENV:h:t}
+    reply+=("py $venv")
+  elif [[ -n $CONDA_DEFAULT_ENV && $CONDA_DEFAULT_ENV != base ]]; then
+    reply+=("py $CONDA_DEFAULT_ENV")
+  fi
+
+  if [[ -f package.json && -n ${commands[node]} ]]; then
+    # `node -v` only runs again when a different node is on the PATH
+    if [[ $_dotcom_node_bin != ${commands[node]} ]]; then
+      typeset -g _dotcom_node_bin=${commands[node]}
+      local v=$(node -v 2>/dev/null)
+      v=${v#v}
+      typeset -g _dotcom_node_version=${v%.*}
+    fi
+    [[ -n $_dotcom_node_version ]] && reply+=("node $_dotcom_node_version")
+  fi
+}
+
+# ---------------------------------------------------------------------------
+# Download timer
+#
+#   ⏱ downloaded in 42.0s @ 56k
+#
+# Shown after any command that took DOTCOM_TIMER_MIN seconds or more (3).
+# ---------------------------------------------------------------------------
+
+_dotcom_format_duration() {
+  local -F secs=$1
+  local -i whole=$secs
+  if (( secs < 60 )); then
+    REPLY=$(printf '%.1fs' $secs)
+  elif (( whole < 3600 )); then
+    REPLY=$(printf '%dm %02ds' $(( whole / 60 )) $(( whole % 60 )))
+  else
+    REPLY=$(printf '%dh %02dm' $(( whole / 3600 )) $(( whole % 3600 / 60 )))
+  fi
+}
 
 # ---------------------------------------------------------------------------
 # Prompt
 #
-#   ●●● you » ~/Desktop » ⎇ main ✦  ✖ 404
-#   ➜
+#   ●●● you » ~/Desktop » ⎇ main ✱ ↑2 » py app ✦  ✖ 404 not found
+#   ➜                                                        2:05pm
 # ---------------------------------------------------------------------------
 
 _dotcom_precmd() {
   local last_status=$?
   local -A c=("${(@kv)_dotcom_color}")
 
-  vcs_info
+  # How long the last command took. Pressing Enter on an empty line
+  # doesn't run preexec, so nothing is timed then.
+  local -F elapsed=0
+  if (( ${_dotcom_cmd_start:-0} )); then
+    elapsed=$(( EPOCHREALTIME - _dotcom_cmd_start ))
+    typeset -gF _dotcom_cmd_start=0
+  fi
+  typeset -gF _dotcom_last_elapsed=$elapsed
+  typeset -gi _dotcom_last_status=$last_status
+
+  if [[ ${DOTCOM_TIMER:-on} != off ]] && (( elapsed >= ${DOTCOM_TIMER_MIN:-3} )); then
+    _dotcom_format_duration $elapsed
+    print -P -- "%F{${c[dim]}}⏱ downloaded in%f %F{${c[text]}}$REPLY%f %F{${c[dim]}}@ 56k%f"
+  fi
+
+  # let the extras (notifications) react to the finished command
+  (( $+functions[_dotcom_after_command] )) && _dotcom_after_command
 
   # A blank line between commands, but not above the very first prompt.
   if [[ -n $_dotcom_spaced ]]; then
@@ -130,13 +234,22 @@ _dotcom_precmd() {
   fi
   p+=" %F{${c[dim]}}»%f %F{${c[dir]}}%~%f"
 
-  if [[ -n $vcs_info_msg_0_ ]]; then
+  if _dotcom_git_info; then
     # The branch name goes in through a variable, never pasted into PROMPT,
     # so a branch called `$(something)` is shown, not run. % is doubled so
     # it isn't read as a prompt code either.
-    typeset -g _dotcom_branch=${vcs_info_msg_0_//\%/%%}
+    typeset -g _dotcom_branch=${reply[1]//\%/%%}
     p+=" %F{${c[dim]}}»%f %F{${c[branch]}}⎇ "'${_dotcom_branch}'"%f"
+    (( reply[2] )) && p+=" %F{${c[spark]}}✱%f"
+    (( reply[3] )) && p+=" %F{${c[branch]}}↑${reply[3]}%f"
+    (( reply[4] )) && p+=" %F{${c[error]}}↓${reply[4]}%f"
   fi
+
+  _dotcom_badges
+  local badge
+  for badge in $reply; do
+    p+=" %F{${c[dim]}}»%f %F{${c[text]}}${badge//\%/%%}%f"
+  done
 
   p+=" %F{${c[spark]}}✦%f"
 
@@ -150,8 +263,28 @@ _dotcom_precmd() {
 
   p+=$'\n'"%B%F{${c[arrow]}}➜%f%b "
 
+  local rp=''
+  if [[ ${DOTCOM_CLOCK:-on} != off ]]; then
+    local now
+    strftime -s now '%l:%M%p' $EPOCHSECONDS
+    rp="%F{${c[dim]}}${(L)${now## }}%f"
+  fi
+
   PROMPT=$p
+  RPROMPT=$rp
+}
+
+# ---------------------------------------------------------------------------
+# Tidy history: once you press Enter, the two-line prompt you typed on
+# shrinks to just "➜ command", so scrolling back stays clean.
+# DOTCOM_TRANSIENT=off keeps every full prompt.
+# ---------------------------------------------------------------------------
+
+_dotcom_transient() {
+  [[ ${DOTCOM_TRANSIENT:-on} == off ]] && return
+  PROMPT="%B%F{${_dotcom_color[arrow]}}➜%f%b "
   RPROMPT=''
+  zle .reset-prompt
 }
 
 # Turns an exit status into a web-server style code, in $reply:
@@ -178,12 +311,14 @@ _dotcom_http_status() {
 
 _dotcom_preexec() {
   typeset -g _dotcom_last_cmd=$1
+  typeset -gF _dotcom_cmd_start=$EPOCHREALTIME
   # After `clear`, start at the very top again.
   [[ $1 == (clear|reset)* ]] && unset _dotcom_spaced
 }
 
 add-zsh-hook precmd _dotcom_precmd
 add-zsh-hook preexec _dotcom_preexec
+add-zle-hook-widget line-finish _dotcom_transient
 
 # ---------------------------------------------------------------------------
 # Startup banner and the `dotcom` command (they live next to this file)

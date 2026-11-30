@@ -20,6 +20,11 @@ command_not_found_handler() {
   local typo=$1
   local -A c=("${(@kv)_dotcom_color}")
 
+  if [[ ${DOTCOM_NOT_FOUND:-on} == off ]]; then
+    print -r -- "zsh: command not found: $typo" >&2
+    return 127
+  fi
+
   print -P -- "%B%F{${c[error]}}✖ 404%f%b page %B${typo//\%/%%}%b not found" >&2
 
   _dotcom_guess_command $typo
