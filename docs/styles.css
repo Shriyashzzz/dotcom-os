@@ -724,8 +724,8 @@ code {
 
 /* ── the in-page ad strip (when the skyscraper doesn't fit) ───────── */
 
-.leaderboard { margin: 28px 22px 0; }
-.leader {
+.strip-spot { margin: 28px 22px 0; }
+.strip-card {
   display: grid;
   grid-template-columns: 1fr auto;
   grid-template-areas: "big cta" "small cta";
@@ -741,8 +741,8 @@ code {
   color: #fff;
   text-decoration: none;
 }
-.leader:visited, .leader:hover { color: #fff; }
-.leader-big {
+.strip-card:visited, .strip-card:hover { color: #fff; }
+.strip-big {
   grid-area: big;
   font-family: var(--display);
   font-weight: 900;
@@ -752,8 +752,8 @@ code {
   text-transform: uppercase;
   color: var(--yellow);
 }
-.leader-small { grid-area: small; font-size: 11px; color: var(--silver); }
-.leader-cta {
+.strip-small { grid-area: small; font-size: 11px; color: var(--silver); }
+.strip-cta {
   grid-area: cta;
   padding: 6px 10px;
   background: var(--yellow);
@@ -762,7 +762,7 @@ code {
   font-size: 13px;
   border: 2px outset #fff3b0;
 }
-.leader:hover .leader-cta { background: #fff0a8; }
+.strip-card:hover .strip-cta { background: #fff0a8; }
 
 /* ── footer ─────────────────────────────────────────────────────────── */
 
@@ -815,7 +815,7 @@ code {
 
 /* ── the skyscraper ad, out in the margin ───────────────────────────── */
 
-.skyscraper {
+.tower {
   grid-column: 3;
   position: sticky;
   top: 24px;
@@ -825,14 +825,14 @@ code {
   transform: translateZ(0);
   will-change: transform;
 }
-.ad-label {
+.spot-label {
   margin: 0 0 4px;
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: #3f485c;
 }
-.ad {
+.tower-card {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -846,7 +846,7 @@ code {
   border: 2px outset #3a4870;
   color: #fff;
 }
-.ad-big {
+.tower-big {
   margin: 0;
   font-family: var(--display);
   font-weight: 900;
@@ -857,8 +857,8 @@ code {
   color: var(--yellow);
   text-transform: uppercase;
 }
-.ad-small { margin: 0; font-size: 12px; color: var(--silver); }
-.ad-pay {
+.tower-small { margin: 0; font-size: 12px; color: var(--silver); }
+.tower-pay {
   margin: 0;
   white-space: nowrap;
   font-family: var(--mono);
@@ -866,7 +866,7 @@ code {
   font-size: 13px;
   color: var(--mint);
 }
-.ad-cta {
+.tower-cta {
   display: block;
   width: 100%;
   padding: 8px 0;
@@ -876,14 +876,14 @@ code {
   border: 2px outset #fff3b0;
   text-decoration: none;
 }
-.ad-cta:visited { color: var(--navy); }
-.ad-cta:hover { background: #fff0a8; color: var(--navy); }
+.tower-cta:visited { color: var(--navy); }
+.tower-cta:hover { background: #fff0a8; color: var(--navy); }
 
 @media (max-width: 1349px) {
-  .skyscraper { display: none; }
+  .tower { display: none; }
 }
 @media (min-width: 1350px) {
-  .leaderboard { display: none; }
+  .strip-spot { display: none; }
 }
 
 /* ── smaller screens ────────────────────────────────────────────────── */
@@ -902,7 +902,7 @@ code {
   .entry-wide .tile { padding: 44px 14px 16px; }
   .entry-wide .entry-text h3 { font-size: 24px; }
   .install, .investors { margin: 0 16px; }
-  .leaderboard { margin: 28px 16px 0; }
+  .strip-spot { margin: 28px 16px 0; }
   /* the crash chart stays readable on phones: it scrolls sideways */
   .window-scroll { overflow-x: auto; scrollbar-width: thin; scrollbar-color: #3a4870 var(--term); }
   .window-scroll .window-bar { position: sticky; left: 0; width: 100%; }
@@ -914,8 +914,8 @@ code {
   .saver-grid .tile { padding: 40px 12px 12px; }
   .entry-text h3 { text-wrap: balance; }
   .swipe-hint { display: block; margin: 8px 0 0; font: 700 12px var(--mono); color: var(--navy); }
-  .leader { max-width: 320px; min-height: 50px; grid-template-columns: 1fr; grid-template-areas: "big" "small" "cta"; }
-  .leader-cta { justify-self: start; margin-top: 6px; }
+  .strip-card { max-width: 320px; min-height: 50px; grid-template-columns: 1fr; grid-template-areas: "big" "small" "cta"; }
+  .strip-cta { justify-self: start; margin-top: 6px; }
   .investors { grid-template-columns: minmax(0, 1fr); }
   .bar { margin-left: 8px; margin-right: 8px; }
 }
