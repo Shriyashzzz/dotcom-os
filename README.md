@@ -1,9 +1,13 @@
 # dotcom.os
 
-[![CI](https://github.com/shriyashzzz/dotcom-os/actions/workflows/ci.yml/badge.svg)](https://github.com/shriyashzzz/dotcom-os/actions/workflows/ci.yml)
-![macOS | Linux](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-b9c8e6)
-![zsh](https://img.shields.io/badge/shell-zsh-8fb3ff)
-![license](https://img.shields.io/badge/license-MIT-9fd3a8)
+<p align="center">
+  <a href="https://github.com/shriyashzzz/dotcom-os/actions/workflows/ci.yml">
+    <img src="https://github.com/shriyashzzz/dotcom-os/actions/workflows/ci.yml/badge.svg" alt="CI" />
+  </a>
+  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux-b9c8e6" alt="macOS | Linux" />
+  <img src="https://img.shields.io/badge/shell-zsh-8fb3ff" alt="zsh" />
+  <img src="https://img.shields.io/badge/license-MIT-9fd3a8" alt="license" />
+</p>   
 
 A zsh prompt straight out of the 2000 tech boom. Dial up, check the Nasdaq, get back to work.
 
