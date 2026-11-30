@@ -181,40 +181,41 @@ export const register: Register = on => {
     const { Box, Text } = $.ui.resolve(e)
     if (e.props.maxRows < 1) return <Box />
 
-    const [user, dir, , , , dim, text] = colors
+    const user = colors[0]!
+    const dim = colors[5]!
+    const text = colors[6]!
     const five = limit('five_hour')
     const week = limit('seven_day')
     const m = market()
-    const sep = <Text color={dim}> · </Text>
+
+    // One line of text with styled pieces inside it, never separate boxes,
+    // so it can't break across rows; a narrow window cuts it with "…".
+    type Piece = { text: string; color: string; bold?: boolean }
+    const pieces: Piece[] = [{ text: '$CLAUDE ', color: user, bold: true }]
+    const add = (piece: Piece) => {
+      if (pieces.length > 1) pieces.push({ text: ' · ', color: dim })
+      pieces.push(piece)
+    }
+    add(five
+      ? { text: `5h ${five.percentUsed}% ${five.percentUsed >= 50 ? '▲' : '▴'}`, color: levelColor(five.percentUsed) }
+      : { text: '5h --', color: dim })
+    add(week ? { text: `wk ${week.percentUsed}%`, color: levelColor(week.percentUsed) } : { text: 'wk --', color: dim })
+    if (reading.context !== undefined) {
+      add({ text: `ctx ${Math.round(reading.context)}%`, color: levelColor(reading.context) })
+    }
+    if (reading.usd !== undefined) add({ text: `$${reading.usd.toFixed(2)} burned`, color: text })
+    add({ text: m.word, color: m.color, bold: true })
 
     return (
       <Box flexDirection="column">
         {e.props.text ? <Text>{e.props.text}</Text> : null}
-        <Box>
-          <Text color={user} bold>$CLAUDE</Text>
-          <Text color={dim}> </Text>
-          {five ? (
-            <Text color={levelColor(five.percentUsed)}>5h {five.percentUsed}% {five.percentUsed >= 50 ? '▲' : '▴'}</Text>
-          ) : (
-            <Text color={dim}>5h --</Text>
-          )}
-          {sep}
-          {week ? <Text color={levelColor(week.percentUsed)}>wk {week.percentUsed}%</Text> : <Text color={dim}>wk --</Text>}
-          {reading.context !== undefined ? (
-            <>
-              {sep}
-              <Text color={dir}>ctx {Math.round(reading.context)}%</Text>
-            </>
-          ) : null}
-          {reading.usd !== undefined ? (
-            <>
-              {sep}
-              <Text color={text}>${reading.usd.toFixed(2)} burned</Text>
-            </>
-          ) : null}
-          {sep}
-          <Text color={m.color} bold>{m.word}</Text>
-        </Box>
+        <Text wrap="end">
+          {pieces.map((p, i) => (
+            <Text key={String(i)} color={p.color} bold={p.bold}>
+              {p.text}
+            </Text>
+          ))}
+        </Text>
       </Box>
     )
   })
