@@ -12,10 +12,12 @@
 typeset -g DOTCOM_VERSION=1.1.0
 
 # On/off switches: `dotcom <switch> on|off`. Each maps to a setting.
-typeset -ga _dotcom_switch_order=(banner animation timer clock tidy gitstatus badges typos)
+typeset -ga _dotcom_switch_order=(banner animation headlines stats timer clock tidy gitstatus badges typos)
 typeset -gA _dotcom_switches=(
   banner    DOTCOM_BANNER
   animation DOTCOM_ANIMATION
+  headlines DOTCOM_HEADLINES
+  stats     DOTCOM_STATS
   timer     DOTCOM_TIMER
   clock     DOTCOM_CLOCK
   tidy      DOTCOM_TRANSIENT
@@ -26,6 +28,8 @@ typeset -gA _dotcom_switches=(
 typeset -gA _dotcom_switch_desc=(
   banner    'the startup banner'
   animation 'the dial-up intro and ticker'
+  headlines 'a random dot-com headline in the banner'
+  stats     'uptime and commits today in the banner'
   timer     '"downloaded in 42s" after slow commands'
   clock     'the time on the right'
   tidy      'shrink old prompts to "➜ command"'
@@ -34,7 +38,7 @@ typeset -gA _dotcom_switch_desc=(
   typos     '404 + "did you mean" for typos'
 )
 # switches that only matter when a window opens
-typeset -ga _dotcom_switch_on_start=(banner animation)
+typeset -ga _dotcom_switch_on_start=(banner animation headlines stats)
 
 dotcom() {
   # plain zsh options while we run, so print -P never expands $ in our text
@@ -52,6 +56,13 @@ dotcom() {
     uninstall)           _dotcom_cmd_uninstall ;;
     version|-v|--version) print -r -- "dotcom.os $DOTCOM_VERSION" ;;
     intro)               _dotcom_cmd_toggle animation "$@" ;;
+    banner)
+      if [[ $1 == style ]]; then
+        _dotcom_cmd_banner_style $2
+      else
+        _dotcom_cmd_toggle banner "$@"
+      fi
+      ;;
     *)
       if [[ -n ${_dotcom_switches[$cmd]} ]]; then
         _dotcom_cmd_toggle $cmd "$@"
@@ -124,6 +135,7 @@ _dotcom_cmd_help() {
   _dotcom_help_heading "COMMANDS"
   _dotcom_help_row "dotcom theme"            "list the color themes"
   _dotcom_help_row "dotcom theme <name>"     "switch theme, e.g. dotcom theme aqua-night"
+  _dotcom_help_row "dotcom banner style"     "ticker, logo, matrix or minimal"
   _dotcom_help_row "dotcom name <name>"      "change the name in the prompt"
   _dotcom_help_row "dotcom name --reset"     "go back to your username"
   _dotcom_help_row "dotcom preview"          "replay the startup intro"
@@ -147,6 +159,7 @@ _dotcom_cmd_help() {
 
   _dotcom_help_heading "RIGHT NOW"
   _dotcom_help_value theme     "${DOTCOM_THEME:-soft-silver}"
+  _dotcom_help_value banner "${DOTCOM_BANNER_STYLE:-ticker} style"
   if [[ -n $DOTCOM_NAME ]]; then
     _dotcom_help_value name "$DOTCOM_NAME"
   else
@@ -292,6 +305,39 @@ _dotcom_cmd_toggle() {
 }
 
 # ---------------------------------------------------------------------------
+# dotcom banner style [name]
+# ---------------------------------------------------------------------------
+
+_dotcom_cmd_banner_style() {
+  local style=$1
+  local current=${DOTCOM_BANNER_STYLE:-ticker}
+
+  if [[ -z $style ]]; then
+    local s
+    for s in $_dotcom_banner_styles; do
+      if [[ $s == $current ]]; then
+        print -P -- "  %F{${_dotcom_color[branch]}}▸%f %B$s%b"
+      else
+        print -r -- "    $s"
+      fi
+    done
+    _dotcom_note "switch with: dotcom banner style <name>, see it with: dotcom preview"
+    return
+  fi
+
+  if (( ! ${_dotcom_banner_styles[(Ie)$style]} )); then
+    _dotcom_fail "no banner style called \"$style\""
+    _dotcom_note "styles: ${(j:, :)_dotcom_banner_styles}"
+    return 1
+  fi
+
+  typeset -g DOTCOM_BANNER_STYLE=$style
+  _dotcom_config_set DOTCOM_BANNER_STYLE $style
+  _dotcom_ok "banner style is now $style. Run dotcom preview to see it."
+  _dotcom_warn_if_preset DOTCOM_BANNER_STYLE
+}
+
+# ---------------------------------------------------------------------------
 # dotcom name <name> | --reset
 # ---------------------------------------------------------------------------
 
@@ -360,6 +406,13 @@ _dotcom_complete() {
       theme)            compadd -a _dotcom_theme_names ;;
       *) (( ${_dotcom_switch_order[(Ie)$words[2]]} )) && compadd on off ;;
       name)             compadd -- --reset ;;
+      banner)
+        if (( CURRENT == 3 )); then
+          compadd on off style
+        elif [[ $words[3] == style ]]; then
+          compadd -a _dotcom_banner_styles
+        fi
+        ;;
     esac
   fi
 }

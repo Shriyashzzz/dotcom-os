@@ -1,14 +1,19 @@
 # dotcom.os startup banner
 #
-# Plays a short dial-up intro, then draws:
+# Four styles (DOTCOM_BANNER_STYLE, or `dotcom banner style <name>`):
 #
-#   ╭──────────────────────────────────────────────────────╮
-#   │  dotcom.os ── Nasdaq 5,048 ▲ ── status: ONLINE ✦     │
-#   │  valuation: $400,000,000   revenue: $0   burn: ████▌ │
-#   ╰──────────────────────────────────────────────────────╯
+#   ticker   the box with the Nasdaq ticker (default)
+#   logo     big block letters
+#   matrix   a second of falling binary rain
+#   minimal  one quiet line
+#
+# Every style can add a random dot-com headline (DOTCOM_HEADLINES) and a
+# line of live stats: uptime and your commits today (DOTCOM_STATS).
 #
 #   DOTCOM_BANNER=off      no banner at all
-#   DOTCOM_ANIMATION=off   banner, but no dial-up intro or ticker
+#   DOTCOM_ANIMATION=off   no dial-up intro, ticker or rain
+
+typeset -ga _dotcom_banner_styles=(ticker logo matrix minimal)
 
 # Sleep for $1 hundredths of a second without starting a process.
 # (Each `sleep` would be a new process, and Terminal shows the running
@@ -20,18 +25,87 @@ else
   _dotcom_nap() { sleep $(( $1 / 100.0 )) }
 fi
 
-# The ticker line for a given Nasdaq value, padded to the box width.
-#   $1 = number, $2 = inner width of the box
-_dotcom_ticker_line() {
-  setopt localoptions no_prompt_subst
-  local -A c=("${(@kv)_dotcom_color}")
-  local n
-  printf -v n '%d,%03d' $(( $1 / 1000 )) $(( $1 % 1000 ))
-  local plain="dotcom.os ── Nasdaq ${n} ▲ ── status: ONLINE ✦"
-  local pad=$(( $2 - 2 - ${(m)#plain} ))
+# ---------------------------------------------------------------------------
+# Headlines: one at random each time a window opens
+# ---------------------------------------------------------------------------
 
-  print -nP -- "%F{${c[dim]}}│%f  %B%F{${c[user]}}dotcom.os%f%b %F{${c[dim]}}──%f %F{${c[text]}}Nasdaq%f %B%F{${c[branch]}}${n} ▲%f%b %F{${c[dim]}}──%f status: %B%F{${c[branch]}}ONLINE%f%b %F{${c[spark]}}✦%f${(l:pad:: :)}%F{${c[dim]}}│%f"
+typeset -ga _dotcom_headlines=(
+  'Startup raises $80M to deliver socks online'
+  'Analysts: "profit" is an outdated metric'
+  'Y2K bug still not found; engineers keep looking'
+  'Website gets one million hits, zero customers'
+  'Company adds .com to its name, stock triples'
+  'CEO, 22, promises to "disrupt" the mailbox'
+  'Office installs its third ping-pong table'
+  'IPO priced at $16 opens at $97'
+  'Free pizza now the top employee benefit'
+  'Experts: the internet is "probably not a fad"'
+  'Banner ads now make up 47% of the web'
+  'Grocery site promises delivery in 10 minutes, someday'
+  'Business plan step 3 still reads "???"'
+  'Engineers paid in stock options and beanbags'
+  'Dial-up users report a busy signal, again'
+  'Webmaster adds a visitor counter, feels powerful'
+  'Portal site adds weather, horoscopes and a cat'
+  'Burn rate hits a new record; team celebrates'
+  'Domain name sells for more than a house'
+  '"Under construction" GIF wins design award'
+  'Investor funds an idea written on a napkin'
+  'Survey: 9 in 10 startups plan to "go viral"'
+  'Free email accounts now outnumber people'
+  'Analyst raises price target to "the moon"'
+  'Startup hires a Chief Synergy Officer'
+)
+
+_dotcom_headline() {
+  REPLY=''
+  [[ ${DOTCOM_HEADLINES:-on} == off ]] && return 1
+  REPLY=${_dotcom_headlines[$(( RANDOM % ${#_dotcom_headlines} + 1 ))]}
 }
+
+# ---------------------------------------------------------------------------
+# Live stats: how long the computer has been on, and commits today
+# ---------------------------------------------------------------------------
+
+_dotcom_stats() {
+  REPLY=''
+  [[ ${DOTCOM_STATS:-on} == off ]] && return 1
+
+  local boot='' up
+  if [[ $OSTYPE == darwin* ]]; then
+    boot=$(sysctl -n kern.boottime 2>/dev/null)   # { sec = 1733000000, usec = 0 } …
+    boot=${${boot#*sec = }%%,*}
+  elif [[ -r /proc/uptime ]]; then
+    up=$(</proc/uptime)
+    boot=$(( EPOCHSECONDS - ${up%%.*} ))
+  fi
+
+  local -a parts=()
+  if [[ $boot == <-> ]]; then
+    local -i s=$(( EPOCHSECONDS - boot ))
+    if (( s >= 86400 )); then
+      parts+=("online $(( s / 86400 ))d $(( s % 86400 / 3600 ))h")
+    elif (( s >= 3600 )); then
+      parts+=("online $(( s / 3600 ))h $(( s % 3600 / 60 ))m")
+    else
+      parts+=("online $(( s / 60 ))m")
+    fi
+  fi
+
+  # commits you made today, if the window opened inside a git repo
+  if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    local email=$(git config user.email 2>/dev/null)
+    local -a today=(${(f)"$(git log --since=midnight --author="$email" --format=%h 2>/dev/null)"})
+    parts+=("${#today} commit${${${#today}:#1}:+s} today")
+  fi
+
+  (( ${#parts} )) || return 1
+  REPLY=${(j: · :)parts}
+}
+
+# ---------------------------------------------------------------------------
+# The dial-up intro
+# ---------------------------------------------------------------------------
 
 _dotcom_dialup() {
   setopt localoptions no_prompt_subst
@@ -50,28 +124,209 @@ _dotcom_dialup() {
   print -n -- "\r\e[K"
 }
 
+# ---------------------------------------------------------------------------
+# Style: ticker
+#
+#   ╭──────────────────────────────────────────────────────╮
+#   │  dotcom.os ── Nasdaq 5,048 ▲ ── status: ONLINE ✦     │
+#   │  valuation: $400,000,000   revenue: $0   burn: ████▌ │
+#   │  ▸ Startup raises $80M to deliver socks online       │
+#   │  online 3d 4h · 2 commits today                      │
+#   ╰──────────────────────────────────────────────────────╯
+# ---------------------------------------------------------------------------
+
+# One row of the box. $1 = the text without colors (to measure it),
+# $2 = the same text with colors, $3 = inner width of the box.
+_dotcom_box_row() {
+  local -i pad=$(( $3 - 2 - ${(m)#1} ))
+  print -P -- "%F{${_dotcom_color[dim]}}│%f  $2${(l:pad:: :)}%F{${_dotcom_color[dim]}}│%f"
+}
+
+_dotcom_ticker_line() {
+  local -A c=("${(@kv)_dotcom_color}")
+  local n
+  printf -v n '%d,%03d' $(( $1 / 1000 )) $(( $1 % 1000 ))
+  local plain="dotcom.os ── Nasdaq ${n} ▲ ── status: ONLINE ✦"
+  local -i pad=$(( $2 - 2 - ${(m)#plain} ))
+
+  print -nP -- "%F{${c[dim]}}│%f  %B%F{${c[user]}}dotcom.os%f%b %F{${c[dim]}}──%f %F{${c[text]}}Nasdaq%f %B%F{${c[branch]}}${n} ▲%f%b %F{${c[dim]}}──%f status: %B%F{${c[branch]}}ONLINE%f%b %F{${c[spark]}}✦%f${(l:pad:: :)}%F{${c[dim]}}│%f"
+}
+
+_dotcom_style_ticker() {
+  local -A c=("${(@kv)_dotcom_color}")
+  local animate=$1 headline=$2 stats=$3
+  local line2="valuation: \$400,000,000   revenue: \$0   burn: ████▌"
+  local line1="dotcom.os ── Nasdaq 5,048 ▲ ── status: ONLINE ✦"
+
+  local -i inner=$(( ${(m)#line2} > ${(m)#line1} ? ${(m)#line2} : ${(m)#line1} ))
+  inner+=4
+
+  # Too narrow for the box: one quiet line instead.
+  if (( COLUMNS < inner + 2 )); then
+    _dotcom_style_minimal 0 "" ""
+    return
+  fi
+
+  # a long headline makes the box wider, as far as the window allows
+  if [[ -n $headline ]]; then
+    local -i room=$(( COLUMNS - 8 ))
+    (( ${(m)#headline} + 2 > room )) && headline="${headline[1,room-3]}…"
+    (( ${(m)#headline} + 6 > inner )) && inner=$(( ${(m)#headline} + 6 ))
+  fi
+
+  (( animate )) && _dotcom_dialup
+  print -P -- "%F{${c[dim]}}╭${(l:inner::─:)}╮%f"
+
+  if (( animate )); then
+    local -i f frames=16 value
+    for (( f = 0; f <= frames; f++ )); do
+      # ease out, so the number slows down as it lands
+      value=$(( 5048 - 5048 * (frames - f) ** 3 / frames ** 3 ))
+      print -n -- "\r"
+      _dotcom_ticker_line $value $inner
+      _dotcom_nap 3
+    done
+    print
+  else
+    _dotcom_ticker_line 5048 $inner
+    print
+  fi
+
+  _dotcom_box_row "$line2" "valuation: %B%F{${c[dir]}}\$400,000,000%f%b   revenue: %F{${c[dir]}}\$0%f   burn: %F{${c[error]}}████▌%f" $inner
+  if [[ -n $headline ]]; then
+    _dotcom_box_row "▸ $headline" "%F{${c[spark]}}▸%f %F{${c[text]}}${headline//\%/%%}%f" $inner
+  fi
+  if [[ -n $stats ]]; then
+    _dotcom_box_row "$stats" "%F{${c[dim]}}${stats//\%/%%}%f" $inner
+  fi
+  print -P -- "%F{${c[dim]}}╰${(l:inner::─:)}╯%f"
+}
+
+# ---------------------------------------------------------------------------
+# Style: minimal
+#
+#   dotcom.os · online ✦  ▸ Startup raises $80M to deliver socks online
+# ---------------------------------------------------------------------------
+
+_dotcom_style_minimal() {
+  local -A c=("${(@kv)_dotcom_color}")
+  local animate=$1 headline=$2 stats=$3
+  local line="%B%F{${c[user]}}dotcom.os%f%b %F{${c[dim]}}·%f %F{${c[branch]}}online%f %F{${c[spark]}}✦%f"
+  [[ -n $headline ]] && line+="  %F{${c[spark]}}▸%f %F{${c[text]}}${headline//\%/%%}%f"
+  print -P -- "$line"
+  [[ -n $stats ]] && print -P -- "%F{${c[dim]}}${stats//\%/%%}%f"
+}
+
+# ---------------------------------------------------------------------------
+# Style: logo
+# ---------------------------------------------------------------------------
+
+# Block letters, three rows each. The last row's lower half is the baseline.
+typeset -gA _dotcom_glyph1 _dotcom_glyph2 _dotcom_glyph3
+_dotcom_glyph1=(d '   █' o '    ' t ' ▄ ' c '   ' m '     ' . ' ' s '   ')
+_dotcom_glyph2=(d '▄▀▀█' o '▄▀▀▄' t '▀█▀' c '▄▀▀' m '█▀▄▀▄' . ' ' s '▄▀▀')
+_dotcom_glyph3=(d '▀▄▄█' o '▀▄▄▀' t ' █▄' c '▀▄▄' m '█ █ █' . '▄' s '▄▄▀')
+
+_dotcom_style_logo() {
+  local -A c=("${(@kv)_dotcom_color}")
+  local animate=$1 headline=$2 stats=$3
+  local word=dotcom.os
+  # one color per part of the name: dot · com · . · os
+  local -a tint=(user user user dir dir dir spark branch branch)
+
+  if (( COLUMNS < 44 )); then
+    _dotcom_style_minimal 0 "$headline" "$stats"
+    return
+  fi
+
+  (( animate )) && _dotcom_dialup
+  print
+
+  local -i row i
+  local line letter
+  for row in 1 2 3; do
+    line='  '
+    for (( i = 1; i <= ${#word}; i++ )); do
+      letter=${word[i]}
+      local glyph="_dotcom_glyph${row}[$letter]"
+      line+="%F{${c[${tint[i]}]}}${(P)glyph}%f "
+    done
+    print -P -- "$line"
+    (( animate )) && _dotcom_nap 8
+  done
+
+  print -P -- "  %F{${c[dim]}}── est. 2000 ─ Nasdaq%f %B%F{${c[branch]}}5,048 ▲%f%b %F{${c[dim]}}─ status%f %F{${c[branch]}}ONLINE%f %F{${c[spark]}}✦%f"
+  [[ -n $headline ]] && print -P -- "  %F{${c[spark]}}▸%f %F{${c[text]}}${headline//\%/%%}%f"
+  [[ -n $stats ]] && print -P -- "  %F{${c[dim]}}${stats//\%/%%}%f"
+  print
+}
+
+# ---------------------------------------------------------------------------
+# Style: matrix
+# ---------------------------------------------------------------------------
+
+_dotcom_style_matrix() {
+  local -A c=("${(@kv)_dotcom_color}")
+  local animate=$1 headline=$2 stats=$3
+
+  if (( animate )); then
+    local -i rows=6 cols=$(( COLUMNS > 72 ? 72 : COLUMNS - 1 )) frames=22 f r k
+    local chars='0101010110$#*+=<>:01'
+    local -a head
+    for (( k = 1; k <= cols; k++ )); do
+      head[k]=$(( -(RANDOM % 12) ))
+    done
+
+    for (( f = 0; f < frames; f++ )); do
+      for (( r = 1; r <= rows; r++ )); do
+        local line=''
+        for (( k = 1; k <= cols; k++ )); do
+          local -i d=$(( head[k] - r ))
+          if (( d == 0 )); then
+            line+="%F{${c[text]}}${chars[RANDOM % ${#chars} + 1]}%f"
+          elif (( d > 0 && d < 4 )); then
+            line+="%F{${c[branch]}}${chars[RANDOM % ${#chars} + 1]}%f"
+          else
+            line+=' '
+          fi
+        done
+        print -P -- "$line"
+      done
+      for (( k = 1; k <= cols; k++ )); do
+        (( head[k]++ ))
+      done
+      _dotcom_nap 5
+      print -n -- "\e[${rows}A"
+    done
+    print -n -- "\e[J"
+  fi
+
+  local who=${${DOTCOM_NAME//\%/%%}:-%n}
+  print -P -- "%F{${c[branch]}}wake up, $who…%f %F{${c[dim]}}the dot-com bubble has you.%f"
+  _dotcom_style_minimal 0 "$headline" "$stats"
+}
+
+# ---------------------------------------------------------------------------
+# The banner itself
+# ---------------------------------------------------------------------------
+
 _dotcom_banner() {
-  # print -P must not expand $400 or $0 below as variables
+  # print -P must not expand $400 or $0 as variables
   setopt localoptions no_prompt_subst
   [[ ${DOTCOM_BANNER:-on} == off ]] && return
   [[ -t 1 ]] || return
   # `zsh -i -c 'some command'` shouldn't get a banner
   [[ -n $ZSH_EXECUTION_STRING ]] && return
 
-  local -A c=("${(@kv)_dotcom_color}")
-  local line2="valuation: \$400,000,000   revenue: \$0   burn: ████▌"
-  local line1_sample="dotcom.os ── Nasdaq 5,048 ▲ ── status: ONLINE ✦"
-  local inner=$(( ${(m)#line2} > ${(m)#line1_sample} ? ${(m)#line2} : ${(m)#line1_sample} ))
-  inner=$(( inner + 4 ))
+  local style=${DOTCOM_BANNER_STYLE:-ticker}
+  (( ${_dotcom_banner_styles[(Ie)$style]} )) || style=ticker
 
-  # Too narrow for the box: one quiet line instead.
-  if (( COLUMNS < inner + 2 )); then
-    print -P -- "%B%F{${c[user]}}dotcom.os%f%b %F{${c[dim]}}·%f %F{${c[branch]}}online%f %F{${c[spark]}}✦%f"
-    return
-  fi
-
-  local animate=1
+  local -i animate=1
   [[ ${DOTCOM_ANIMATION:-on} == off ]] && animate=0
+
+  local headline='' stats=''
+  _dotcom_headline && headline=$REPLY
+  _dotcom_stats && stats=$REPLY
 
   local saved_tty
   if (( animate )); then
@@ -82,28 +337,7 @@ _dotcom_banner() {
   fi
 
   {
-    (( animate )) && _dotcom_dialup
-
-    print -P -- "%F{${c[dim]}}╭${(l:inner::─:)}╮%f"
-
-    if (( animate )); then
-      local f frames=16 value
-      for (( f = 0; f <= frames; f++ )); do
-        # ease out, so the number slows down as it lands
-        value=$(( 5048 - 5048 * (frames - f) ** 3 / frames ** 3 ))
-        print -n -- "\r"
-        _dotcom_ticker_line $value $inner
-        _dotcom_nap 3
-      done
-      print
-    else
-      _dotcom_ticker_line 5048 $inner
-      print
-    fi
-
-    local pad=$(( inner - 2 - ${(m)#line2} ))
-    print -P -- "%F{${c[dim]}}│%f  valuation: %B%F{${c[dir]}}\$400,000,000%f%b   revenue: %F{${c[dir]}}\$0%f   burn: %F{${c[error]}}████▌%f${(l:pad:: :)}%F{${c[dim]}}│%f"
-    print -P -- "%F{${c[dim]}}╰${(l:inner::─:)}╯%f"
+    _dotcom_style_$style $animate "$headline" "$stats"
   } always {
     if (( animate )); then
       print -n -- "\e[?25h"
