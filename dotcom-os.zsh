@@ -116,3 +116,9 @@ _dotcom_preexec() {
 
 add-zsh-hook precmd _dotcom_precmd
 add-zsh-hook preexec _dotcom_preexec
+
+# ---------------------------------------------------------------------------
+# Startup banner (lives next to this file)
+# ---------------------------------------------------------------------------
+
+source "${${(%):-%x}:A:h}/banner.zsh"
