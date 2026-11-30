@@ -152,6 +152,8 @@ _dotcom_cmd_help() {
   _dotcom_help_row "dotcom theme delete <n>" "delete one you made"
   _dotcom_help_row "dotcom banner style"     "ticker, logo, matrix or minimal"
   _dotcom_help_row "dotcom screensaver"      "start the screensaver now"
+  _dotcom_help_row "dotcom screensaver list" "all eight, and which one is picked"
+  _dotcom_help_row "dotcom screensaver try"  "preview one, e.g. try burn"
   _dotcom_help_row "dotcom screensaver <min>" "idle minutes before it starts, or off"
   _dotcom_help_row "dotcom name <name>"      "change the name in the prompt"
   _dotcom_help_row "dotcom name --reset"     "go back to your username"
@@ -191,7 +193,7 @@ _dotcom_cmd_help() {
   if [[ ${DOTCOM_SCREENSAVER:-10} == (off|0) ]]; then
     _dotcom_help_value screensaver "off"
   else
-    _dotcom_help_value screensaver "after ${DOTCOM_SCREENSAVER:-10} idle minutes"
+    _dotcom_help_value screensaver "${DOTCOM_SCREENSAVER_STYLE:-random}, after ${DOTCOM_SCREENSAVER:-10} idle minutes"
   fi
   if [[ -n $DOTCOM_NAME ]]; then
     _dotcom_help_value name "$DOTCOM_NAME"
@@ -495,11 +497,34 @@ _dotcom_cmd_screensaver() {
   local value=${1:-now}
   case $value in
     now|preview) _dotcom_screensaver; return ;;
+    list)        _dotcom_list_screensavers; return ;;
+    try)
+      if (( ! ${_dotcom_screensavers[(Ie)$2]} )); then
+        _dotcom_fail "no screensaver called \"$2\""
+        _dotcom_note "screensavers: ${(j:, :)_dotcom_screensavers}"
+        return 1
+      fi
+      _dotcom_screensaver $2
+      return
+      ;;
+    style)
+      local style=$2
+      if [[ $style != random ]] && (( ! ${_dotcom_screensavers[(Ie)$style]} )); then
+        _dotcom_fail "use: dotcom screensaver style <name>, or random"
+        _dotcom_note "screensavers: ${(j:, :)_dotcom_screensavers}"
+        return 1
+      fi
+      typeset -g DOTCOM_SCREENSAVER_STYLE=$style
+      _dotcom_config_set DOTCOM_SCREENSAVER_STYLE $style
+      _dotcom_ok "screensaver: $style"
+      _dotcom_warn_if_preset DOTCOM_SCREENSAVER_STYLE
+      return
+      ;;
     on)          value=10 ;;
     off|0)       value=off ;;
     <->)         ;;
     *)
-      _dotcom_fail "use: dotcom screensaver, dotcom screensaver <minutes> or dotcom screensaver off"
+      _dotcom_fail "use: dotcom screensaver [list | try <name> | style <name> | <minutes> | off]"
       return 1
       ;;
   esac
@@ -515,6 +540,22 @@ _dotcom_cmd_screensaver() {
     _dotcom_ok "screensaver starts after $value idle minutes"
   fi
   _dotcom_warn_if_preset DOTCOM_SCREENSAVER
+}
+
+_dotcom_list_screensavers() {
+  local current=${DOTCOM_SCREENSAVER_STYLE:-random} s marker
+  print
+  print -P -- "  %B%F{${_dotcom_color[dir]}}SCREENSAVERS%f%b"
+  print
+  for s in random $_dotcom_screensavers; do
+    if [[ $s == $current ]]; then marker="%F{${_dotcom_color[branch]}}▸%f"; else marker=" "; fi
+    local desc=${_dotcom_screensaver_desc[$s]:-a different one every time}
+    print -P -- "  $marker %B${(r:8:)s}%b %F{${_dotcom_color[fg]}}${desc//\%/%%}%f"
+  done
+  print
+  _dotcom_note "preview:   dotcom screensaver try <name>"
+  _dotcom_note "pick one:  dotcom screensaver style <name>"
+  print
 }
 
 # ---------------------------------------------------------------------------
@@ -637,7 +678,16 @@ _dotcom_complete() {
         ;;
       *) (( ${_dotcom_switch_order[(Ie)$words[2]]} )) && compadd on off ;;
       name)             compadd -- --reset ;;
-      screensaver)      compadd now off 5 10 15 30 ;;
+      screensaver)
+        if (( CURRENT == 3 )); then
+          compadd now list try style off 5 10 15 30
+        elif [[ $words[3] == try ]]; then
+          compadd -a _dotcom_screensavers
+        elif [[ $words[3] == style ]]; then
+          compadd random
+          compadd -a _dotcom_screensavers
+        fi
+        ;;
       banner)
         if (( CURRENT == 3 )); then
           compadd on off style

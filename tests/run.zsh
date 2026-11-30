@@ -143,6 +143,14 @@ check "banner style: minimal" "dotcom.os" "_dotcom_style_minimal 0 'A headline' 
 check "headlines are picked" "▸ A headline" '_dotcom_style_minimal 0 "A headline" ""'
 check "the crash chart draws" "NASDAQ COMPOSITE" 'DOTCOM_ANIMATION=off _dotcom_crash'
 check "the screensaver can be switched off" "screensaver off" 'dotcom screensaver off'
+check "there are eight screensavers" "8" 'print ${#_dotcom_screensavers}'
+check "screensaver list shows them" "watch the money burn" 'dotcom screensaver list'
+for saver in stars bounce burn rain tank popups y2k modem; do
+  check "screensaver runs: $saver" "done" "LINES=24 DOTCOM_SS_FRAMES=25 _dotcom_screensaver $saver >/dev/null && print done"
+done
+check "screensaver style saves" "DOTCOM_SCREENSAVER_STYLE=burn" 'dotcom screensaver style burn >/dev/null; print -r -- "$(<$XDG_CONFIG_HOME/dotcom-os/config)"'
+check "unknown screensavers are refused" "no screensaver called" 'dotcom screensaver try lava'
+check "lots of headlines" "yes" '(( ${#_dotcom_headlines} >= 70 )) && print yes'
 
 print "\ninstall"
 mkdir -p $TMP/windows-bin
