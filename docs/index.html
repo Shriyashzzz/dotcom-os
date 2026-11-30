@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>dotcom.os: your terminal, now worth $400 million</title>
+  <meta name="description" content="dotcom.os is a free zsh theme from the 2000 tech boom: a dial-up intro, web-server error codes, seven color themes and a stock crash you can run. For macOS and Linux.">
+  <meta name="theme-color" content="#0b1630">
+  <meta property="og:title" content="dotcom.os: your terminal, now worth $400 million">
+  <meta property="og:description" content="A zsh prompt straight out of the 2000 tech boom. Dial up, check the Nasdaq, get back to work.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://shriyashzzz.github.io/dotcom-os/">
+  <meta property="og:image" content="https://shriyashzzz.github.io/dotcom-os/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="desk">
+    <div class="page" id="top">
+
+      <aside class="announce" id="announce" aria-label="Announcement">
+        <p><strong>dotcom.os, Inc. files for its IPO.</strong> Valuation: $400,000,000. Revenue: $0. <a href="#investors">Read the filing</a></p>
+        <button class="announce-close" type="button" aria-label="Dismiss announcement">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </aside>
+
+      <header class="masthead">
+        <a class="logo" href="#top" aria-label="dotcom.os home">
+          <span class="logo-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="logo-word">dotcom<span class="logo-dot">.</span>os</span>
+        </a>
+        <nav class="nav" aria-label="Main">
+          <a href="#features">Features</a>
+          <a href="#themes">Themes</a>
+          <a href="#install">Install</a>
+          <a href="#investors">Investors</a>
+          <a href="https://github.com/shriyashzzz/dotcom-os">GitHub</a>
+        </nav>
+      </header>
+
+      <div class="ticker" aria-label="Market ticker (made up)">
+        <div class="ticker-track" id="ticker-track">
+          <span class="tick"><b>NASDAQ</b> 5,048 <span class="up">▲</span></span>
+          <span class="tick"><b>$DCOS</b> <span class="up">▲ 506%</span></span>
+          <span class="tick"><b>BURN RATE</b> <span class="down">████▌</span></span>
+          <span class="tick"><b>STATUS</b> ONLINE ✦</span>
+        </div>
+        <button class="ticker-toggle" type="button" id="ticker-toggle" aria-pressed="false">Pause</button>
+      </div>
+
+      <main id="main">
+
+        <section class="lead" aria-labelledby="lead-title">
+          <h1 id="lead-title">Your terminal, now worth $400&nbsp;million.</h1>
+          <p class="lead-truth">dotcom.os is a free zsh theme from the 2000 tech boom: a dial-up intro, web-server error codes, seven color themes and a stock crash you can run yourself. For macOS and Linux.</p>
+
+          <div class="install-line">
+            <label class="install-label" for="install-cmd">Install in one line</label>
+            <div class="install-row">
+              <code class="install-cmd" id="install-cmd" tabindex="0">curl -fsSL https://raw.githubusercontent.com/shriyashzzz/dotcom-os/main/get.sh | bash</code>
+              <button class="btn btn-primary copy" type="button" data-copy="#install-cmd">Copy</button>
+            </div>
+            <p class="install-alt">Paste it into Terminal, then open a new window. Prefer to read it first? <a href="https://github.com/shriyashzzz/dotcom-os">The source is on GitHub</a>.</p>
+          </div>
+        </section>
+
+        <section id="features" aria-labelledby="features-title">
+          <h2 class="bar" id="features-title">Features</h2>
+
+          <article class="entry entry-wide">
+            <figure class="tile tint-aqua">
+              <div class="window">
+                <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>shriyash — Desktop — zsh</span></div>
+                <picture>
+                  <source media="(max-width: 760px)" srcset="img/demo-mobile.gif" width="760" height="560">
+                  <img src="img/demo.gif" width="1036" height="775" alt="Recording of a terminal: a dial-up progress bar connects at 56k, a banner shows a Nasdaq ticker and a made-up headline, then commands run with the dotcom.os prompt, including a typo answered with a 404 and a suggestion.">
+                </picture>
+              </div>
+              <figcaption class="stickers" aria-hidden="true"><span>dialing up…</span><span>56.6 kbps</span></figcaption>
+            </figure>
+            <div class="entry-text">
+              <h3><a href="https://github.com/shriyashzzz/dotcom-os#features">The whole thing, in twenty seconds</a></h3>
+              <p>Every new window dials up first, connects at 56k, then shows a banner with the Nasdaq counting up to its March 2000 record and a made-up headline from the bubble. After that it gets out of your way: a two-line prompt with your folder, your git branch and the time.</p>
+            </div>
+          </article>
+
+          <article class="entry">
+            <figure class="tile tint-coral">
+              <div class="window">
+                <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh</span></div>
+                <img src="img/typos.png" width="490" height="250" loading="lazy" alt="A terminal: typing gti status prints '✖ 404 page gti not found, did you mean git status?' and a failed cd leaves '✖ 404 not found' on the prompt.">
+              </div>
+              <figcaption class="stickers" aria-hidden="true"><span>✖ 404</span><span>page not found</span></figcaption>
+            </figure>
+            <div class="entry-text">
+              <h3><a href="https://github.com/shriyashzzz/dotcom-os#reading-the-prompt">Errors, like a web server would say them</a></h3>
+              <p>A failed command leaves a status on the next prompt: <code>404 not found</code>, <code>403 forbidden</code>, <code>408 timeout</code> when you hit Ctrl+C, or <code>500 server error</code> for everything else. Mistype a command and it suggests the one you meant.</p>
+              <p class="try">Try it: <button class="chip copy" type="button" data-copy-text="gti status">gti status</button></p>
+            </div>
+          </article>
+
+          <article class="entry">
+            <figure class="tile tint-mint">
+              <div class="window">
+                <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh</span></div>
+                <img src="img/git.png" width="700" height="75" loading="lazy" alt="The prompt in a git repository: branch main, an asterisk for uncommitted changes, up arrow 2, down arrow 1, and a node 26.3 badge.">
+              </div>
+              <figcaption class="stickers" aria-hidden="true"><span>↑2 uploads</span><span>pending</span></figcaption>
+            </figure>
+            <div class="entry-text">
+              <h3><a href="https://github.com/shriyashzzz/dotcom-os#reading-the-prompt">Git, read like an upload queue</a></h3>
+              <p>Next to the branch: <code>✱</code> when you have changes you haven't committed, <code>↑2</code> for commits waiting to be pushed, <code>↓1</code> for ones to pull. Badges show your Python environment and, in JavaScript projects, the Node version. It all comes from one git call, so the prompt still draws in about 20&nbsp;ms.</p>
+            </div>
+          </article>
+
+          <article class="entry">
+            <figure class="tile tint-gold">
+              <div class="window">
+                <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh</span></div>
+                <img src="img/timer.png" width="380" height="145" loading="lazy" alt="After running sleep 3 the terminal prints: downloaded in 3.0s @ 56k.">
+              </div>
+              <figcaption class="stickers" aria-hidden="true"><span>@ 56k</span></figcaption>
+            </figure>
+            <div class="entry-text">
+              <h3><a href="https://github.com/shriyashzzz/dotcom-os#switches">A download timer for slow commands</a></h3>
+              <p>Anything that takes three seconds or more tells you how long it took, the way downloads used to: <code>⏱ downloaded in 42.0s @ 56k</code>. Leave a long build running in another app and a notification tells you when it's done.</p>
+            </div>
+          </article>
+
+          <article class="entry entry-wide">
+            <figure class="tile tint-lavender">
+              <div class="window">
+                <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh</span></div>
+                <img src="img/logo.png" width="700" height="215" loading="lazy" alt="The logo banner style: dotcom.os in big pixel letters, a line reading est. 2000, Nasdaq 5,048, status online, and a made-up headline.">
+              </div>
+              <figcaption class="stickers" aria-hidden="true"><span>est. 2000</span></figcaption>
+            </figure>
+            <div class="entry-text">
+              <h3><a href="https://github.com/shriyashzzz/dotcom-os#banner-styles">Four banners, one fake company</a></h3>
+              <p>Pick the startup banner you like: the <strong>ticker</strong> box, the big pixel <strong>logo</strong>, a second of <strong>matrix</strong> rain, or one <strong>minimal</strong> line. Each window brings a new headline from the bubble, all made up, plus your uptime and how many commits you made today.</p>
+              <p class="try">Try it: <button class="chip copy" type="button" data-copy-text="dotcom banner style logo">dotcom banner style logo</button></p>
+            </div>
+          </article>
+
+          <article class="entry entry-wide">
+            <figure class="tile tint-pink">
+              <div class="window">
+                <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh</span></div>
+                <img src="img/crash.png" width="870" height="400" loading="lazy" alt="A bar chart in the terminal titled Nasdaq Composite 1995 to 2002: green bars rise to a record of 5,048 in March 2000, then red bars fall to a bottom of 1,114 in October 2002, down 78 percent.">
+              </div>
+              <figcaption class="stickers" aria-hidden="true"><span>−78%</span><span>oops</span></figcaption>
+            </figure>
+            <div class="entry-text">
+              <h3><a href="https://github.com/shriyashzzz/dotcom-os#just-for-fun">Easter eggs, including the crash</a></h3>
+              <p><code>dotcom ipo</code> takes your terminal public with a ticker made from your name. <code>dotcom y2k</code> relives midnight on December 31, 1999. <code>dotcom crash</code> draws the Nasdaq from 1995 to 2002, from approximate quarterly closes, all the way down.</p>
+              <p class="try">Try it: <button class="chip copy" type="button" data-copy-text="dotcom crash">dotcom crash</button></p>
+            </div>
+          </article>
+
+          <article class="entry">
+            <figure class="tile tint-ice">
+              <div class="window">
+                <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh</span></div>
+                <img src="img/stars.png" width="790" height="420" loading="lazy" alt="A dark terminal filled with small flying stars and the caption: dotcom.os, press any key.">
+              </div>
+              <figcaption class="stickers" aria-hidden="true"><span>press any key</span></figcaption>
+            </figure>
+            <div class="entry-text">
+              <h3><a href="https://github.com/shriyashzzz/dotcom-os#sounds-notifications-and-the-screensaver">A screensaver, for a terminal</a></h3>
+              <p>Leave the prompt alone for ten minutes and stars fly at you. Press any key and everything comes back exactly as it was. It never starts while you're halfway through typing.</p>
+            </div>
+          </article>
+
+          <article class="entry">
+            <figure class="tile tint-tangerine">
+              <div class="window">
+                <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>dialup.wav</span></div>
+                <img src="img/dialup-wave.png" width="1400" height="220" loading="lazy" alt="The waveform of the dial-up sound: seven dial tones, a pause, a long answer tone, warbling squeals and a burst of static.">
+              </div>
+              <figcaption class="stickers" aria-hidden="true"><span>beep boop</span><span>kshhhh</span></figcaption>
+            </figure>
+            <div class="entry-text">
+              <h3><a href="https://github.com/shriyashzzz/dotcom-os#sounds-notifications-and-the-screensaver">The handshake, in sound</a></h3>
+              <p>Turn sound on and every window opens with a dial-up handshake: seven dial tones, the answer tone, the squeal and the static. Long commands finish with a small chime. Both sounds were built from plain tones, nothing sampled. Off unless you ask.</p>
+              <p class="try">Try it: <button class="chip copy" type="button" data-copy-text="dotcom sound on">dotcom sound on</button></p>
+            </div>
+          </article>
+        </section>
+
+        <section id="themes" aria-labelledby="themes-title">
+          <h2 class="bar" id="themes-title">Themes</h2>
+          <div class="themes">
+            <div class="theme-picker" role="radiogroup" aria-label="Color theme" id="theme-picker"></div>
+            <div class="theme-preview">
+              <div class="window window-live" id="theme-window">
+                <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span id="theme-title">soft-silver — zsh</span></div>
+                <pre class="term" id="theme-term" aria-live="polite"></pre>
+              </div>
+              <p class="theme-note">Switch in your terminal with <button class="chip copy" type="button" id="theme-cmd" data-copy-text="dotcom theme soft-silver">dotcom theme soft-silver</button>. In Terminal.app the window background changes too. Make your own with <code>dotcom theme create</code>, or let the clock pick with <code>dotcom theme auto</code>.</p>
+            </div>
+          </div>
+        </section>
+
+        <aside class="leaderboard" aria-label="Advertisement (a joke)">
+          <p class="ad-label">Advertisement</p>
+          <a class="leader" href="#investors">
+            <span class="leader-big">Your banner ad here</span>
+            <span class="leader-small">468 × 60 pixels · we accept stock options</span>
+            <span class="leader-cta">Click here!!</span>
+          </a>
+        </aside>
+
+        <section id="install" aria-labelledby="install-title">
+          <h2 class="bar" id="install-title">Install</h2>
+          <div class="install">
+            <div class="method">
+              <h3>The one-liner</h3>
+              <div class="cmd-row">
+                <code id="cmd-curl">curl -fsSL https://raw.githubusercontent.com/shriyashzzz/dotcom-os/main/get.sh | bash</code>
+                <button class="btn copy" type="button" data-copy="#cmd-curl">Copy</button>
+              </div>
+              <p>Downloads dotcom.os to <code>~/.local/share/dotcom-os</code> and runs the installer, which backs up your <code>~/.zshrc</code> and adds one line to it. On a Mac it offers to set up the Terminal colors too.</p>
+            </div>
+            <div class="method">
+              <h3>With git</h3>
+              <div class="cmd-row">
+                <code id="cmd-git">git clone https://github.com/shriyashzzz/dotcom-os.git &amp;&amp; cd dotcom-os &amp;&amp; ./install.sh</code>
+                <button class="btn copy" type="button" data-copy="#cmd-git">Copy</button>
+              </div>
+              <p>Same installer, from a copy you can read first. Plugin managers work too: oh-my-zsh, antidote and zinit all pick up <code>dotcom-os.plugin.zsh</code>. <a href="https://github.com/shriyashzzz/dotcom-os#with-a-plugin-manager">How</a>.</p>
+            </div>
+
+            <table class="specs">
+              <caption>System requirements</caption>
+              <tbody>
+                <tr><th scope="row">Operating system</th><td>macOS or Linux (not Windows)</td></tr>
+                <tr><th scope="row">Shell</th><td>zsh 5.7 or newer, the Mac default since Catalina</td></tr>
+                <tr><th scope="row">Optional</th><td>git, for the branch and <code>dotcom update</code></td></tr>
+                <tr><th scope="row">Modem</th><td>not required</td></tr>
+              </tbody>
+            </table>
+
+            <p class="after">Once it's in: type <code>/help</code> for every command and switch, <code>dotcom update</code> for new versions, and <code>dotcom uninstall</code> to put your old prompt back.</p>
+          </div>
+        </section>
+
+        <section id="investors" aria-labelledby="investors-title">
+          <h2 class="bar" id="investors-title">Investor Relations</h2>
+          <div class="investors">
+            <table class="financials">
+              <caption>dotcom.os, Inc. key figures <span>(unaudited, and made up)</span></caption>
+              <thead><tr><th scope="col">Metric</th><th scope="col">FY 2000</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Revenue</th><td>$0.00</td></tr>
+                <tr><th scope="row">Valuation</th><td>$400,000,000</td></tr>
+                <tr><th scope="row">Burn rate</th><td class="burn"><span aria-hidden="true">████▌</span><span class="sr">very high</span></td></tr>
+                <tr><th scope="row">Price target</th><td>the moon</td></tr>
+                <tr><th scope="row">Employees</th><td>1, plus 3 beanbags</td></tr>
+                <tr><th scope="row">Ping-pong tables</th><td>3</td></tr>
+                <tr><th scope="row">Profit</th><td>an outdated metric</td></tr>
+              </tbody>
+            </table>
+
+            <div class="press">
+              <h3>In the news</h3>
+              <p class="press-note">Headlines your terminal shows you. All made up.</p>
+              <ul class="press-list" id="press-list"></ul>
+            </div>
+
+            <p class="disclaimer"><strong>The fine print, in plain words:</strong> dotcom.os, Inc. isn't a real company and there is no stock to buy. dotcom.os is a free, open-source shell theme under the MIT license. The only real numbers on this page are about the theme itself.</p>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <nav aria-label="Footer">
+          <a href="#top">Home</a>
+          <a href="#features">Features</a>
+          <a href="#themes">Themes</a>
+          <a href="#install">Install</a>
+          <a href="#investors">Investors</a>
+          <a href="https://github.com/shriyashzzz/dotcom-os">GitHub</a>
+          <a href="https://github.com/shriyashzzz/dotcom-os/blob/main/CHANGELOG.md">Changelog</a>
+        </nav>
+        <ul class="badges" aria-label="Badges (made up)">
+          <li class="badge badge-56k"><b>56k</b><span>ready</span></li>
+          <li class="badge badge-y2k"><b>Y2K</b><span>compliant</span></li>
+          <li class="badge badge-zsh"><b>zsh</b><span>powered</span></li>
+          <li class="badge badge-best"><span>best viewed</span><b>dotcom.os</b></li>
+          <li class="badge badge-mit"><b>MIT</b><span>licensed</span></li>
+        </ul>
+        <p>© 2000–2026 dotcom.os, Inc. (not a real company) · MIT License · Version 2.0</p>
+        <p class="footer-small">Best viewed at any resolution, with any browser, on any modem.</p>
+      </footer>
+    </div>
+
+    <aside class="skyscraper" aria-label="Advertisement (a joke)">
+      <p class="ad-label">Advertisement</p>
+      <div class="ad">
+        <p class="ad-big">Your banner ad here</p>
+        <p class="ad-small">160 × 600 pixels of pure attention</p>
+        <p class="ad-pay">We accept stock options</p>
+        <a class="ad-cta" href="#investors">Click here!!</a>
+      </div>
+    </aside>
+  </div>
+
+  <p class="sr" id="copy-status" aria-live="polite"></p>
+</body>
+</html>

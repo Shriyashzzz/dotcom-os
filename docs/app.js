@@ -1,0 +1,237 @@
+// dotcom.os, Inc. — interactive bits: ticker, copy buttons, theme picker.
+
+// The same made-up headlines the terminal banner shows (banner.zsh).
+const HEADLINES = [
+  "Startup raises $80M to deliver socks online",
+  'Analysts: "profit" is an outdated metric',
+  "Y2K bug still not found; engineers keep looking",
+  "Website gets one million hits, zero customers",
+  "Company adds .com to its name, stock triples",
+  'CEO, 22, promises to "disrupt" the mailbox',
+  "Office installs its third ping-pong table",
+  "IPO priced at $16 opens at $97",
+  "Free pizza now the top employee benefit",
+  'Experts: the internet is "probably not a fad"',
+  "Banner ads now make up 47% of the web",
+  "Grocery site promises delivery in 10 minutes, someday",
+  'Business plan step 3 still reads "???"',
+  "Engineers paid in stock options and beanbags",
+  "Dial-up users report a busy signal, again",
+  "Webmaster adds a visitor counter, feels powerful",
+  "Portal site adds weather, horoscopes and a cat",
+  "Burn rate hits a new record; team celebrates",
+  "Domain name sells for more than a house",
+  '"Under construction" GIF wins design award',
+  "Investor funds an idea written on a napkin",
+  'Survey: 9 in 10 startups plan to "go viral"',
+  "Free email accounts now outnumber people",
+  'Analyst raises price target to "the moon"',
+  "Startup hires a Chief Synergy Officer",
+];
+
+// The seven built-in themes, straight from themes.zsh:
+// bg fg text dim user dir branch spark arrow error
+const THEMES = {
+  "soft-silver": ["#101624", "#a9b3c6", "#e7ecf5", "#56617a", "#b9c8e6", "#8fb3ff", "#9fd3a8", "#e8b4d8", "#8fb3ff", "#f08a8a", "quiet pastels on late-night navy"],
+  "aqua-night": ["#0b1630", "#b9c2cf", "#eef3fb", "#5d6c88", "#3fa9ff", "#ff9a2e", "#a6e22e", "#ff6ac1", "#3fa9ff", "#ff5f57", "bright aqua, tangerine and lime"],
+  "tangerine": ["#17110c", "#d9c8b4", "#fff3e2", "#7a6450", "#ff9a2e", "#ffd166", "#7bdff2", "#ff6ac1", "#ff9a2e", "#ff5f57", "warm orange and gold"],
+  "ice": ["#0c1822", "#b8cad6", "#f0f7ff", "#557080", "#7fe7ff", "#e6f1ff", "#9be38a", "#c9a7ff", "#7fe7ff", "#ff6b81", "icy cyan and lavender"],
+  "lime": ["#14171b", "#aeb6bf", "#eef2f5", "#59626d", "#a6e22e", "#eef2f5", "#3fa9ff", "#ff9a2e", "#a6e22e", "#ff5f57", "lime on neutral graphite"],
+  "sunset": ["#1a1030", "#cfc6e6", "#ffffff", "#6e6390", "#ff7bd5", "#ffb86b", "#7fe7ff", "#ffe66d", "#ff7bd5", "#ff5f87", "Y2K pink, peach and cyan"],
+  "bondi": ["#eef6f8", "#2e4a55", "#10262e", "#8aa3ab", "#00788a", "#c45f0c", "#3b7f14", "#8a4fd0", "#0095a8", "#c8322a", "light: frosty white and teal"],
+};
+
+const $ = (sel, root = document) => root.querySelector(sel);
+
+/* ── announcement bar ─────────────────────────────────────────────── */
+
+const announce = $("#announce");
+if (announce) {
+  if (localStorage.getItem("dotcom-announce") === "closed") announce.hidden = true;
+  $(".announce-close", announce).addEventListener("click", () => {
+    announce.hidden = true;
+    localStorage.setItem("dotcom-announce", "closed");
+  });
+}
+
+/* ── ticker ───────────────────────────────────────────────────────── */
+
+const track = $("#ticker-track");
+if (track) {
+  const shuffled = [...HEADLINES].sort(() => Math.random() - 0.5).slice(0, 10);
+  const fixed = [...track.children].map((el) => el.outerHTML);
+  const news = shuffled.map((h) => {
+    const span = document.createElement("span");
+    span.className = "tick news";
+    span.textContent = h;
+    return span.outerHTML;
+  });
+  // interleave market data with headlines, then run it twice for a seamless loop
+  const items = [];
+  news.forEach((n, i) => { items.push(fixed[i % fixed.length], n); });
+  const run = `<div class="ticker-run">${items.join("")}</div>`;
+  const copy = `<div class="ticker-run" aria-hidden="true">${items.join("")}</div>`;
+  track.innerHTML = `<div class="ticker-belt">${run}${copy}</div>`;
+
+  const toggle = $("#ticker-toggle");
+  toggle.addEventListener("click", () => {
+    const paused = track.parentElement.classList.toggle("paused");
+    toggle.setAttribute("aria-pressed", String(paused));
+    toggle.textContent = paused ? "Play" : "Pause";
+  });
+}
+
+/* ── press list ───────────────────────────────────────────────────── */
+
+const press = $("#press-list");
+if (press) {
+  const picks = [...HEADLINES].sort(() => Math.random() - 0.5).slice(0, 5);
+  const wires = ["Dot-Com Daily", "The Bubble Gazette", "Valuation Weekly", "Burn Rate Report", "The Synergy Times"];
+  picks.forEach((h, i) => {
+    const li = document.createElement("li");
+    li.textContent = h;
+    const small = document.createElement("small");
+    small.textContent = wires[i];
+    li.append(small);
+    press.append(li);
+  });
+}
+
+/* ── copy buttons: used things get stamped ────────────────────────── */
+
+const status = $("#copy-status");
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand("copy");
+    area.remove();
+    return ok;
+  }
+}
+
+document.addEventListener("click", async (event) => {
+  const btn = event.target.closest(".copy");
+  if (!btn) return;
+  const source = btn.dataset.copy ? $(btn.dataset.copy) : null;
+  const text = btn.dataset.copyText || (source ? source.textContent.trim() : "");
+  if (!text) return;
+
+  const ok = await copyText(text);
+  if (status) status.textContent = ok ? `Copied: ${text}` : "Couldn't copy. Select the text and copy it yourself.";
+  if (!ok) return;
+
+  btn.removeAttribute("data-stamped");
+  void btn.offsetWidth; // restart the stamp animation
+  btn.setAttribute("data-stamped", "");
+  clearTimeout(btn._stampTimer);
+  btn._stampTimer = setTimeout(() => btn.removeAttribute("data-stamped"), 1800);
+});
+
+/* ── theme picker: the prompt, drawn in each theme's real colors ──── */
+
+const picker = $("#theme-picker");
+const term = $("#theme-term");
+const win = $("#theme-window");
+const title = $("#theme-title");
+const cmd = $("#theme-cmd");
+
+function span(color, text, bold = false) {
+  const s = document.createElement("span");
+  s.style.color = color;
+  if (bold) s.className = "b";
+  s.textContent = text;
+  return s;
+}
+
+function renderTheme(name) {
+  const [bg, fg, text, dim, user, dir, branch, spark, arrow, error] = THEMES[name];
+  win.style.backgroundColor = bg;
+  term.style.color = fg;
+  title.textContent = `${name} — zsh`;
+  cmd.textContent = `dotcom theme ${name}`;
+  cmd.dataset.copyText = `dotcom theme ${name}`;
+
+  const lines = [
+    [span(arrow, "➜ ", true), span(fg, "gti status")],
+    [span(error, "✖ 404", true), span(fg, " page "), span(fg, "gti", true), span(fg, " not found")],
+    [span(dim, "  did you mean "), span(user, "git status", true), span(dim, " ?")],
+    [],
+    [span(arrow, "➜ ", true), span(fg, "sleep 42")],
+    [span(dim, "⏱ downloaded in "), span(text, "42.0s"), span(dim, " @ 56k")],
+    [],
+    [
+      span(error, "●"), span(dir, "●"), span(branch, "●"), span(fg, " "),
+      span(user, "shriyash", true), span(dim, " » "), span(dir, "~/startup"),
+      span(dim, " » "), span(branch, "⎇ main"), span(spark, " ✱"), span(branch, " ↑2"),
+      span(dim, " » "), span(text, "node 22.11"), span(spark, " ✦"),
+    ],
+    [span(arrow, "➜ ", true), span(fg, "dotcom theme " + name)],
+  ];
+
+  term.replaceChildren();
+  lines.forEach((parts, i) => {
+    parts.forEach((p) => term.append(p));
+    if (i < lines.length - 1) term.append("\n");
+  });
+
+  picker.querySelectorAll(".theme-option").forEach((opt) => {
+    const on = opt.dataset.theme === name;
+    opt.setAttribute("aria-checked", String(on));
+    opt.tabIndex = on ? 0 : -1;
+  });
+  localStorage.setItem("dotcom-theme", name);
+}
+
+if (picker) {
+  Object.entries(THEMES).forEach(([name, t]) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "theme-option";
+    btn.setAttribute("role", "radio");
+    btn.dataset.theme = name;
+
+    const sw = document.createElement("span");
+    sw.className = "swatch";
+    sw.setAttribute("aria-hidden", "true");
+    [t[0], t[4], t[5], t[6], t[7]].forEach((c) => {
+      const i = document.createElement("i");
+      i.style.background = c;
+      sw.append(i);
+    });
+
+    const label = document.createElement("span");
+    const b = document.createElement("b");
+    b.textContent = name;
+    const small = document.createElement("small");
+    small.textContent = t[10];
+    label.append(b, small);
+
+    btn.append(sw, label);
+    btn.addEventListener("click", () => renderTheme(name));
+    picker.append(btn);
+  });
+
+  // arrow keys move between themes, like any radio group
+  picker.addEventListener("keydown", (event) => {
+    const keys = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
+    if (!(event.key in keys)) return;
+    event.preventDefault();
+    const names = Object.keys(THEMES);
+    const current = names.indexOf(localStorage.getItem("dotcom-theme") || "soft-silver");
+    const next = names[(current + keys[event.key] + names.length) % names.length];
+    renderTheme(next);
+    picker.querySelector(`[data-theme="${next}"]`).focus();
+  });
+
+  const saved = localStorage.getItem("dotcom-theme");
+  renderTheme(THEMES[saved] ? saved : "soft-silver");
+}
