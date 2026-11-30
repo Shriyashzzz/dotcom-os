@@ -2,6 +2,12 @@
 
 All notable changes to dotcom.os. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- The logo banner style looked squashed. It's redrawn with a taller 5×7 pixel font: four rows high, with room between the letters.
+
 ## [2.0.0] - 2026-11-30
 
 The extremely modded release.
@@ -63,6 +69,7 @@ The extremely modded release.
 - The intro no longer starts a `sleep` process every frame, which made Terminal's title flicker.
 - The installer looks for the profile under the name Terminal gives it, `dotcom-os`.
 
+[Unreleased]: https://github.com/shriyashzzz/dotcom-os/compare/v2.0.0...HEAD
 [2.0.0]: https://github.com/shriyashzzz/dotcom-os/compare/v1.1.0...v2.0.0
 [1.1.0]: https://github.com/shriyashzzz/dotcom-os/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/shriyashzzz/dotcom-os/releases/tag/v1.0.0

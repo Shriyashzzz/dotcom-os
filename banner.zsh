@@ -221,11 +221,13 @@ _dotcom_style_minimal() {
 # Style: logo
 # ---------------------------------------------------------------------------
 
-# Block letters, three rows each. The last row's lower half is the baseline.
-typeset -gA _dotcom_glyph1 _dotcom_glyph2 _dotcom_glyph3
-_dotcom_glyph1=(d '   █' o '    ' t ' ▄ ' c '   ' m '     ' . ' ' s '   ')
-_dotcom_glyph2=(d '▄▀▀█' o '▄▀▀▄' t '▀█▀' c '▄▀▀' m '█▀▄▀▄' . ' ' s '▄▀▀')
-_dotcom_glyph3=(d '▀▄▄█' o '▀▄▄▀' t ' █▄' c '▀▄▄' m '█ █ █' . '▄' s '▄▄▀')
+# Block letters drawn from a 5×7 pixel font. Each text row holds two pixel
+# rows (▀ top, ▄ bottom, █ both), so a letter is four rows tall.
+typeset -gA _dotcom_glyph1 _dotcom_glyph2 _dotcom_glyph3 _dotcom_glyph4
+_dotcom_glyph1=(d '    █' o '     ' t ' █   ' c '     ' m '     ' . ' ' s '     ')
+_dotcom_glyph2=(d '▄▀▀▀█' o '▄▀▀▀▄' t '▀█▀▀ ' c '▄▀▀▀▀' m '█▀▄▀▄' . ' ' s '▄▀▀▀▀')
+_dotcom_glyph3=(d '█   █' o '█   █' t ' █  ▄' c '█    ' m '█ █ █' . ' ' s ' ▀▀▀▄')
+_dotcom_glyph4=(d ' ▀▀▀▀' o ' ▀▀▀ ' t '  ▀▀ ' c ' ▀▀▀▀' m '▀ ▀ ▀' . '▀' s '▀▀▀▀ ')
 
 _dotcom_style_logo() {
   local -A c=("${(@kv)_dotcom_color}")
@@ -234,7 +236,7 @@ _dotcom_style_logo() {
   # one color per part of the name: dot · com · . · os
   local -a tint=(user user user dir dir dir spark branch branch)
 
-  if (( COLUMNS < 44 )); then
+  if (( COLUMNS < 58 )); then
     _dotcom_style_minimal 0 "$headline" "$stats"
     return
   fi
@@ -244,16 +246,17 @@ _dotcom_style_logo() {
 
   local -i row i
   local line letter
-  for row in 1 2 3; do
+  for row in 1 2 3 4; do
     line='  '
     for (( i = 1; i <= ${#word}; i++ )); do
       letter=${word[i]}
       local glyph="_dotcom_glyph${row}[$letter]"
-      line+="%F{${c[${tint[i]}]}}${(P)glyph}%f "
+      line+="%F{${c[${tint[i]}]}}${(P)glyph}%f  "
     done
     print -P -- "$line"
     (( animate )) && _dotcom_nap 8
   done
+  print
 
   print -P -- "  %F{${c[dim]}}── est. 2000 ─ Nasdaq%f %B%F{${c[branch]}}5,048 ▲%f%b %F{${c[dim]}}─ status%f %F{${c[branch]}}ONLINE%f %F{${c[spark]}}✦%f"
   [[ -n $headline ]] && print -P -- "  %F{${c[spark]}}▸%f %F{${c[text]}}${headline//\%/%%}%f"
