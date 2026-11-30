@@ -36,7 +36,8 @@ fi
 
 # 1. files
 mkdir -p "$INSTALL_DIR"
-cp "$REPO_DIR/dotcom-os.zsh" "$REPO_DIR/banner.zsh" "$REPO_DIR/themes.zsh" "$INSTALL_DIR/"
+cp "$REPO_DIR/dotcom-os.zsh" "$REPO_DIR/banner.zsh" "$REPO_DIR/themes.zsh" \
+   "$REPO_DIR/command.zsh" "$REPO_DIR/uninstall.sh" "$INSTALL_DIR/"
 ok "copied theme to $INSTALL_DIR"
 
 # 2. .zshrc

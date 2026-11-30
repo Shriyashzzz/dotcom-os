@@ -164,6 +164,7 @@ add-zsh-hook preexec _dotcom_preexec
 # ---------------------------------------------------------------------------
 
 source "$_dotcom_dir/banner.zsh"
+source "$_dotcom_dir/command.zsh"
 
 # Only once per shell, so `dotcom reload` doesn't replay the intro.
 if [[ -z $_dotcom_loaded ]]; then

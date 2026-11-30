@@ -45,9 +45,18 @@ APPLESCRIPT
 fi
 
 if [[ -f "$INSTALL_DIR/dotcom-os.zsh" ]]; then
-  rm -f "$INSTALL_DIR/dotcom-os.zsh" "$INSTALL_DIR/banner.zsh" "$INSTALL_DIR/themes.zsh" "$PREVIOUS_FILE"
+  rm -f "$INSTALL_DIR/dotcom-os.zsh" "$INSTALL_DIR/banner.zsh" "$INSTALL_DIR/themes.zsh" \
+        "$INSTALL_DIR/command.zsh" "$INSTALL_DIR/uninstall.sh" "$PREVIOUS_FILE"
   rmdir "$INSTALL_DIR" 2>/dev/null || true
   echo "✔ removed $INSTALL_DIR"
+fi
+
+# Settings saved by `dotcom theme`, `dotcom banner` and so on.
+CONFIG_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/dotcom-os/config"
+if [[ -f "$CONFIG_FILE" ]]; then
+  rm -f "$CONFIG_FILE"
+  rmdir "$(dirname "$CONFIG_FILE")" 2>/dev/null || true
+  echo "✔ removed your dotcom.os settings"
 fi
 
 echo "dotcom.os is gone. Open a new terminal window to see your old prompt."
