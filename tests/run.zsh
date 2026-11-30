@@ -194,6 +194,18 @@ mkdir -p $TMP/home/ring/one $TMP/home/ring/two
 git init -q $TMP/home/ring/one && git init -q $TMP/home/ring/two
 check "webring lists your projects" "2 members" "DOTCOM_WEBRING_DIRS=$TMP/home/ring dotcom webring list"
 check "webring hops to the next one" "member 1 of 2" "DOTCOM_WEBRING_DIRS=$TMP/home/ring dotcom webring refresh >/dev/null; DOTCOM_WEBRING_DIRS=$TMP/home/ring dotcom webring next"
+check "completion offers webring actions" "next prev random" 'compadd() { print -r -- "$*"; }; words=(dotcom webring ""); CURRENT=3; _dotcom_complete'
+check "completion offers screensaver styles" "try" 'compadd() { print -r -- "$*"; }; words=(dotcom screensaver ""); CURRENT=3; _dotcom_complete'
+check "completion still offers on/off for switches" "on off" 'compadd() { print -r -- "$*"; }; words=(dotcom timer ""); CURRENT=3; _dotcom_complete'
+mkdir -p $TMP/home/ring2/three && git init -q $TMP/home/ring2/three
+check "webring follows a change of folders" "1 members" "DOTCOM_WEBRING_DIRS=$TMP/home/ring dotcom webring list >/dev/null; DOTCOM_WEBRING_DIRS=$TMP/home/ring2 dotcom webring list"
+check "webring moves on from a trailing-slash folder" "member 2 of 2" "cd $TMP/home/ring/one; DOTCOM_WEBRING_DIRS=$TMP/home/ring/ dotcom webring next"
+check "achievements save with noclobber on" "first-404" "setopt noclobber; $step; step gti 127 >/dev/null; print -r -- \"\$(<\$XDG_CONFIG_HOME/dotcom-os/achievements)\""
+print -r -- "updated=$(( $(date +%s) * 1000 ))" > $TMP/config/dotcom-os/claude-limits
+print -r -- "five_hour=85" >> $TMP/config/dotcom-os/claude-limits
+refute "no margin call while claude is off" "Margin Call" "$step; step ls 0"
+refute "Ctrl+C doesn't summon Dial" "helpful modem" "$step; step a 130; step b 130; step c 130"
+check "bottom day counts the years" "$(( $(date +%Y) - 2002 )) years late" 'DOTCOM_TODAY=10-09; _dotcom_holiday; print -r -- $REPLY'
 dotcom_reset
 
 print "\ninstall"

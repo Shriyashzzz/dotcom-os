@@ -49,13 +49,15 @@ _dotcom_load_trophies() {
 
 # Unlocks one, once, and prints the banner.
 _dotcom_unlock() {
+  emulate -L zsh
+  setopt no_prompt_subst
   [[ ${DOTCOM_ACHIEVEMENTS:-on} == off ]] && return
   [[ -n ${_dotcom_trophies[$1]} && -z ${_dotcom_unlocked[$1]} ]] || return 0
   local today
   strftime -s today '%Y-%m-%d' $EPOCHSECONDS
   _dotcom_unlocked[$1]=$today
   mkdir -p ${_dotcom_trophy_file:h}
-  print -r -- "$1 $today" >> $_dotcom_trophy_file
+  print -r -- "$1 $today" >>| $_dotcom_trophy_file
 
   local -A c=("${(@kv)_dotcom_color}")
   local -a parts=("${(@s:|:)_dotcom_trophies[$1]}")
@@ -170,7 +172,11 @@ _dotcom_holiday() {
     01-01) REPLY='Happy new millennium! The planes are flying and the ATMs work.' ;;
     03-10) REPLY='Happy Nasdaq Peak Day: 5,048.62 on March 10, 2000. It was all downhill from here.' ;;
     04-01) REPLY="April Fools: every error today is 418 I'm a teapot." ;;
-    10-09) REPLY='Nasdaq Bottom Day: 1,114 on October 9, 2002. Buy the dip, 23 years late.' ;;
+    10-09)
+      local year
+      strftime -s year '%Y' $EPOCHSECONDS
+      REPLY="Nasdaq Bottom Day: 1,114 on October 9, 2002. Buy the dip, $(( year - 2002 )) years late."
+      ;;
     *) REPLY=''; return 1 ;;
   esac
 }
@@ -189,24 +195,30 @@ typeset -g _dotcom_webring_cache=${XDG_CACHE_HOME:-$HOME/.cache}/dotcom-os/webri
 
 _dotcom_webring_sites() {
   local -a dirs=(${=DOTCOM_WEBRING_DIRS:-$HOME/Desktop $HOME/Documents $HOME/repos $HOME/Projects $HOME/projects $HOME/code $HOME/src $HOME/dev $HOME/IdeaProjects})
-  local d git_dir
+  local d git_dir key="dirs: ${dirs[*]}"
+  local -a cached
   reply=()
-  # the list is kept for a day; `dotcom webring refresh` rebuilds it
+  # the list is kept for a day, for the same folders; `dotcom webring
+  # refresh` rebuilds it
   if [[ $1 != refresh && -r $_dotcom_webring_cache ]] && \
      (( EPOCHSECONDS - $(zstat +mtime $_dotcom_webring_cache 2>/dev/null || print 0) < 86400 )); then
-    reply=(${(f)"$(<$_dotcom_webring_cache)"})
-    return
+    cached=(${(f)"$(<$_dotcom_webring_cache)"})
+    if [[ ${cached[1]} == $key ]] && (( ${#cached} > 1 )); then
+      reply=("${(@)cached[2,-1]}")
+      return
+    fi
   fi
   for d in $dirs; do
     [[ -d $d ]] || continue
     # three levels deep at most, never inside node_modules or a repo's own .git
     for git_dir in ${(f)"$(find $d -maxdepth 4 \( -name node_modules -o -name .Trash \) -prune -o -name .git -print -prune 2>/dev/null)"}; do
-      [[ -n $git_dir ]] && reply+=(${git_dir:h})
+      [[ -n $git_dir ]] && reply+=(${git_dir:h:A})
     done
   done
   reply=(${(ou)reply})
+  (( ${#reply} )) || return 0   # nothing found: don't keep an empty list
   mkdir -p ${_dotcom_webring_cache:h}
-  print -rl -- $reply > $_dotcom_webring_cache
+  print -rl -- $key $reply >| $_dotcom_webring_cache
 }
 
 _dotcom_cmd_webring() {
@@ -224,19 +236,22 @@ _dotcom_cmd_webring() {
   fi
 
   local here=$(git rev-parse --show-toplevel 2>/dev/null)
+  [[ -n $here ]] && here=${here:A}
   local -i at=${sites[(Ie)$here]} n=${#sites} to
   case $action in
     list|refresh)
       print
-      print -P -- "  %B%F{${c[dir]}}THE ${(U)${DOTCOM_NAME:-$USERNAME}} WEBRING%f%b  %F{${c[dim]}}$n members%f"
+      local ring_name=${(U)${${DOTCOM_NAME:-$USERNAME}//\%/%%}}
+      local -i width=${#n}
+      print -P -- "  %B%F{${c[dir]}}THE ${ring_name} WEBRING%f%b  %F{${c[dim]}}$n members%f"
       local s
       local -i i=0
       for s in $sites; do
         (( ++i ))
         if [[ $s == $here ]]; then
-          print -P -- "  %F{${c[spark]}}▸%f %F{${c[text]}}${(l:2:)i}. ${${s/#$HOME/~}//\%/%%}%f"
+          print -P -- "  %F{${c[spark]}}▸%f %F{${c[text]}}${(l:width:)i}. ${${s/#$HOME/~}//\%/%%}%f"
         else
-          print -P -- "    %F{${c[fg]}}${(l:2:)i}. ${${s/#$HOME/~}//\%/%%}%f"
+          print -P -- "    %F{${c[fg]}}${(l:width:)i}. ${${s/#$HOME/~}//\%/%%}%f"
         fi
       done
       print
@@ -261,16 +276,20 @@ _dotcom_cmd_webring() {
 # ---------------------------------------------------------------------------
 
 _dotcom_mods_after() {
+  emulate -L zsh
+  setopt no_prompt_subst
   local -i exit_status=$1
   local cmd=${${(z)_dotcom_last_cmd}[1]} hour
   _dotcom_session_cmds+=1
   if (( exit_status == 0 )); then
     _dotcom_fail_streak=0
     [[ $_dotcom_last_cmd == git\ commit* ]] && _dotcom_session_commits+=1
+  elif (( exit_status == 130 )); then
+    # Ctrl+C means you stopped it, not that it failed
+    _dotcom_session_ctrl_c+=1
   else
     _dotcom_fail_streak+=1
     _dotcom_session_fails+=1
-    (( exit_status == 130 )) && _dotcom_session_ctrl_c+=1
     (( exit_status == 127 )) && _dotcom_unlock first-404
     _dotcom_is_april_fools && _dotcom_unlock teapot
   fi
@@ -287,7 +306,7 @@ _dotcom_mods_after() {
     'dotcom y2k'*)   (( exit_status == 0 )) && _dotcom_unlock y2k-compliant ;;
     'dotcom crash'*) (( exit_status == 0 )) && _dotcom_unlock bubble-burst ;;
   esac
-  if (( $+functions[_dotcom_claude_read_limits] )) && _dotcom_claude_read_limits; then
+  if [[ ${DOTCOM_CLAUDE:-off} == on ]] && (( $+functions[_dotcom_claude_read_limits] )) && _dotcom_claude_read_limits; then
     (( ${${_dotcom_claude[five_hour]:-0}%%.*} >= 80 || ${${_dotcom_claude[seven_day]:-0}%%.*} >= 80 )) && _dotcom_unlock margin-call
   fi
 
