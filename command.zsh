@@ -9,7 +9,7 @@
 #   dotcom reload             reload the theme files
 #   dotcom uninstall          remove dotcom.os
 
-typeset -g DOTCOM_VERSION=1.1.0
+typeset -g DOTCOM_VERSION=2.0.0
 
 # On/off switches: `dotcom <switch> on|off`. Each maps to a setting.
 typeset -ga _dotcom_switch_order=(banner animation headlines stats timer clock tidy gitstatus badges typos sound notify)
@@ -309,9 +309,9 @@ _dotcom_list_themes() {
   if [[ $DOTCOM_THEME == auto ]]; then
     _dotcom_note "auto is on: ${DOTCOM_THEME_DAY:-soft-silver} by day, ${DOTCOM_THEME_NIGHT:-sunset} by night"
   fi
-  _dotcom_note "switch:      dotcom theme <name>"
-  _dotcom_note "by the clock: dotcom theme auto [day] [night]"
-  _dotcom_note "make one:    dotcom theme create <name>"
+  _dotcom_note "switch:        dotcom theme <name>"
+  _dotcom_note "by the clock:  dotcom theme auto [day] [night]"
+  _dotcom_note "make one:      dotcom theme create <name>"
   print
 }
 

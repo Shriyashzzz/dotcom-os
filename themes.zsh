@@ -26,7 +26,7 @@ typeset -gA _dotcom_theme_desc=(
   ice         'icy cyan and lavender, cool and calm'
   lime        'lime green on neutral graphite'
   sunset      'Y2K hot pink, peach and cyan on purple'
-  bondi       'light: frosty white and teal, like a see-through iMac-era desk'
+  bondi       'light: frosty white and teal'
 )
 
 typeset -gA _dotcom_theme_data=(

@@ -1,0 +1,67 @@
+# Changelog
+
+All notable changes to dotcom.os. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
+
+## [2.0.0] - 2026-11-30
+
+The extremely modded release.
+
+### Added
+
+- **Error codes like a web server.** Failed commands show `404 not found`, `403 forbidden`, `408 timeout` (Ctrl+C) or `500 server error` instead of always `404`.
+- **Typo suggestions.** Unknown commands answer with `✖ 404 page gti not found` and `did you mean git status ?`.
+- **Download timer.** Commands that take 3 seconds or more print `⏱ downloaded in 42.0s @ 56k`.
+- **Git status.** `✱` for uncommitted changes, `↑2` for commits to push, `↓1` for commits to pull.
+- **Clock** on the right side of the prompt.
+- **Language badges** for the active Python environment and the Node version in projects with a `package.json`.
+- **Tidy history.** Once you press Enter, the two-line prompt shrinks to `➜ command`.
+- **Banner styles:** `ticker`, `logo`, `matrix` and `minimal` (`dotcom banner style <name>`).
+- **Random headlines** from the dot-com era in the banner, all made up.
+- **Live stats** in the banner: uptime and today's commits.
+- **Easter eggs:** `dotcom ipo`, `dotcom y2k` and `dotcom crash`.
+- **Sounds** (off by default): an original dial-up sound when a window opens and a chime when a long command finishes.
+- **Notifications** when a command that took 30 seconds or more finishes while you're in another app.
+- **Screensaver.** A starfield after 10 idle minutes at an empty prompt; any key brings the screen back.
+- **Theme maker:** `dotcom theme create <name>` asks for seven colors and works out the rest.
+- **Bondi**, a light theme.
+- **Auto themes:** `dotcom theme auto [day] [night]` switches by the clock.
+- **`dotcom update`** pulls the newest version.
+- **One-line installer** (`get.sh`) and a `dotcom-os.plugin.zsh` for zsh plugin managers.
+- **Tests and CI**: 56 tests on macOS and Linux, plus shellcheck.
+- Every feature can be switched with `dotcom <switch> on|off`, and `/help` lists them all.
+
+### Changed
+
+- The git branch comes from a single `git status` call instead of `vcs_info`.
+- The uninstaller also removes saved settings and your own themes.
+
+## [1.1.0] - 2026-11-30
+
+### Added
+
+- Six color themes and `dotcom theme <name>`; in Terminal.app the window colors follow.
+- The `dotcom` command and `/help`, with tab completion.
+- Settings saved in `~/.config/dotcom-os/config`.
+- `dotcom banner`, `dotcom animation`, `dotcom name`, `dotcom preview`, `dotcom reload` and `dotcom uninstall`.
+
+### Changed
+
+- Colors are always hex. Terminals without 24-bit color get the closest of the 256 standard colors.
+
+## [1.0.0] - 2026-11-30
+
+### Added
+
+- The two-line prompt: name, folder and git branch, with `✖ 404` after a failed command.
+- The startup banner with a dial-up intro and a Nasdaq ticker.
+- A Terminal.app profile with the Soft silver colors and the Monaco font.
+- `install.sh` and `uninstall.sh`. The installer can make the profile Terminal's default and opens a themed window when it's done.
+
+### Fixed
+
+- The intro no longer starts a `sleep` process every frame, which made Terminal's title flicker.
+- The installer looks for the profile under the name Terminal gives it, `dotcom-os`.
+
+[2.0.0]: https://github.com/shriyashzzz/dotcom-os/compare/v1.1.0...v2.0.0
+[1.1.0]: https://github.com/shriyashzzz/dotcom-os/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/shriyashzzz/dotcom-os/releases/tag/v1.0.0
