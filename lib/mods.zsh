@@ -125,7 +125,7 @@ _dotcom_mascot() {
   print -P -- "%F{${c[dim]}}  ╭────╮   ╭${(l:w::─:)}╮%f"
   print -P -- "%F{${c[dim]}}  │%f%F{${c[branch]}}◉ ◉%f %F{${c[dim]}}│ ──│%f %F{${c[text]}}${say//\%/%%}%f %F{${c[dim]}}│%f"
   print -P -- "%F{${c[dim]}}  │%f%F{${c[error]}}▂▂▂▂%f%F{${c[dim]}}│   ╰${(l:w::─:)}╯%f"
-  print -P -- "%F{${c[dim]}}  ╰────╯   Dial, your helpful modem · dotcom mascot off to dismiss forever%f"
+  print -P -- "%F{${c[dim]}}  ╰────╯   Hi, I am Dial, your helpful modem · dotcom mascot off to dismiss me%f"
 }
 
 # ---------------------------------------------------------------------------
