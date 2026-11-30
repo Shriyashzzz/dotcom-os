@@ -328,6 +328,8 @@ _dotcom_banner() {
   _dotcom_headline && headline=$REPLY
   _dotcom_stats && stats=$REPLY
 
+  _dotcom_play dialup
+
   local saved_tty
   if (( animate )); then
     # hide the cursor and keystrokes while the intro plays

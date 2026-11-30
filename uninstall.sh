@@ -45,16 +45,16 @@ APPLESCRIPT
 fi
 
 # Only delete the folder if it really is a dotcom.os install.
-if [[ -n "$INSTALL_DIR" && "$INSTALL_DIR" != "$HOME" && -f "$INSTALL_DIR/dotcom-os.zsh" ]]; then
+# (never a git clone, in case DOTCOM_INSTALL_DIR points at your copy of the repo)
+if [[ -n "$INSTALL_DIR" && "$INSTALL_DIR" != "$HOME" && -f "$INSTALL_DIR/dotcom-os.zsh" && ! -e "$INSTALL_DIR/.git" ]]; then
   rm -rf "$INSTALL_DIR"
   echo "✔ removed $INSTALL_DIR"
 fi
 
 # Settings saved by `dotcom theme`, `dotcom banner` and so on.
-CONFIG_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/dotcom-os/config"
-if [[ -f "$CONFIG_FILE" ]]; then
-  rm -f "$CONFIG_FILE"
-  rmdir "$(dirname "$CONFIG_FILE")" 2>/dev/null || true
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/dotcom-os"
+if [[ -d "$CONFIG_DIR" ]]; then
+  rm -rf "$CONFIG_DIR"
   echo "✔ removed your dotcom.os settings"
 fi
 

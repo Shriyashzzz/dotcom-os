@@ -37,6 +37,8 @@ fi
 # 1. files
 mkdir -p "$INSTALL_DIR"
 cp "$REPO_DIR"/*.zsh "$REPO_DIR/uninstall.sh" "$INSTALL_DIR/"
+mkdir -p "$INSTALL_DIR/sounds"
+cp "$REPO_DIR"/sounds/*.wav "$INSTALL_DIR/sounds/"
 ok "copied theme to $INSTALL_DIR"
 
 # 2. .zshrc

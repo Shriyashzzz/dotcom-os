@@ -12,7 +12,7 @@
 typeset -g DOTCOM_VERSION=1.1.0
 
 # On/off switches: `dotcom <switch> on|off`. Each maps to a setting.
-typeset -ga _dotcom_switch_order=(banner animation headlines stats timer clock tidy gitstatus badges typos)
+typeset -ga _dotcom_switch_order=(banner animation headlines stats timer clock tidy gitstatus badges typos sound notify)
 typeset -gA _dotcom_switches=(
   banner    DOTCOM_BANNER
   animation DOTCOM_ANIMATION
@@ -24,6 +24,8 @@ typeset -gA _dotcom_switches=(
   gitstatus DOTCOM_GIT_STATUS
   badges    DOTCOM_BADGES
   typos     DOTCOM_NOT_FOUND
+  sound     DOTCOM_SOUND
+  notify    DOTCOM_NOTIFY
 )
 typeset -gA _dotcom_switch_desc=(
   banner    'the startup banner'
@@ -36,7 +38,11 @@ typeset -gA _dotcom_switch_desc=(
   gitstatus '✱ changes, ↑ to push, ↓ to pull'
   badges    'Python env and Node version'
   typos     '404 + "did you mean" for typos'
+  sound     'dial-up sound and a "done" chime'
+  notify    'notification when a long command finishes'
 )
+# switches that start out off
+typeset -gA _dotcom_switch_default=(sound off)
 # switches that only matter when a window opens
 typeset -ga _dotcom_switch_on_start=(banner animation headlines stats)
 
@@ -57,6 +63,7 @@ dotcom() {
     ipo)                 _dotcom_quietly _dotcom_ipo ;;
     y2k)                 _dotcom_quietly _dotcom_y2k ;;
     crash)               _dotcom_quietly _dotcom_crash ;;
+    screensaver)         _dotcom_cmd_screensaver "$@" ;;
     uninstall)           _dotcom_cmd_uninstall ;;
     version|-v|--version) print -r -- "dotcom.os $DOTCOM_VERSION" ;;
     intro)               _dotcom_cmd_toggle animation "$@" ;;
@@ -140,6 +147,8 @@ _dotcom_cmd_help() {
   _dotcom_help_row "dotcom theme"            "list the color themes"
   _dotcom_help_row "dotcom theme <name>"     "switch theme, e.g. dotcom theme aqua-night"
   _dotcom_help_row "dotcom banner style"     "ticker, logo, matrix or minimal"
+  _dotcom_help_row "dotcom screensaver"      "start the screensaver now"
+  _dotcom_help_row "dotcom screensaver <min>" "idle minutes before it starts, or off"
   _dotcom_help_row "dotcom name <name>"      "change the name in the prompt"
   _dotcom_help_row "dotcom name --reset"     "go back to your username"
   _dotcom_help_row "dotcom preview"          "replay the startup intro"
@@ -157,7 +166,7 @@ _dotcom_cmd_help() {
   _dotcom_help_heading "SWITCHES    dotcom <switch> on|off"
   local sw state
   for sw in $_dotcom_switch_order; do
-    state=${(P)_dotcom_switches[$sw]:-on}
+    state=${(P)_dotcom_switches[$sw]:-${_dotcom_switch_default[$sw]:-on}}
     if [[ $state == off ]]; then
       state="%F{${c[dim]}}off%f"
     else
@@ -170,6 +179,11 @@ _dotcom_cmd_help() {
   _dotcom_help_heading "RIGHT NOW"
   _dotcom_help_value theme     "${DOTCOM_THEME:-soft-silver}"
   _dotcom_help_value banner "${DOTCOM_BANNER_STYLE:-ticker} style"
+  if [[ ${DOTCOM_SCREENSAVER:-10} == (off|0) ]]; then
+    _dotcom_help_value screensaver "off"
+  else
+    _dotcom_help_value screensaver "after ${DOTCOM_SCREENSAVER:-10} idle minutes"
+  fi
   if [[ -n $DOTCOM_NAME ]]; then
     _dotcom_help_value name "$DOTCOM_NAME"
   else
@@ -291,7 +305,7 @@ _dotcom_cmd_toggle() {
   local var=${_dotcom_switches[$label]}
 
   if [[ -z $value ]]; then
-    print -r -- "$label is ${(P)var:-on}: ${_dotcom_switch_desc[$label]}"
+    print -r -- "$label is ${(P)var:-${_dotcom_switch_default[$label]:-on}}: ${_dotcom_switch_desc[$label]}"
     return
   fi
 
@@ -345,6 +359,36 @@ _dotcom_cmd_banner_style() {
   _dotcom_config_set DOTCOM_BANNER_STYLE $style
   _dotcom_ok "banner style is now $style. Run dotcom preview to see it."
   _dotcom_warn_if_preset DOTCOM_BANNER_STYLE
+}
+
+# ---------------------------------------------------------------------------
+# dotcom screensaver [now | <minutes> | on | off]
+# ---------------------------------------------------------------------------
+
+_dotcom_cmd_screensaver() {
+  local value=${1:-now}
+  case $value in
+    now|preview) _dotcom_screensaver; return ;;
+    on)          value=10 ;;
+    off|0)       value=off ;;
+    <->)         ;;
+    *)
+      _dotcom_fail "use: dotcom screensaver, dotcom screensaver <minutes> or dotcom screensaver off"
+      return 1
+      ;;
+  esac
+
+  typeset -g DOTCOM_SCREENSAVER=$value
+  _dotcom_config_set DOTCOM_SCREENSAVER $value
+  _dotcom_setup_screensaver
+  if [[ $value == off ]]; then
+    _dotcom_ok "screensaver off"
+  elif [[ -z $_dotcom_owns_tmout ]]; then
+    _dotcom_note "you already use TMOUT or TRAPALRM, so the screensaver stays out of the way."
+  else
+    _dotcom_ok "screensaver starts after $value idle minutes"
+  fi
+  _dotcom_warn_if_preset DOTCOM_SCREENSAVER
 }
 
 # ---------------------------------------------------------------------------
@@ -408,7 +452,7 @@ _dotcom_cmd_uninstall() {
 # ---------------------------------------------------------------------------
 
 _dotcom_complete() {
-  local -a commands=(help theme name preview reload uninstall version ipo y2k crash $_dotcom_switch_order)
+  local -a commands=(help theme name preview reload uninstall version ipo y2k crash screensaver $_dotcom_switch_order)
   if (( CURRENT == 2 )); then
     compadd -a commands
   else
@@ -416,6 +460,7 @@ _dotcom_complete() {
       theme)            compadd -a _dotcom_theme_names ;;
       *) (( ${_dotcom_switch_order[(Ie)$words[2]]} )) && compadd on off ;;
       name)             compadd -- --reset ;;
+      screensaver)      compadd now off 5 10 15 30 ;;
       banner)
         if (( CURRENT == 3 )); then
           compadd on off style

@@ -25,6 +25,7 @@ typeset -ga _dotcom_config_keys=(
   DOTCOM_THEME DOTCOM_BANNER DOTCOM_ANIMATION DOTCOM_NAME DOTCOM_NOT_FOUND
   DOTCOM_TIMER DOTCOM_CLOCK DOTCOM_TRANSIENT DOTCOM_GIT_STATUS DOTCOM_BADGES
   DOTCOM_BANNER_STYLE DOTCOM_HEADLINES DOTCOM_STATS
+  DOTCOM_SOUND DOTCOM_NOTIFY DOTCOM_SCREENSAVER
 )
 
 _dotcom_read_config() {
@@ -329,6 +330,8 @@ source "$_dotcom_dir/banner.zsh"
 source "$_dotcom_dir/command.zsh"
 source "$_dotcom_dir/notfound.zsh"
 source "$_dotcom_dir/extras.zsh"
+source "$_dotcom_dir/alerts.zsh"
+source "$_dotcom_dir/screensaver.zsh"
 
 # Only once per shell, so `dotcom reload` doesn't replay the intro.
 if [[ -z $_dotcom_loaded ]]; then
