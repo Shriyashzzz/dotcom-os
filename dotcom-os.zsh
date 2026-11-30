@@ -8,6 +8,7 @@
 [[ -o interactive ]] || return 0
 
 autoload -Uz add-zsh-hook
+zmodload zsh/datetime   # $EPOCHREALTIME and strftime: timer, clock, auto theme
 setopt prompt_subst
 
 # Where this file lives: ~/.dotcom-os once installed, or your clone.
@@ -25,7 +26,7 @@ typeset -ga _dotcom_config_keys=(
   DOTCOM_THEME DOTCOM_BANNER DOTCOM_ANIMATION DOTCOM_NAME DOTCOM_NOT_FOUND
   DOTCOM_TIMER DOTCOM_CLOCK DOTCOM_TRANSIENT DOTCOM_GIT_STATUS DOTCOM_BADGES
   DOTCOM_BANNER_STYLE DOTCOM_HEADLINES DOTCOM_STATS
-  DOTCOM_SOUND DOTCOM_NOTIFY DOTCOM_SCREENSAVER
+  DOTCOM_SOUND DOTCOM_NOTIFY DOTCOM_SCREENSAVER DOTCOM_THEME_DAY DOTCOM_THEME_NIGHT
 )
 
 _dotcom_read_config() {
@@ -94,8 +95,8 @@ fi
 
 source "$_dotcom_dir/themes.zsh"
 _dotcom_apply_colors
+_dotcom_sync_terminal_profile
 
-zmodload zsh/datetime            # $EPOCHREALTIME and strftime, for the timer and clock
 autoload -Uz add-zle-hook-widget
 
 # ---------------------------------------------------------------------------
@@ -199,6 +200,7 @@ _dotcom_format_duration() {
 
 _dotcom_precmd() {
   local last_status=$?
+  _dotcom_auto_theme_tick
   local -A c=("${(@kv)_dotcom_color}")
 
   # How long the last command took. Pressing Enter on an empty line
@@ -296,7 +298,8 @@ _dotcom_transient() {
 #   a failed cd, ls, cat…  → 404 not found
 #   anything else          → 500 server error
 _dotcom_http_status() {
-  local exit_status=$1 cmd=${${2## #}%% *}
+  local exit_status=$1
+  local cmd=${${(z)2}[1]}      # the first word of the command line
   case $exit_status in
     127) reply=(404 'not found') ;;
     126) reply=(403 'forbidden') ;;

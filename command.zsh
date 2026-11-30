@@ -146,6 +146,9 @@ _dotcom_cmd_help() {
   _dotcom_help_heading "COMMANDS"
   _dotcom_help_row "dotcom theme"            "list the color themes"
   _dotcom_help_row "dotcom theme <name>"     "switch theme, e.g. dotcom theme aqua-night"
+  _dotcom_help_row "dotcom theme auto"       "one theme by day, another by night"
+  _dotcom_help_row "dotcom theme create <n>" "make your own theme"
+  _dotcom_help_row "dotcom theme delete <n>" "delete one you made"
   _dotcom_help_row "dotcom banner style"     "ticker, logo, matrix or minimal"
   _dotcom_help_row "dotcom screensaver"      "start the screensaver now"
   _dotcom_help_row "dotcom screensaver <min>" "idle minutes before it starts, or off"
@@ -177,7 +180,11 @@ _dotcom_cmd_help() {
   print
 
   _dotcom_help_heading "RIGHT NOW"
-  _dotcom_help_value theme     "${DOTCOM_THEME:-soft-silver}"
+  if [[ $DOTCOM_THEME == auto ]]; then
+    _dotcom_help_value theme "auto, right now $_dotcom_active_theme"
+  else
+    _dotcom_help_value theme "$_dotcom_active_theme"
+  fi
   _dotcom_help_value banner "${DOTCOM_BANNER_STYLE:-ticker} style"
   if [[ ${DOTCOM_SCREENSAVER:-10} == (off|0) ]]; then
     _dotcom_help_value screensaver "off"
@@ -213,25 +220,30 @@ _dotcom_cmd_help() {
 # ---------------------------------------------------------------------------
 
 _dotcom_cmd_theme() {
-  if (( ! $# )); then
-    _dotcom_list_themes
-    return
-  fi
+  case $1 in
+    '')               _dotcom_list_themes ;;
+    create|new)       _dotcom_theme_create $2 ;;
+    delete|remove|rm) _dotcom_theme_delete $2 ;;
+    auto)             _dotcom_theme_auto $2 $3 ;;
+    *)                _dotcom_theme_switch $1 ;;
+  esac
+}
 
-  local theme=$1
-  if [[ -z ${_dotcom_theme_data[$theme]} ]]; then
-    _dotcom_fail "no theme called \"$theme\""
+_dotcom_check_theme_name() {
+  if [[ -z ${_dotcom_theme_data[$1]} ]]; then
+    _dotcom_fail "no theme called \"$1\""
     _dotcom_note "themes: ${(j:, :)_dotcom_theme_names}"
     return 1
   fi
+}
 
-  typeset -g DOTCOM_THEME=$theme
-  _dotcom_config_set DOTCOM_THEME $theme
-  _dotcom_apply_colors
-  _dotcom_ok "switched to $theme"
-
+# Tells Terminal.app about the new colors, or explains why the
+# background didn't change.
+_dotcom_report_window_colors() {
   if [[ $TERM_PROGRAM == Apple_Terminal ]]; then
-    if _dotcom_update_terminal_profile $theme; then
+    if _dotcom_update_terminal_profile $_dotcom_active_theme; then
+      mkdir -p ${_dotcom_config_file:h}
+      print -r -- $_dotcom_active_theme > ${_dotcom_config_file:h}/applied-theme
       _dotcom_ok "updated the window colors in Terminal's dotcom-os profile"
     else
       _dotcom_note "couldn't update Terminal's dotcom-os profile, so only the prompt changed."
@@ -240,13 +252,39 @@ _dotcom_cmd_theme() {
   else
     _dotcom_note "the prompt changed; your terminal app's own settings decide the background."
   fi
+}
 
+_dotcom_theme_switch() {
+  local theme=$1
+  _dotcom_check_theme_name $theme || return 1
+
+  typeset -g DOTCOM_THEME=$theme
+  _dotcom_config_set DOTCOM_THEME $theme
+  _dotcom_apply_colors
+  _dotcom_ok "switched to $theme"
+  _dotcom_report_window_colors
+  _dotcom_warn_if_preset DOTCOM_THEME
+}
+
+# dotcom theme auto [day] [night]
+_dotcom_theme_auto() {
+  local day=${1:-${DOTCOM_THEME_DAY:-soft-silver}}
+  local night=${2:-${DOTCOM_THEME_NIGHT:-sunset}}
+  _dotcom_check_theme_name $day || return 1
+  _dotcom_check_theme_name $night || return 1
+
+  typeset -g DOTCOM_THEME=auto DOTCOM_THEME_DAY=$day DOTCOM_THEME_NIGHT=$night
+  _dotcom_config_set DOTCOM_THEME auto
+  _dotcom_config_set DOTCOM_THEME_DAY $day
+  _dotcom_config_set DOTCOM_THEME_NIGHT $night
+  _dotcom_apply_colors
+  _dotcom_ok "auto: $day from ${DOTCOM_DAY_STARTS:-7}:00, $night from ${DOTCOM_NIGHT_STARTS:-18}:00 (right now: $_dotcom_active_theme)"
+  _dotcom_report_window_colors
   _dotcom_warn_if_preset DOTCOM_THEME
 }
 
 _dotcom_list_themes() {
-  local current=${DOTCOM_THEME:-soft-silver}
-  local theme marker
+  local theme marker desc
   local -a v
 
   print
@@ -256,44 +294,130 @@ _dotcom_list_themes() {
   for theme in $_dotcom_theme_names; do
     v=(${=_dotcom_theme_data[$theme]})
     # bg fg text dim user dir branch spark arrow error
-    if [[ $theme == $current ]]; then
+    if [[ $theme == $_dotcom_active_theme ]]; then
       marker="%F{${_dotcom_color[branch]}}▸%f"
     else
       marker=" "
     fi
-    print -P -- "  $marker %B${(r:12:)theme}%b %K{$v[1]} %F{$v[10]}●%F{$v[6]}●%F{$v[7]}●%f %B%F{$v[5]}you%f%b %F{$v[4]}»%f %F{$v[6]}~/code%f %F{$v[4]}»%f %F{$v[7]}⎇ main%f %F{$v[8]}✦%f %k  %F{${_dotcom_color[dim]}}${_dotcom_theme_desc[$theme]}%f"
+    desc=${_dotcom_theme_desc[$theme]//\%/%%}
+    print -P -- "  $marker %B${(r:12:)theme}%b %K{$v[1]} %F{$v[10]}●%F{$v[6]}●%F{$v[7]}●%f %B%F{$v[5]}you%f%b %F{$v[4]}»%f %F{$v[6]}~/code%f %F{$v[4]}»%f %F{$v[7]}⎇ main%f %F{$v[8]}✦%f %k  %F{${_dotcom_color[dim]}}$desc%f"
   done
 
   print
-  _dotcom_note "switch with: dotcom theme <name>"
+  if [[ $DOTCOM_THEME == auto ]]; then
+    _dotcom_note "auto is on: ${DOTCOM_THEME_DAY:-soft-silver} by day, ${DOTCOM_THEME_NIGHT:-sunset} by night"
+  fi
+  _dotcom_note "switch:      dotcom theme <name>"
+  _dotcom_note "by the clock: dotcom theme auto [day] [night]"
+  _dotcom_note "make one:    dotcom theme create <name>"
   print
 }
 
-# Terminal.app wants colors as three numbers from 0 to 65535.
-_dotcom_hex_to_applescript() {
-  local h=${1#\#}
-  print -r -- "$(( 16#${h[1,2]} * 257 )), $(( 16#${h[3,4]} * 257 )), $(( 16#${h[5,6]} * 257 ))"
+# dotcom theme create <name>: asks for seven colors, works out the rest.
+_dotcom_theme_create() {
+  local name=$1
+  if [[ -z $name ]]; then
+    _dotcom_fail "give it a name: dotcom theme create <name>"
+    return 1
+  fi
+  if ! _dotcom_valid_theme_name $name; then
+    _dotcom_fail "use lowercase letters, numbers and dashes, up to 24"
+    return 1
+  fi
+  if (( ${_dotcom_builtin_themes[(Ie)$name]} )) || [[ $name == auto ]]; then
+    _dotcom_fail "\"$name\" is taken by a built-in theme"
+    return 1
+  fi
+
+  local -a v=(${=_dotcom_theme_data[$_dotcom_active_theme]})
+  local -A pick=(bg $v[1] fg $v[2] user $v[5] dir $v[6] branch $v[7] spark $v[8] error $v[10])
+  local -a order=(bg fg user dir branch spark error)
+  local -A label=(
+    bg     'background'
+    fg     'normal text'
+    user   'your name'
+    dir    'the folder'
+    branch 'git branch'
+    spark  'the ✦ accent'
+    error  'errors'
+  )
+
+  print
+  print -P -- "  %B%F{${_dotcom_color[dir]}}NEW THEME: $name%f%b"
+  _dotcom_note "type hex colors like #ff9a2e, or press Enter to keep the one in [brackets]"
+  print
+
+  local key answer
+  for key in $order; do
+    while true; do
+      read -r "answer?    ${(r:14:)label[$key]} [${pick[$key]}]: " || return 1
+      [[ -z $answer ]] && break
+      [[ $answer != \#* ]] && answer="#$answer"
+      if _dotcom_is_hex $answer; then
+        pick[$key]=${(L)answer}
+        break
+      fi
+      _dotcom_fail "that's not a hex color, try something like #3fa9ff"
+    done
+    print -P -- "    ${(r:14:): }  %K{${pick[$key]}}      %k"
+  done
+
+  # the rest follow from those: brighter text, faded separators
+  local text dim
+  if _dotcom_is_light ${pick[bg]}; then
+    _dotcom_mix ${pick[fg]} '#000000' 50
+  else
+    _dotcom_mix ${pick[fg]} '#ffffff' 50
+  fi
+  text=$REPLY
+  _dotcom_mix ${pick[bg]} ${pick[fg]} 45
+  dim=$REPLY
+
+  mkdir -p $_dotcom_user_theme_dir
+  {
+    print -r -- "# dotcom.os theme: $name (made with dotcom theme create)"
+    print -r -- "bg=${pick[bg]}"
+    print -r -- "fg=${pick[fg]}"
+    print -r -- "text=$text"
+    print -r -- "dim=$dim"
+    print -r -- "user=${pick[user]}"
+    print -r -- "dir=${pick[dir]}"
+    print -r -- "branch=${pick[branch]}"
+    print -r -- "spark=${pick[spark]}"
+    print -r -- "arrow=${pick[dir]}"
+    print -r -- "error=${pick[error]}"
+  } > $_dotcom_user_theme_dir/$name.theme
+
+  _dotcom_load_user_themes
+  print
+  _dotcom_ok "saved $(_dotcom_short_path $_dotcom_user_theme_dir/$name.theme)"
+  _dotcom_theme_switch $name
 }
 
-# Sets the background, text and cursor colors of the dotcom-os profile, so
-# every window using it changes at once.
-_dotcom_update_terminal_profile() {
-  local -a v=(${=_dotcom_theme_data[$1]})
-  local bg=$(_dotcom_hex_to_applescript $v[1])
-  local fg=$(_dotcom_hex_to_applescript $v[2])
-  local bold=$(_dotcom_hex_to_applescript $v[3])
-  local cursor=$(_dotcom_hex_to_applescript $v[9])
+# dotcom theme delete <name>: only your own themes.
+_dotcom_theme_delete() {
+  local name=$1
+  if (( ! ${_dotcom_user_themes[(Ie)$name]} )); then
+    if (( ${_dotcom_builtin_themes[(Ie)$name]} )); then
+      _dotcom_fail "$name is built in, so it can't be deleted"
+    else
+      _dotcom_fail "you don't have a theme called \"$name\""
+    fi
+    return 1
+  fi
 
-  osascript >/dev/null 2>&1 <<EOF
-tell application "Terminal"
-  if not (exists settings set "dotcom-os") then error "no dotcom-os profile"
-  set s to settings set "dotcom-os"
-  set background color of s to {$bg}
-  set normal text color of s to {$fg}
-  set bold text color of s to {$bold}
-  set cursor color of s to {$cursor}
-end tell
-EOF
+  rm -f $_dotcom_user_theme_dir/$name.theme
+  unset "_dotcom_theme_data[$name]" "_dotcom_theme_desc[$name]"
+  _dotcom_load_user_themes
+  _dotcom_ok "deleted $name"
+
+  if [[ $DOTCOM_THEME == $name ]]; then
+    _dotcom_theme_switch soft-silver
+  elif [[ $DOTCOM_THEME == auto ]] && [[ $DOTCOM_THEME_DAY == $name || $DOTCOM_THEME_NIGHT == $name ]]; then
+    [[ $DOTCOM_THEME_DAY == $name ]] && DOTCOM_THEME_DAY=soft-silver
+    [[ $DOTCOM_THEME_NIGHT == $name ]] && DOTCOM_THEME_NIGHT=sunset
+    _dotcom_theme_auto $DOTCOM_THEME_DAY $DOTCOM_THEME_NIGHT
+  fi
 }
 
 # ---------------------------------------------------------------------------
@@ -457,7 +581,16 @@ _dotcom_complete() {
     compadd -a commands
   else
     case $words[2] in
-      theme)            compadd -a _dotcom_theme_names ;;
+      theme)
+        if (( CURRENT == 3 )); then
+          compadd -a _dotcom_theme_names
+          compadd create delete auto
+        elif [[ $words[3] == (delete|remove|rm) ]]; then
+          compadd -a _dotcom_user_themes
+        elif [[ $words[3] == auto ]]; then
+          compadd -a _dotcom_theme_names
+        fi
+        ;;
       *) (( ${_dotcom_switch_order[(Ie)$words[2]]} )) && compadd on off ;;
       name)             compadd -- --reset ;;
       screensaver)      compadd now off 5 10 15 30 ;;
