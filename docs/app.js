@@ -79,7 +79,7 @@ const HEADLINES = [
   "Venture capitalist asks \"but does it have a dot-com in it?\"",
 ];
 
-// The seven built-in themes, straight from themes.zsh:
+// The thirteen built-in themes, straight from lib/themes.zsh:
 // bg fg text dim user dir branch spark arrow error
 const THEMES = {
   "soft-silver": ["#101624", "#a9b3c6", "#e7ecf5", "#56617a", "#b9c8e6", "#8fb3ff", "#9fd3a8", "#e8b4d8", "#8fb3ff", "#f08a8a", "quiet pastels on late-night navy"],
@@ -96,6 +96,9 @@ const THEMES = {
   "matrix": ["#020a02", "#8fd18f", "#d8ffd8", "#3d7a3d", "#b6ff9e", "#5cff5c", "#2fd12f", "#b6ff9e", "#5cff5c", "#ff6b6b", "wake up, you…"],
   "pager": ["#9aa77c", "#1d2614", "#0c1208", "#4f5b37", "#0c1208", "#1d2614", "#26331a", "#0c1208", "#0c1208", "#4a1010", "a 1997 beeper LCD"],
 };
+
+// the six with their own layout and words; the rest only change colors
+const PERSONALITY = ["geocities", "irc", "dos", "ticker", "matrix", "pager"];
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -210,6 +213,29 @@ const win = $("#theme-window");
 const title = $("#theme-title");
 const cmd = $("#theme-cmd");
 
+function luminance(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function contrast(a, b) {
+  const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m);
+  return (x + 0.05) / (y + 0.05);
+}
+function mix(a, b, t) {
+  const ch = (h, i) => parseInt(h.slice(i, i + 2), 16);
+  return "#" + [1, 3, 5].map((i) => Math.round(ch(a, i) + (ch(b, i) - ch(a, i)) * t).toString(16).padStart(2, "0")).join("");
+}
+// the theme's own color, nudged toward its text color only as far as it
+// takes to be readable on the page
+function readable(color, bg, toward) {
+  let out = color;
+  for (let t = 0.1; contrast(out, bg) < 4.5 && t <= 1; t += 0.1) out = mix(color, toward, t);
+  return out;
+}
+
 function span(color, text, bold = false) {
   const s = document.createElement("span");
   s.style.color = color;
@@ -219,7 +245,9 @@ function span(color, text, bold = false) {
 }
 
 function renderTheme(name) {
-  const [bg, fg, text, dim, user, dir, branch, spark, arrow, error] = THEMES[name];
+  const [bg, ...raw] = THEMES[name];
+  const lift = (c) => readable(c, bg, raw[1]);
+  const [fg, text, dim, user, dir, branch, spark, arrow, error] = raw.slice(0, 9).map(lift);
   win.style.backgroundColor = bg;
   term.style.color = fg;
   title.textContent = `${name} — zsh`;
@@ -301,11 +329,36 @@ function renderTheme(name) {
     opt.setAttribute("aria-checked", String(on));
     opt.tabIndex = on ? 0 : -1;
   });
+  const status = $("#theme-status");
+  if (status) status.textContent = `Previewing ${name}: ${THEMES[name][10]}`;
   localStorage.setItem("dotcom-theme", name);
 }
 
 if (picker) {
-  Object.entries(THEMES).forEach(([name, t]) => {
+  picker.setAttribute("role", "radiogroup");
+  picker.setAttribute("aria-label", "Theme");
+  const groups = [
+    ["With a personality", "Each has its own layout and words.", PERSONALITY],
+    ["Color schemes", "The classic layout in new colors.", Object.keys(THEMES).filter((n) => !PERSONALITY.includes(n))],
+  ];
+  groups.forEach(([heading, note, names], gi) => {
+    const group = document.createElement("div");
+    group.className = "theme-group";
+    group.setAttribute("role", "group");
+    const h = document.createElement("p");
+    h.className = "theme-group-title";
+    h.id = `theme-group-${gi}`;
+    h.append(heading);
+    const n = document.createElement("span");
+    n.textContent = note;
+    h.append(n);
+    group.setAttribute("aria-labelledby", h.id);
+    group.append(h);
+    picker.append(group);
+    names.forEach((name) => addOption(group, name, THEMES[name]));
+  });
+
+  function addOption(group, name, t) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "theme-option";
@@ -330,15 +383,15 @@ if (picker) {
 
     btn.append(sw, label);
     btn.addEventListener("click", () => renderTheme(name));
-    picker.append(btn);
-  });
+    group.append(btn);
+  }
 
   // arrow keys move between themes, like any radio group
   picker.addEventListener("keydown", (event) => {
     const keys = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
     if (!(event.key in keys)) return;
     event.preventDefault();
-    const names = Object.keys(THEMES);
+    const names = [...picker.querySelectorAll(".theme-option")].map((o) => o.dataset.theme);
     const current = names.indexOf(localStorage.getItem("dotcom-theme") || "soft-silver");
     const next = names[(current + keys[event.key] + names.length) % names.length];
     renderTheme(next);

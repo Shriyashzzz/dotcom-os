@@ -38,6 +38,7 @@
         <nav class="nav" aria-label="Main">
           <a href="#features">Features</a>
           <a href="#themes">Themes</a>
+          <a href="#extras">Extras</a>
           <a href="#install">Install</a>
           <a href="#investors">Investors</a>
           <a href="https://github.com/shriyashzzz/dotcom-os">GitHub</a>
@@ -131,12 +132,32 @@
               <figcaption class="stickers" aria-hidden="true"><span>@ 56k</span></figcaption>
             </figure>
             <div class="entry-text">
-              <h3><a href="https://github.com/shriyashzzz/dotcom-os#switches">A download timer for slow commands</a></h3>
+              <h3><a href="https://github.com/shriyashzzz/dotcom-os#reading-the-prompt">A download timer for slow commands</a></h3>
               <p>Anything that takes three seconds or more tells you how long it took, the way downloads used to: <code>⏱ downloaded in 42.0s @ 56k</code>. Leave a long build running in another app and a notification tells you when it's done.</p>
             </div>
           </article>
 
-          <article class="entry entry-wide">
+        </section>
+
+        <section id="themes" aria-labelledby="themes-title">
+          <h2 class="bar" id="themes-title">Themes</h2>
+          <div class="themes">
+            <div class="theme-picker" id="theme-picker"></div>
+            <div class="theme-preview">
+              <div class="window window-live" id="theme-window">
+                <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span id="theme-title">soft-silver — zsh</span></div>
+                <pre class="term" id="theme-term"></pre>
+              </div>
+              <p class="visually-hidden" id="theme-status" aria-live="polite"></p>
+              <p class="theme-note">Switch in your terminal with <button class="chip copy" type="button" id="theme-cmd" data-copy-text="dotcom theme soft-silver">dotcom theme soft-silver</button>. In Terminal.app the window background changes too. Make your own with <code>dotcom theme create</code>, or let the clock pick with <code>dotcom theme auto</code>.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="extras" aria-labelledby="extras-title">
+          <h2 class="bar" id="extras-title">Extras</h2>
+
+          <article class="entry">
             <figure class="tile tint-lavender">
               <div class="window">
                 <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh</span></div>
@@ -162,48 +183,78 @@
             </figure>
             <div class="entry-text">
               <h3><a href="https://github.com/shriyashzzz/dotcom-os#just-for-fun">Easter eggs, including the crash</a></h3>
+              <div class="entry-cols">
               <p><code>dotcom ipo</code> takes your terminal public with a ticker made from your name. <code>dotcom y2k</code> relives midnight on December 31, 1999. <code>dotcom crash</code> draws the Nasdaq from 1995 to 2002, from approximate quarterly closes, all the way down.</p>
               <p class="try">Try it: <button class="chip copy" type="button" data-copy-text="dotcom crash">dotcom crash</button></p>
+              </div>
             </div>
           </article>
 
           <article class="entry entry-wide">
-            <figure class="tile tint-ice">
-              <div class="window">
-                <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>dotcom screensaver try burn</span></div>
-                <img src="img/saver-burn.png" width="790" height="500" loading="lazy" alt="The burn screensaver: dollar bills fall into an ASCII fire along the bottom of the terminal while a counter at the top reads burned so far: $59,170,000.">
-              </div>
-              <figcaption class="stickers" aria-hidden="true"><span>money to burn</span><span>$59,170,000</span></figcaption>
-            </figure>
+            <div class="saver-grid">
+              <figure class="tile tint-ice">
+                <div class="window">
+                  <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>dotcom screensaver try burn</span></div>
+                  <img src="img/saver-burn.png" width="771" height="450" loading="lazy" alt="The burn screensaver: dollar signs fall into an ASCII fire while a counter at the top reads burned so far: $117,990,000.">
+                </div>
+                <figcaption class="stickers" aria-hidden="true"><span>burn</span></figcaption>
+              </figure>
+              <figure class="tile tint-gold">
+                <div class="window">
+                  <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>dotcom screensaver try popups</span></div>
+                  <img src="img/saver-popups.png" width="771" height="450" loading="lazy" alt="The popups screensaver: grey pop-up windows pile up, saying Click here!, Burn rate alert: you spent $2M on a launch party, and Clicking here does nothing. Click anyway.">
+                </div>
+                <figcaption class="stickers" aria-hidden="true"><span>popups</span></figcaption>
+              </figure>
+              <figure class="tile tint-lavender">
+                <div class="window">
+                  <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>dotcom screensaver try y2k</span></div>
+                  <img src="img/saver-y2k.png" width="771" height="450" loading="lazy" alt="The y2k screensaver: a giant pixel clock reads 23:59:54 on December 31, 1999, under it: the whole world is watching the clocks.">
+                </div>
+                <figcaption class="stickers" aria-hidden="true"><span>y2k</span></figcaption>
+              </figure>
+              <figure class="tile tint-mint">
+                <div class="window">
+                  <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>dotcom screensaver try modem</span></div>
+                  <img src="img/saver-modem.png" width="771" height="450" loading="lazy" alt="The modem screensaver: the front panel of a 56K external modem with its lights, and a dial log reading ATDT 555-0100, beep boop, RING, RING, CARRIER 2100.">
+                </div>
+                <figcaption class="stickers" aria-hidden="true"><span>modem</span></figcaption>
+              </figure>
+            </div>
             <div class="entry-text">
               <h3><a href="https://github.com/shriyashzzz/dotcom-os#screensavers">Eight screensavers, all bad for productivity</a></h3>
-              <p>Leave the prompt alone for ten minutes and one takes over: a starfield; the logo bouncing around and earning a billion every time it hits a corner; dollar bills falling into an ASCII fire; dot-com rain made of IPO, SYNERGY and EYEBALLS; a startup aquarium where every fish goes belly up when the market crashes; pop-up ads until the computer runs out of memory; a Y2K countdown that rolls over to 1900; and a 56k modem that loses the line when someone picks up the phone. Any key brings everything back exactly as it was.</p>
-              <p class="try">Try one: <button class="chip copy" type="button" data-copy-text="dotcom screensaver try tank">dotcom screensaver try tank</button></p>
+              <div class="entry-cols">
+                <div>
+                  <p>Leave the prompt alone for ten minutes and one of them takes over. Any key brings everything back exactly as it was. Pick one, or let it choose at random.</p>
+                  <p class="try">Try one: <button class="chip copy" type="button" data-copy-text="dotcom screensaver try tank">dotcom screensaver try tank</button></p>
+                </div>
+                <ul class="saver-list">
+                  <li><b>stars</b> a starfield</li>
+                  <li><b>bounce</b> the logo earns a billion per corner</li>
+                  <li><b>burn</b> money, into an ASCII fire</li>
+                  <li><b>rain</b> IPO, SYNERGY and EYEBALLS</li>
+                  <li><b>tank</b> a startup aquarium; the market crashes, every fish goes belly up</li>
+                  <li><b>popups</b> until the computer runs out of memory</li>
+                  <li><b>y2k</b> the countdown that rolls over to 1900</li>
+                  <li><b>modem</b> loses the line when someone picks up the phone</li>
+                </ul>
+              </div>
             </div>
           </article>
 
-          <article class="entry entry-wide">
-            <figure class="tile tint-mint">
-              <div class="window">
-                <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>four more of the eight</span></div>
-                <img src="img/savers.png" width="1000" height="633" loading="lazy" alt="Four screensavers side by side: an aquarium of fish named after startups, a giant pixel clock at 23:59:57 on December 31, 1999, a pile of pop-up ads, and the front panel of a 56k modem with blinking lights and a dial log.">
-              </div>
-              <figcaption class="stickers" aria-hidden="true"><span>tank · y2k</span><span>popups · modem</span></figcaption>
-            </figure>
-          </article>
-
-          <article class="entry entry-wide">
+          <article class="entry">
             <figure class="tile tint-lavender">
               <div class="window">
                 <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>dotcom claude</span></div>
-                <img src="img/claude.png" width="1062" height="540" loading="lazy" alt="dotcom claude prints a Claude account statement: 5-hour limit 34 percent, weekly limit 61 percent, market open, and token totals for the last 5 hours, today, the last 7 days and all time, split into written, read fresh and re-read. The numbers in this picture are sample data.">
+                <img src="img/claude.png" width="860" height="218" loading="lazy" alt="dotcom claude prints a Claude account statement: 5-hour limit 34 percent used, weekly limit 61 percent, market open. The numbers in this picture are sample data.">
               </div>
               <figcaption class="stickers" aria-hidden="true"><span>tokens are the</span><span>new eyeballs</span></figcaption>
             </figure>
             <div class="entry-text">
-              <h3><a href="https://github.com/shriyashzzz/dotcom-os#claude">Claude, quoted like a stock</a></h3>
-              <p><code>dotcom claude</code> prints your account statement: how much of your 5-hour and weekly Claude limits you've used, and every token Claude Code has used on your computer, counted from its own logs. The repo also installs as a mod for Claude Code itself, turning its status line into a ticker, <code>$CLAUDE 5h 34% · wk 61% · MARKET OPEN</code>, with a MARGIN CALL when a limit runs low. (The numbers above are sample data.)</p>
-              <p class="try">In Claude Code: <button class="chip copy" type="button" data-copy-text="/plugin install dotcom-os --marketplace shriyashzzz/dotcom-os">/plugin install dotcom-os --marketplace shriyashzzz/dotcom-os</button></p>
+              <h3><a href="https://github.com/shriyashzzz/dotcom-os#claude">Your Claude usage, quoted like a stock</a></h3>
+              <p>Claude is a tool the theme works with too. <code>dotcom claude</code> prints your account statement: how much of your 5-hour and weekly limits you've used, and every token Claude Code has used on this computer, counted from its own logs (that part needs python3). (The numbers in the picture are sample data.)</p>
+              <p>The limits come from the dotcom.os mod for Claude Code, which also turns its status line into a ticker, <code>$CLAUDE 5h 34% · wk 61% · MARKET OPEN</code>, with a MARGIN CALL when a limit runs low.</p>
+              <p class="try">Type this inside Claude Code, not your shell: <button class="chip copy" type="button" data-copy-text="/plugin install dotcom-os --marketplace shriyashzzz/dotcom-os">/plugin install dotcom-os --marketplace shriyashzzz/dotcom-os</button></p>
             </div>
           </article>
 
@@ -217,8 +268,10 @@
             </figure>
             <div class="entry-text">
               <h3><a href="https://github.com/shriyashzzz/dotcom-os#achievements-and-other-mods">Achievements, a helpful modem, and your own stock</a></h3>
+              <div class="entry-cols">
               <p>Thirteen achievements, from <em>First 404</em> to <em>Rage Quit</em>. Three failed commands in a row summon Dial, a modem with advice nobody asked for. Every command that works nudges your personal stock up; <code>dotcom stock</code> charts it. On April 1 every error is <code>418 I'm a teapot</code>, and <code>dotcom webring</code> hops between your git projects like it's 1998.</p>
               <p class="try">Try it: <button class="chip copy" type="button" data-copy-text="dotcom achievements">dotcom achievements</button></p>
+              </div>
             </div>
           </article>
 
@@ -236,20 +289,6 @@
               <p class="try">Try it: <button class="chip copy" type="button" data-copy-text="dotcom sound on">dotcom sound on</button></p>
             </div>
           </article>
-        </section>
-
-        <section id="themes" aria-labelledby="themes-title">
-          <h2 class="bar" id="themes-title">Themes</h2>
-          <div class="themes">
-            <div class="theme-picker" role="radiogroup" aria-label="Color theme" id="theme-picker"></div>
-            <div class="theme-preview">
-              <div class="window window-live" id="theme-window">
-                <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span id="theme-title">soft-silver — zsh</span></div>
-                <pre class="term" id="theme-term" aria-live="polite"></pre>
-              </div>
-              <p class="theme-note">Switch in your terminal with <button class="chip copy" type="button" id="theme-cmd" data-copy-text="dotcom theme soft-silver">dotcom theme soft-silver</button>. In Terminal.app the window background changes too. Make your own with <code>dotcom theme create</code>, or let the clock pick with <code>dotcom theme auto</code>.</p>
-            </div>
-          </div>
         </section>
 
         <aside class="leaderboard" aria-label="Advertisement (a joke)">
@@ -328,6 +367,7 @@
           <a href="#top">Home</a>
           <a href="#features">Features</a>
           <a href="#themes">Themes</a>
+          <a href="#extras">Extras</a>
           <a href="#install">Install</a>
           <a href="#investors">Investors</a>
           <a href="https://github.com/shriyashzzz/dotcom-os">GitHub</a>
@@ -340,8 +380,8 @@
           <li class="badge badge-best"><span>best viewed</span><b>dotcom.os</b></li>
           <li class="badge badge-mit"><b>MIT</b><span>licensed</span></li>
         </ul>
-        <p>© 2000–2026 dotcom.os, Inc. (not a real company) · MIT License · Version 2.0</p>
-        <p class="footer-small">Best viewed at any resolution, with any browser, on any modem.</p>
+        <p>© 2000–2026 dotcom.os, Inc. (not a real company) · MIT License · Version 2.1</p>
+        <p class="footer-small">Best viewed at any resolution, with any browser, on any&nbsp;modem.</p>
       </footer>
     </div>
 
