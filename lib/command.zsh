@@ -9,7 +9,7 @@
 #   dotcom reload             reload the theme files
 #   dotcom uninstall          remove dotcom.os
 
-typeset -g DOTCOM_VERSION=2.0.0
+typeset -g DOTCOM_VERSION=2.1.0
 
 # On/off switches: `dotcom <switch> on|off`. Each maps to a setting.
 typeset -ga _dotcom_switch_order=(banner animation headlines stats timer clock tidy gitstatus badges claude typos achievements mascot sound notify)

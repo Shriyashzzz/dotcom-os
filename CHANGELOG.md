@@ -4,6 +4,10 @@ All notable changes to dotcom.os. The format follows [Keep a Changelog](https://
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-11-30
+
+The screensavers, personalities and Claude release.
+
 ### Added
 
 - **Seven more screensavers:** bounce, burn, rain, tank, popups, y2k and modem join the starfield. A random one plays each time; `dotcom screensaver list`, `try` and `style` pick one.
@@ -16,6 +20,15 @@ All notable changes to dotcom.os. The format follows [Keep a Changelog](https://
 ### Fixed
 
 - The logo banner style looked squashed. It's redrawn with a taller 5×7 pixel font: four rows high, with room between the letters.
+- A screensaver that started by itself after idle minutes ignored keys; any key now stops it again.
+- Tab completion now reaches every `dotcom` subcommand, including `webring`, `screensaver` and `banner`.
+- `dotcom webring` notices when you change `DOTCOM_WEBRING_DIRS`, and finds your project through symlinks.
+- Achievements save even with zsh's `noclobber` option, and Ctrl+C no longer counts as a failed command.
+
+### Changed
+
+- `/help` shows how to pick a theme, a banner style and a screensaver, and what each is set to now.
+- The code lives in `lib/`, one file per feature, and each screensaver has its own file in `lib/screensavers/`.
 
 ## [2.0.0] - 2026-11-30
 
@@ -78,7 +91,8 @@ The extremely modded release.
 - The intro no longer starts a `sleep` process every frame, which made Terminal's title flicker.
 - The installer looks for the profile under the name Terminal gives it, `dotcom-os`.
 
-[Unreleased]: https://github.com/shriyashzzz/dotcom-os/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/shriyashzzz/dotcom-os/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/shriyashzzz/dotcom-os/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/shriyashzzz/dotcom-os/compare/v1.1.0...v2.0.0
 [1.1.0]: https://github.com/shriyashzzz/dotcom-os/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/shriyashzzz/dotcom-os/releases/tag/v1.0.0
