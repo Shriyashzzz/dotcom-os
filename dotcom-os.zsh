@@ -7,6 +7,12 @@
 # Nothing to do for scripts and other non-interactive shells.
 [[ -o interactive ]] || return 0
 
+# macOS and Linux only; Windows shells like Git Bash and Cygwin aren't supported.
+if [[ $OSTYPE == (cygwin|msys)* ]]; then
+  print -u2 -- "dotcom.os runs on macOS and Linux, not Windows, so it isn't loading here."
+  return 0
+fi
+
 autoload -Uz add-zsh-hook
 zmodload zsh/datetime   # $EPOCHREALTIME and strftime: timer, clock, auto theme
 setopt prompt_subst

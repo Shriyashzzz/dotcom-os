@@ -27,6 +27,13 @@ say()  { printf '%s\n' "${blue}${bold}dotcom.os${reset} $*"; }
 ok()   { printf '  %s✔%s %s\n' "$green" "$reset" "$*"; }
 note() { printf '  %s%s%s\n' "$dim" "$*" "$reset"; }
 
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*)
+    echo "dotcom.os runs on macOS and Linux, not Windows." >&2
+    exit 1
+    ;;
+esac
+
 say "installing…"
 
 if ! command -v zsh >/dev/null 2>&1; then

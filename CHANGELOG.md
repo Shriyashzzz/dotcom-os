@@ -27,11 +27,12 @@ The extremely modded release.
 - **Auto themes:** `dotcom theme auto [day] [night]` switches by the clock.
 - **`dotcom update`** pulls the newest version.
 - **One-line installer** (`get.sh`) and a `dotcom-os.plugin.zsh` for zsh plugin managers.
-- **Tests and CI**: 56 tests on macOS and Linux, plus shellcheck.
+- **Tests and CI**: 58 tests on macOS and Linux, plus shellcheck.
 - Every feature can be switched with `dotcom <switch> on|off`, and `/help` lists them all.
 
 ### Changed
 
+- **macOS and Linux.** The installers stop on Windows shells (Git Bash, MSYS2, Cygwin), and the theme doesn't load there.
 - The git branch comes from a single `git status` call instead of `vcs_info`.
 - The uninstaller also removes saved settings and your own themes.
 

@@ -12,6 +12,13 @@ set -euo pipefail
 REPO_URL="${DOTCOM_REPO:-https://github.com/shriyashzzz/dotcom-os.git}"
 SRC_DIR="${DOTCOM_SRC_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/dotcom-os}"
 
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*)
+    echo "dotcom.os runs on macOS and Linux, not Windows." >&2
+    exit 1
+    ;;
+esac
+
 if ! command -v git >/dev/null 2>&1; then
   echo "dotcom.os needs git. On a Mac, run: xcode-select --install" >&2
   exit 1

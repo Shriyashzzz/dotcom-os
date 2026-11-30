@@ -145,6 +145,10 @@ check "the crash chart draws" "NASDAQ COMPOSITE" 'DOTCOM_ANIMATION=off _dotcom_c
 check "the screensaver can be switched off" "screensaver off" 'dotcom screensaver off'
 
 print "\ninstall"
+mkdir -p $TMP/windows-bin
+print -r -- $'#!/bin/sh\necho MINGW64_NT-10.0' > $TMP/windows-bin/uname && chmod +x $TMP/windows-bin/uname
+check "install refuses Windows" "not Windows" "PATH=$TMP/windows-bin:\$PATH bash $ROOT/install.sh </dev/null"
+check "the theme doesn't load on Windows" "not Windows" "OSTYPE=msys; source $ROOT/dotcom-os.zsh"
 local fake=$TMP/fakehome
 mkdir -p $fake && print -r -- 'alias ll="ls -la"' > $fake/.zshrc
 HOME=$fake bash $ROOT/install.sh </dev/null >/dev/null

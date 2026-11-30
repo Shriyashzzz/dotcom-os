@@ -1,6 +1,7 @@
 # dotcom.os
 
 [![CI](https://github.com/shriyashzzz/dotcom-os/actions/workflows/ci.yml/badge.svg)](https://github.com/shriyashzzz/dotcom-os/actions/workflows/ci.yml)
+![macOS | Linux](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-b9c8e6)
 ![zsh](https://img.shields.io/badge/shell-zsh-8fb3ff)
 ![license](https://img.shields.io/badge/license-MIT-9fd3a8)
 
@@ -35,13 +36,16 @@ Back then everyone was getting rich writing HTML. Your terminal can at least loo
 - **Easter eggs:** `dotcom ipo`, `dotcom y2k` and `dotcom crash`.
 - **`/help`** lists everything, and every feature has an on/off switch.
 
-Plain zsh: no frameworks, no Nerd Fonts, works with or without oh-my-zsh. The prompt builds in about 20 ms.
+Plain zsh: no frameworks, no Nerd Fonts, nothing extra to install, and it works with or without oh-my-zsh. The prompt builds in about 20 ms.
 
 ## Requirements
 
-- zsh 5.7 or newer (the default shell on macOS since Catalina)
-- git, if you want the branch shown
-- A terminal with Unicode support. Terminals with 24-bit color (Terminal.app on macOS 26+, iTerm2, Ghostty, WezTerm, kitty, VS Code) get the exact colors; others get the closest match.
+- **macOS or Linux.** Windows isn't supported.
+- zsh 5.7 or newer: the default shell on macOS since Catalina; on Linux, install it with your package manager (`sudo apt install zsh`, `sudo dnf install zsh`…)
+- git, if you want the branch shown (on a Mac: `xcode-select --install`)
+- A terminal with Unicode support. Terminals with 24-bit color (Terminal.app on macOS 26+, iTerm2, Ghostty, WezTerm, kitty, GNOME Terminal, Konsole, VS Code) get the exact colors; others get the closest match.
+
+The Terminal.app profile is Mac-only. On Linux, sounds play with `paplay` or `aplay` and notifications use `notify-send`, when those are installed; without them, those features quietly stay off.
 
 ## Install
 
