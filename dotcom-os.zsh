@@ -8,6 +8,7 @@
 [[ -o interactive ]] || return 0
 
 autoload -Uz vcs_info add-zsh-hook
+setopt prompt_subst
 
 # ---------------------------------------------------------------------------
 # Colors
@@ -86,12 +87,20 @@ _dotcom_precmd() {
 
   local p=""
   p+="%F{${c[error]}}●%F{${c[dir]}}●%F{${c[branch]}}●%f "
-  p+="%B%F{${c[user]}}${DOTCOM_NAME:-%n}%f%b"
+  if [[ -n $DOTCOM_NAME ]]; then
+    typeset -g _dotcom_name=${DOTCOM_NAME//\%/%%}
+    p+="%B%F{${c[user]}}"'${_dotcom_name}'"%f%b"
+  else
+    p+="%B%F{${c[user]}}%n%f%b"
+  fi
   p+=" %F{${c[dim]}}»%f %F{${c[dir]}}%~%f"
 
   if [[ -n $vcs_info_msg_0_ ]]; then
-    # escape % so a branch name can't be read as a prompt code
-    p+=" %F{${c[dim]}}»%f %F{${c[branch]}}⎇ ${vcs_info_msg_0_//\%/%%}%f"
+    # The branch name goes in through a variable, never pasted into PROMPT,
+    # so a branch called `$(something)` is shown, not run. % is doubled so
+    # it isn't read as a prompt code either.
+    typeset -g _dotcom_branch=${vcs_info_msg_0_//\%/%%}
+    p+=" %F{${c[dim]}}»%f %F{${c[branch]}}⎇ "'${_dotcom_branch}'"%f"
   fi
 
   p+=" %F{${c[spark]}}✦%f"
