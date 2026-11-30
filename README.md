@@ -17,6 +17,8 @@ A zsh prompt straight out of the 2000 tech boom. Dial up, check the Nasdaq, get 
 
 Back then everyone was getting rich writing HTML. Your terminal can at least look the part.
 
+**Contents:** [Install](#install) · [Commands](#commands) · [Switches](#switches) · [Themes](#themes) · [The bubble](#the-bubble-a-quarter-a-day) · [Screensavers](#screensavers) · [Claude](#claude) · [Customize](#customize) · [FAQ](#faq) · [Project layout](#project-layout)
+
 ## Features
 
 **Prompt**
@@ -37,11 +39,10 @@ Back then everyone was getting rich writing HTML. Your terminal can at least loo
 - **Auto themes** that switch between a day and a night theme by the clock.
 
 **Screensavers**
-- **Eight of them**, after 10 idle minutes: a starfield, a bouncing logo that earns a billion per corner, money burning in an ASCII fire, dot-com rain, a startup aquarium with a market crash, pop-up ads until the computer gives up, a Y2K countdown, and a 56k modem that never finishes.
+- **Eight of them** after 10 idle minutes, from money burning in an ASCII fire to a 56k modem that never finishes. [All eight](#screensavers).
 
 **Claude**
-- **`dotcom claude`**: your Claude account statement, with the 5-hour and weekly limits and every token Claude Code has used on this computer.
-- **A mod for Claude Code itself**: a stock-ticker status line (`$CLAUDE 5h 34% · wk 12% · MARKET OPEN`), a MARGIN CALL when a limit runs low, and dot-com spinner words.
+- **`dotcom claude`** prints your limits and token usage, and a **mod for Claude Code** turns its status line into a stock ticker. [Details](#claude).
 
 **Extras**
 - **Achievements:** ★ ACHIEVEMENT UNLOCKED ★ banners for things like your first 404 or a five-minute command.
@@ -300,6 +301,8 @@ After 10 idle minutes at an empty prompt, a random one of these takes over. Any 
 
 `dotcom screensaver try tank` previews one, `dotcom screensaver style tank` keeps it.
 
+It works through zsh's `TMOUT`, so if you already use `TMOUT` or `TRAPALRM`, the screensaver stays out of the way.
+
 ## Claude
 
 `dotcom claude` prints your Claude account statement:
@@ -329,11 +332,10 @@ or say yes when `./install.sh` offers it.
 - **Holidays.** On Dec 31 the banner warns about Y2K, on March 10 it celebrates the Nasdaq's 2000 peak, on October 9 its 2002 bottom, and on April 1 every error is `418 I'm a teapot`.
 - **Webring.** `dotcom webring` hops to the next of your git projects, with `prev`, `random` and `list`. It looks in the usual project folders; set `DOTCOM_WEBRING_DIRS` to choose your own.
 
-## Sounds, notifications and the screensaver
+## Sounds and notifications
 
 - **Sounds** are off until you run `dotcom sound on`. Then a window opens with a dial-up handshake, and long commands end with a chime. Both sounds are original, synthesized from plain tones.
 - **Notifications** pop up when a command that took 30 seconds or more finishes while you're in another app. Change the threshold with `DOTCOM_NOTIFY_MIN`.
-- **The screensaver** (see Screensavers above) uses zsh's `TMOUT`, so if you already use `TMOUT` or `TRAPALRM`, it stays out of the way.
 
 ## Terminal.app colors
 
