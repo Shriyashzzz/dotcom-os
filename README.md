@@ -56,6 +56,7 @@ Plain zsh: no frameworks, no Nerd Fonts, nothing extra to install, and it works 
 - **macOS or Linux.** Windows isn't supported.
 - zsh 5.7 or newer: the default shell on macOS since Catalina; on Linux, install it with your package manager (`sudo apt install zsh`, `sudo dnf install zsh`…)
 - git, if you want the branch shown (on a Mac: `xcode-select --install`)
+- python3, only for the token counts in `dotcom claude`
 - A terminal with Unicode support. Terminals with 24-bit color (Terminal.app on macOS 26+, iTerm2, Ghostty, WezTerm, kitty, GNOME Terminal, Konsole, VS Code) get the exact colors; others get the closest match.
 
 The Terminal.app profile is Mac-only. On Linux, sounds play with `paplay` or `aplay` and notifications use `notify-send`, when those are installed; without them, those features quietly stay off.
@@ -346,6 +347,7 @@ The `dotcom` commands cover the everyday stuff. For more control, set any of the
 | `DOTCOM_THEME_DAY` / `DOTCOM_THEME_NIGHT` | `soft-silver` / `sunset` | themes for `auto` |
 | `DOTCOM_DAY_STARTS` / `DOTCOM_NIGHT_STARTS` | `7` / `18` | hours where `auto` switches |
 | `DOTCOM_BANNER_STYLE` | `ticker` | `ticker`, `logo`, `matrix` or `minimal` |
+| `DOTCOM_BUBBLE_YEAR` | `auto` | a quarter a day, or pin one: `1999`, `2000q1`… |
 | `DOTCOM_NAME` | your username | name shown in the prompt |
 | `DOTCOM_TIMER_MIN` | `3` | seconds before the download timer shows |
 | `DOTCOM_NOTIFY_MIN` | `30` | seconds before a finished command notifies you |
@@ -411,7 +413,10 @@ Your terminal probably doesn't support 24-bit color but says it does. Add `DOTCO
 How long your computer has been on since it last restarted. "3 commits today" counts your commits in the folder the window opened in.
 
 **Is the Nasdaq number live?**
-No. It always lands on 5,048, the March 10, 2000 close. It never goes down here (until you run `dotcom crash`).
+No. It follows the bubble, one quarter a day from 1995: approximate quarterly closes, with the 5,048 record in Q1 2000. Run `dotcom banner` to see which quarter you're in.
+
+**My banner says OFFLINE and the valuation is $3.**
+That's 2002, the bottom of the crash. Give it a few days: Web 2.0 is coming, and then a whole new bubble. Or `dotcom banner year 1999` to party like it's 1999.
 
 ## Project layout
 
@@ -450,7 +455,8 @@ Where to change what:
 | --- | --- |
 | how the prompt looks | `lib/prompt.zsh` |
 | a theme's colors or wording | `lib/themes.zsh` |
-| the banner or its headlines | `lib/banner.zsh` |
+| the banner styles | `lib/banner.zsh` |
+| the bubble's numbers, or the headlines for each year | `lib/bubble.zsh` (1999's are in `lib/banner.zsh`) |
 | a `dotcom` command or `/help` | `lib/command.zsh` |
 | a screensaver | `lib/screensavers/<name>.zsh` |
 
