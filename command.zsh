@@ -43,6 +43,7 @@ typeset -ga _dotcom_switch_on_start=(banner animation headlines stats)
 dotcom() {
   # plain zsh options while we run, so print -P never expands $ in our text
   emulate -L zsh
+  setopt no_prompt_subst
 
   local cmd=${1:-help}
   (( $# )) && shift
@@ -53,6 +54,9 @@ dotcom() {
     name)                _dotcom_cmd_name "$@" ;;
     preview|replay)      DOTCOM_BANNER=on _dotcom_banner ;;
     reload)              _dotcom_cmd_reload ;;
+    ipo)                 _dotcom_quietly _dotcom_ipo ;;
+    y2k)                 _dotcom_quietly _dotcom_y2k ;;
+    crash)               _dotcom_quietly _dotcom_crash ;;
     uninstall)           _dotcom_cmd_uninstall ;;
     version|-v|--version) print -r -- "dotcom.os $DOTCOM_VERSION" ;;
     intro)               _dotcom_cmd_toggle animation "$@" ;;
@@ -142,6 +146,12 @@ _dotcom_cmd_help() {
   _dotcom_help_row "dotcom reload"           "reload after editing the theme files"
   _dotcom_help_row "dotcom uninstall"        "remove dotcom.os"
   _dotcom_help_row "dotcom help  ·  /help"   "this screen"
+  print
+
+  _dotcom_help_heading "JUST FOR FUN"
+  _dotcom_help_row "dotcom ipo"              "take your terminal public"
+  _dotcom_help_row "dotcom y2k"              "relive midnight, December 31 1999"
+  _dotcom_help_row "dotcom crash"            "the Nasdaq 1995–2002, as a chart"
   print
 
   _dotcom_help_heading "SWITCHES    dotcom <switch> on|off"
@@ -398,7 +408,7 @@ _dotcom_cmd_uninstall() {
 # ---------------------------------------------------------------------------
 
 _dotcom_complete() {
-  local -a commands=(help theme name preview reload uninstall version $_dotcom_switch_order)
+  local -a commands=(help theme name preview reload uninstall version ipo y2k crash $_dotcom_switch_order)
   if (( CURRENT == 2 )); then
     compadd -a commands
   else

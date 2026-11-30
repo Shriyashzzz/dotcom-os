@@ -328,6 +328,7 @@ add-zle-hook-widget line-finish _dotcom_transient
 source "$_dotcom_dir/banner.zsh"
 source "$_dotcom_dir/command.zsh"
 source "$_dotcom_dir/notfound.zsh"
+source "$_dotcom_dir/extras.zsh"
 
 # Only once per shell, so `dotcom reload` doesn't replay the intro.
 if [[ -z $_dotcom_loaded ]]; then

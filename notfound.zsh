@@ -17,6 +17,7 @@ typeset -g _dotcom_owns_not_found=1
 
 command_not_found_handler() {
   emulate -L zsh
+  setopt no_prompt_subst
   local typo=$1
   local -A c=("${(@kv)_dotcom_color}")
 
@@ -39,6 +40,7 @@ command_not_found_handler() {
 # Letters in the wrong order (gti → git) win first, then the fewest edits.
 _dotcom_guess_command() {
   emulate -L zsh
+  setopt no_prompt_subst
   local typo=$1 cand best='' sorted_typo
   local -i n=${#typo} best_score=99 score
   REPLY=''
@@ -73,6 +75,7 @@ _dotcom_guess_command() {
 # count as one edit), in $REPLY.
 _dotcom_distance() {
   emulate -L zsh
+  setopt no_prompt_subst
   local a=$1 b=$2
   local -i la=${#1} lb=${#2} w=$(( ${#2} + 1 )) i j cost best t
   local -a d
