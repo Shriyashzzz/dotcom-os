@@ -34,7 +34,7 @@ The installer:
 
 1. copies the theme to `~/.dotcom-os`
 2. backs up your `~/.zshrc` to `~/.zshrc.dotcom-os.bak` and adds one `source` line to the end of it
-3. on macOS, offers to import the Terminal.app color profile and make it the default for new windows
+3. on macOS, offers to import the Terminal.app color profile and make it the default for new windows, then opens one so you can see it right away
 
 Running it again updates the theme without adding a second line.
 

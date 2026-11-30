@@ -95,6 +95,19 @@ end run
 APPLESCRIPT
 }
 
+# Opens a new Terminal window with the profile, so you see the result right away.
+open_themed_window() {
+  osascript - "$PROFILE" >/dev/null 2>&1 <<'APPLESCRIPT'
+on run argv
+  tell application "Terminal"
+    set newTab to do script ""
+    set current settings of newTab to settings set (item 1 of argv)
+    activate
+  end tell
+end run
+APPLESCRIPT
+}
+
 manual_default_steps() {
   note "make it the default by hand:"
   note "Terminal → Settings → Profiles → $PROFILE → Default"
@@ -104,6 +117,7 @@ if [[ "$(uname)" == "Darwin" && -t 0 ]]; then
   printf '\n'
 
   wants_profile=1
+  window_opened=0
   if terminal_has_profile; then
     ok "the $PROFILE profile is already in Terminal.app"
   else
@@ -118,6 +132,7 @@ if [[ "$(uname)" == "Darwin" && -t 0 ]]; then
         sleep 0.5
       done
       ok "imported the $PROFILE profile (it opened a window to show you)"
+      window_opened=1
     fi
   fi
 
@@ -139,9 +154,17 @@ if [[ "$(uname)" == "Darwin" && -t 0 ]]; then
           manual_default_steps
         fi
       fi
+
+      if (( ! window_opened )) && open_themed_window; then
+        window_opened=1
+      fi
     fi
   fi
 fi
 
 printf '\n'
-say "done. Open a new terminal window to dial in. ✦"
+if (( ${window_opened:-0} )); then
+  say "done. A new window just dialed in. ✦"
+else
+  say "done. Open a new terminal window to dial in. ✦"
+fi
