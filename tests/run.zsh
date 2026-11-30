@@ -147,12 +147,29 @@ check ".zshrc settings win over the file" "timer=on" 'DOTCOM_TIMER=on; _dotcom_r
 dotcom_reset
 
 print "\nbanner and extras"
-check "banner style: ticker" "Nasdaq 5,048" "_dotcom_style_ticker 0 'A headline' 'online 1h'"
-check "banner style: logo" "est. 2000" "_dotcom_style_logo 0 'A headline' 'online 1h'"
+check "banner style: ticker" "Nasdaq 5,048" "DOTCOM_BUBBLE_YEAR=2000q1; _dotcom_bubble_era; _dotcom_style_ticker 0 'A headline' 'online 1h'"
+check "banner style: logo" "Q1 2000" "DOTCOM_BUBBLE_YEAR=2000; _dotcom_bubble_era; _dotcom_style_logo 0 'A headline' 'online 1h'"
 check "banner style: matrix" "the dot-com bubble has you" "_dotcom_style_matrix 0 'A headline' 'online 1h'"
 check "banner style: minimal" "dotcom.os" "_dotcom_style_minimal 0 'A headline' 'online 1h'"
 check "headlines are picked" "▸ A headline" '_dotcom_style_minimal 0 "A headline" ""'
 check "the crash chart draws" "NASDAQ COMPOSITE" 'DOTCOM_ANIMATION=off _dotcom_crash'
+
+print "\nthe bubble, a quarter a day"
+check "a new company starts in 1995" "Q1 1995" 'rm -f $XDG_CONFIG_HOME/dotcom-os/founded; _dotcom_bubble_era; print -r -- $_dotcom_era[label]'
+check "day 20 is the March 2000 peak" "Q1 2000 5048 ONLINE" 'strftime -s d %Y-%m-%d $(( EPOCHSECONDS - 20 * 86400 )); print -r -- $d >| $XDG_CONFIG_HOME/dotcom-os/founded; _dotcom_bubble_era; print -r -- $_dotcom_era[label] $_dotcom_era[nasdaq] $_dotcom_era[status]'
+check "the crash is a busy signal" "Q1 2001 ▼ BUSY SIGNAL" 'strftime -s d %Y-%m-%d $(( EPOCHSECONDS - 24 * 86400 )); print -r -- $d >| $XDG_CONFIG_HOME/dotcom-os/founded; _dotcom_bubble_era; print -r -- $_dotcom_era[label] $_dotcom_era[arrow] $_dotcom_era[status]'
+check "revenue stays zero at the top" "revenue: \$0" 'strftime -s d %Y-%m-%d $(( EPOCHSECONDS - 20 * 86400 )); print -r -- $d >| $XDG_CONFIG_HOME/dotcom-os/founded; setopt no_prompt_subst; _dotcom_bubble_era; _dotcom_style_ticker 0 "" ""'
+check "after Web 2.0 a new lap starts" "Q1 1996" 'strftime -s d %Y-%m-%d $(( EPOCHSECONDS - 40 * 86400 )); print -r -- $d >| $XDG_CONFIG_HOME/dotcom-os/founded; _dotcom_bubble_era; print -r -- $_dotcom_era[label]'
+check "a pinned year stays put" "Q3 2002 OFFLINE" 'DOTCOM_BUBBLE_YEAR=2002q3; _dotcom_bubble_era; print -r -- $_dotcom_era[label] $_dotcom_era[status]'
+check "dotcom banner year pins and saves" "DOTCOM_BUBBLE_YEAR=1999" 'dotcom banner year 1999 >/dev/null; print -r -- "$(<$XDG_CONFIG_HOME/dotcom-os/config)"; dotcom banner year auto >/dev/null'
+refute "dotcom banner year auto unpins" "DOTCOM_BUBBLE_YEAR" 'print -r -- "$(<$XDG_CONFIG_HOME/dotcom-os/config)"'
+check "dotcom banner year refuses 2010" "no such year" 'dotcom banner year 2010'
+check "the crash chart says where you are" "you are here, Q1 2000" 'strftime -s d %Y-%m-%d $(( EPOCHSECONDS - 20 * 86400 )); print -r -- $d >| $XDG_CONFIG_HOME/dotcom-os/founded; DOTCOM_ANIMATION=off _dotcom_crash'
+check "riding it to the bottom is a Bagholder" "Bagholder" 'strftime -s d %Y-%m-%d $(( EPOCHSECONDS - 29 * 86400 )); print -r -- $d >| $XDG_CONFIG_HOME/dotcom-os/founded; _dotcom_bubble_era; _dotcom_bubble_watch'
+refute "a pinned bottom is not a Bagholder" "Bagholder" 'DOTCOM_BUBBLE_YEAR=2002; _dotcom_bubble_era; _dotcom_bubble_watch'
+check "crash headlines in the crash" "BUSY SIGNAL" 'strftime -s d %Y-%m-%d $(( EPOCHSECONDS - 25 * 86400 )); print -r -- $d >| $XDG_CONFIG_HOME/dotcom-os/founded; _dotcom_bubble_era; _dotcom_headline; [[ ${_dotcom_headlines_crash[(Ie)$REPLY]} -gt 0 ]] && print -r -- $_dotcom_era[status]'
+check "completion offers banner years" "auto 1995" 'compadd() { print -r -- "$*"; }; words=(dotcom banner year ""); CURRENT=4; _dotcom_complete'
+rm -f $TMP/config/dotcom-os/founded
 check "the screensaver can be switched off" "screensaver off" 'dotcom screensaver off'
 check "there are eight screensavers" "8" 'print ${#_dotcom_screensavers}'
 check "screensaver list shows them" "watch the money burn" 'dotcom screensaver list'

@@ -34,6 +34,7 @@ typeset -ga _dotcom_config_keys=(
   DOTCOM_BANNER_STYLE DOTCOM_HEADLINES DOTCOM_STATS
   DOTCOM_SOUND DOTCOM_NOTIFY DOTCOM_SCREENSAVER DOTCOM_THEME_DAY DOTCOM_THEME_NIGHT
   DOTCOM_SCREENSAVER_STYLE DOTCOM_CLAUDE DOTCOM_ACHIEVEMENTS DOTCOM_MASCOT
+  DOTCOM_BUBBLE_YEAR
 )
 
 _dotcom_read_config() {
@@ -109,6 +110,7 @@ _dotcom_sync_terminal_profile
 # ---------------------------------------------------------------------------
 
 source "$_dotcom_dir/lib/prompt.zsh"       # the prompt and its layouts
+source "$_dotcom_dir/lib/bubble.zsh"       # the bubble's timeline, a quarter a day
 source "$_dotcom_dir/lib/banner.zsh"       # the startup banner
 source "$_dotcom_dir/lib/command.zsh"      # the dotcom command and /help
 source "$_dotcom_dir/lib/claude.zsh"       # dotcom claude and the limits badge

@@ -25,7 +25,8 @@ Back then everyone was getting rich writing HTML. Your terminal can at least loo
 
 **Banner**
 - A one-second **dial-up intro**, then a banner in one of four **styles**: ticker, logo, matrix or minimal.
-- A random (made up) **dot-com headline** each time, and **live stats**: uptime and today's commits.
+- **The bubble, a quarter a day.** Each day is the next quarter from 1995 to the crash: the Nasdaq, the valuation, the burn rate and the (made up) headlines follow along. Revenue stays $0.
+- **Live stats**: uptime and today's commits.
 
 **Look**
 - **Thirteen themes.** Seven color schemes, plus six with a whole personality: **geocities**, **irc**, **dos**, **ticker** (your prompt is your own stock), **matrix** and **pager**. Make **your own** with `dotcom theme create`.
@@ -139,6 +140,7 @@ Type `/help` any time to see these, plus your current settings. Tab completion w
 | `dotcom theme create <name>` | make your own theme |
 | `dotcom theme delete <name>` | delete one you made |
 | `dotcom banner style <name>` | `ticker`, `logo`, `matrix` or `minimal` |
+| `dotcom banner year <year>` | pin the bubble to one year, like `1999` or `2000q1` (`auto` moves it again) |
 | `dotcom preview` | replay the startup intro |
 | `dotcom screensaver` | start the screensaver now |
 | `dotcom screensaver list` | all eight, and which one is picked |
@@ -251,6 +253,23 @@ dotcom preview
 
 The headlines are made up; no real companies were harmed.
 
+### The bubble, a quarter a day
+
+Your banner lives through the dot-com bubble, in order. Every day since you installed dotcom.os is one quarter, starting at Q1 1995:
+
+| When | Nasdaq | Valuation | Status | The headlines |
+| --- | --- | --- | --- | --- |
+| 1995–1996 | ~1,000 ▲ | $2M and up | ONLINE | what's a home page? |
+| 1997–1999 | climbing ▲ | hundreds of millions | ONLINE | IPOs, ping-pong tables, .com in every name |
+| Q1 2000 | 5,048 ▲ | $1,200,000,000 | ONLINE | the peak |
+| 2000–2001 | falling ▼ | falling | BUSY SIGNAL | layoffs and office chairs on auction |
+| 2002 | 1,172 ▼ | $3 | OFFLINE | the office is a sandwich shop |
+| 2003 | climbing ▲ | $50,000 and up | REBOOTING | Web 2.0 |
+
+Revenue stays $0 the whole way. After 2003 a new company is founded and it starts over: 36 days a lap. Ride it all the way to the bottom and you unlock *Bagholder*. `dotcom crash` marks where you are on the chart.
+
+Like one year best? `dotcom banner year 1999` keeps it there, and `dotcom banner year auto` lets it move again.
+
 ## Just for fun
 
 ![dotcom ipo and dotcom crash](assets/extras.gif)
@@ -299,7 +318,7 @@ or say yes when `./install.sh` offers it.
 
 ## Achievements and other mods
 
-- **Achievements.** Thirteen of them, from *First 404* to *Dial-Up Survivor* (a command that took five minutes) and *Rage Quit* (Ctrl+C five times). `dotcom achievements` shows the trophy case.
+- **Achievements.** Fourteen of them, from *First 404* to *Dial-Up Survivor* (a command that took five minutes) and *Rage Quit* (Ctrl+C five times). `dotcom achievements` shows the trophy case.
 - **Dial, the helpful modem.** Three failed commands in a row and a small ASCII modem offers advice, like "Have you tried adding .com to it?" `dotcom mascot off` dismisses it forever.
 - **Your stock.** Every command that works nudges your stock up, every failure knocks it down. `dotcom stock` charts the session; the ticker theme shows it in the prompt.
 - **Holidays.** On Dec 31 the banner warns about Y2K, on March 10 it celebrates the Nasdaq's 2000 peak, on October 9 its 2002 bottom, and on April 1 every error is `418 I'm a teapot`.
@@ -406,6 +425,7 @@ dotcom-os/
 ├── lib/                   one file per feature
 │   ├── prompt.zsh         the prompt: git, badges, timer, the five layouts, your stock
 │   ├── themes.zsh         the 13 themes, flavors, theme files, day/night
+│   ├── bubble.zsh         the bubble's timeline: a quarter a day, its numbers and headlines
 │   ├── banner.zsh         the dial-up intro, banner styles, headlines, stats
 │   ├── command.zsh        the dotcom command, /help, switches, tab completion
 │   ├── notfound.zsh       404 + "did you mean"

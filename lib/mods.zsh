@@ -17,6 +17,7 @@ typeset -g _dotcom_trophy_file=${_dotcom_config_file:h}/achievements
 typeset -ga _dotcom_trophy_order=(
   first-404 dialup-survivor rage-quit night-owl burn-rate day-trader
   webmaster ipo y2k-compliant bubble-burst margin-call teapot webring
+  bagholder
 )
 typeset -gA _dotcom_trophies=(
   first-404        'First 404|you found a page that does not exist'
@@ -32,7 +33,16 @@ typeset -gA _dotcom_trophies=(
   margin-call      'Margin Call|used 80% of a Claude limit'
   teapot           "I'm a Teapot|failed a command on April Fools' Day"
   webring          'Webring Member|surfed to the next site in the ring'
+  bagholder        'Bagholder|rode the bubble all the way down to the bottom'
 )
+
+# The banner calls this: reaching the 2002 bottom the long way (one quarter
+# a day, not a pinned year) earns the Bagholder.
+_dotcom_bubble_watch() {
+  [[ ${(L)DOTCOM_BUBBLE_YEAR:-auto} == auto ]] || return 0
+  [[ ${_dotcom_era[phase]} == bottom ]] && _dotcom_unlock bagholder
+  return 0
+}
 
 typeset -gA _dotcom_unlocked
 typeset -gi _dotcom_session_cmds=0 _dotcom_session_fails=0 _dotcom_session_ctrl_c=0

@@ -7,8 +7,10 @@
 #   matrix   a second of falling binary rain
 #   minimal  one quiet line
 #
-# Every style can add a random dot-com headline (DOTCOM_HEADLINES) and a
-# line of live stats: uptime and your commits today (DOTCOM_STATS).
+# Every style tells the story of the bubble, a quarter a day (bubble.zsh):
+# the Nasdaq, the valuation, the burn rate and the headlines follow it.
+# Every style can add a headline (DOTCOM_HEADLINES) and a line of live
+# stats: uptime and your commits today (DOTCOM_STATS).
 #
 #   DOTCOM_BANNER=off      no banner at all
 #   DOTCOM_ANIMATION=off   no dial-up intro, ticker or rain
@@ -112,7 +114,12 @@ _dotcom_headline() {
   [[ ${DOTCOM_HEADLINES:-on} == off ]] && return 1
   # on the bubble's holidays, the holiday is the headline
   (( $+functions[_dotcom_holiday] )) && _dotcom_holiday && return 0
-  REPLY=${_dotcom_headlines[$(( RANDOM % ${#_dotcom_headlines} + 1 ))]}
+  # otherwise one from the part of the bubble we're in
+  if (( $+functions[_dotcom_bubble_headline] )) && [[ -n ${_dotcom_era[phase]} ]]; then
+    _dotcom_bubble_headline
+  else
+    REPLY=${_dotcom_headlines[$(( RANDOM % ${#_dotcom_headlines} + 1 ))]}
+  fi
 }
 
 # ---------------------------------------------------------------------------
@@ -201,21 +208,27 @@ _dotcom_box_row() {
   print -P -- "%F{${_dotcom_color[dim]}}│%f  $2${(l:pad:: :)}%F{${_dotcom_color[dim]}}│%f"
 }
 
+# The first row: $1 = the Nasdaq number to show, $2 = inner width of the box.
 _dotcom_ticker_line() {
-  local -A c=("${(@kv)_dotcom_color}")
+  local -A c=("${(@kv)_dotcom_color}") e=("${(@kv)_dotcom_era}")
   local n
-  printf -v n '%d,%03d' $(( $1 / 1000 )) $(( $1 % 1000 ))
-  local plain="dotcom.os ── Nasdaq ${n} ▲ ── status: ONLINE ✦"
+  _dotcom_bubble_commas $1
+  n=$REPLY
+  local move=${c[branch]}
+  [[ ${e[arrow]} == ▼ ]] && move=${c[error]}
+  local plain="dotcom.os ── ${e[label]} ── Nasdaq ${n} ${e[arrow]} ── ${e[status]} ✦"
   local -i pad=$(( $2 - 2 - ${(m)#plain} ))
 
-  print -nP -- "%F{${c[dim]}}│%f  %B%F{${c[user]}}dotcom.os%f%b %F{${c[dim]}}──%f %F{${c[text]}}Nasdaq%f %B%F{${c[branch]}}${n} ▲%f%b %F{${c[dim]}}──%f status: %B%F{${c[branch]}}ONLINE%f%b %F{${c[spark]}}✦%f${(l:pad:: :)}%F{${c[dim]}}│%f"
+  print -nP -- "%F{${c[dim]}}│%f  %B%F{${c[user]}}dotcom.os%f%b %F{${c[dim]}}──%f %F{${c[text]}}${e[label]}%f %F{${c[dim]}}──%f %F{${c[text]}}Nasdaq%f %B%F{$move}${n} ${e[arrow]}%f%b %F{${c[dim]}}──%f %B%F{${c[${e[color]}]}}${e[status]}%f%b %F{${c[spark]}}✦%f${(l:pad:: :)}%F{${c[dim]}}│%f"
 }
 
 _dotcom_style_ticker() {
   local -A c=("${(@kv)_dotcom_color}")
   local animate=$1 headline=$2 stats=$3
-  local line2="valuation: \$400,000,000   revenue: \$0   burn: ████▌"
-  local line1="dotcom.os ── Nasdaq 5,048 ▲ ── status: ONLINE ✦"
+  local -A e=("${(@kv)_dotcom_era}")
+  local line2="valuation: ${e[valuation]}   revenue: \$0   burn: ${e[burn]}"
+  _dotcom_bubble_commas ${e[nasdaq]}
+  local line1="dotcom.os ── ${e[label]} ── Nasdaq $REPLY ${e[arrow]} ── ${e[status]} ✦"
 
   local -i inner=$(( ${(m)#line2} > ${(m)#line1} ? ${(m)#line2} : ${(m)#line1} ))
   inner+=4
@@ -237,21 +250,22 @@ _dotcom_style_ticker() {
   print -P -- "%F{${c[dim]}}╭${(l:inner::─:)}╮%f"
 
   if (( animate )); then
-    local -i f frames=16 value
+    # from last quarter's number to this one's: up in a boom, down in a crash
+    local -i f frames=16 value to=${e[nasdaq]} from=${e[prev]}
     for (( f = 0; f <= frames; f++ )); do
       # ease out, so the number slows down as it lands
-      value=$(( 5048 - 5048 * (frames - f) ** 3 / frames ** 3 ))
+      value=$(( to - (to - from) * (frames - f) ** 3 / frames ** 3 ))
       print -n -- "\r"
       _dotcom_ticker_line $value $inner
       _dotcom_nap 3
     done
     print
   else
-    _dotcom_ticker_line 5048 $inner
+    _dotcom_ticker_line ${e[nasdaq]} $inner
     print
   fi
 
-  _dotcom_box_row "$line2" "valuation: %B%F{${c[dir]}}\$400,000,000%f%b   revenue: %F{${c[dir]}}\$0%f   burn: %F{${c[error]}}████▌%f" $inner
+  _dotcom_box_row "$line2" "valuation: %B%F{${c[dir]}}${e[valuation]}%f%b   revenue: %F{${c[dir]}}\$0%f   burn: %F{${c[error]}}${e[burn]}%f" $inner
   if [[ -n $headline ]]; then
     _dotcom_box_row "▸ $headline" "%F{${c[spark]}}▸%f %F{${c[text]}}${headline//\%/%%}%f" $inner
   fi
@@ -270,7 +284,7 @@ _dotcom_style_ticker() {
 _dotcom_style_minimal() {
   local -A c=("${(@kv)_dotcom_color}")
   local animate=$1 headline=$2 stats=$3
-  local line="%B%F{${c[user]}}dotcom.os%f%b %F{${c[dim]}}·%f %F{${c[branch]}}online%f %F{${c[spark]}}✦%f"
+  local line="%B%F{${c[user]}}dotcom.os%f%b %F{${c[dim]}}·%f %F{${c[text]}}${_dotcom_era[label]}%f %F{${c[dim]}}·%f %F{${c[${_dotcom_era[color]}]}}${(L)_dotcom_era[status]}%f %F{${c[spark]}}✦%f"
   [[ -n $headline ]] && line+="  %F{${c[spark]}}▸%f %F{${c[text]}}${headline//\%/%%}%f"
   print -P -- "$line"
   [[ -n $stats ]] && print -P -- "%F{${c[dim]}}${stats//\%/%%}%f"
@@ -317,7 +331,11 @@ _dotcom_style_logo() {
   done
   print
 
-  print -P -- "  %F{${c[dim]}}── est. 2000 ─ Nasdaq%f %B%F{${c[branch]}}5,048 ▲%f%b %F{${c[dim]}}─ status%f %F{${c[branch]}}ONLINE%f %F{${c[spark]}}✦%f"
+  local -A e=("${(@kv)_dotcom_era}")
+  local move=${c[branch]}
+  [[ ${e[arrow]} == ▼ ]] && move=${c[error]}
+  _dotcom_bubble_commas ${e[nasdaq]}
+  print -P -- "  %F{${c[dim]}}── ${e[label]} ─ Nasdaq%f %B%F{$move}$REPLY ${e[arrow]}%f%b %F{${c[dim]}}─ status%f %F{${c[${e[color]}]}}${e[status]}%f %F{${c[spark]}}✦%f"
   [[ -n $headline ]] && print -P -- "  %F{${c[spark]}}▸%f %F{${c[text]}}${headline//\%/%%}%f"
   [[ -n $stats ]] && print -P -- "  %F{${c[dim]}}${stats//\%/%%}%f"
   print
@@ -385,6 +403,9 @@ _dotcom_banner() {
 
   local -i animate=1
   [[ ${DOTCOM_ANIMATION:-on} == off ]] && animate=0
+
+  _dotcom_bubble_era
+  (( $+functions[_dotcom_bubble_watch] )) && _dotcom_bubble_watch
 
   local headline='' stats=''
   _dotcom_headline && headline=$REPLY

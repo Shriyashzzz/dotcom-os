@@ -103,16 +103,7 @@ _dotcom_y2k() {
 # October 9, 2002, at 1,114.11, about 78% lower.
 # ---------------------------------------------------------------------------
 
-typeset -ga _dotcom_nasdaq=(
-   817  933 1044 1052   # 1995
-  1101 1185 1227 1291   # 1996
-  1222 1442 1686 1570   # 1997
-  1835 1895 1694 2193   # 1998
-  2461 2686 2746 4069   # 1999
-  4573 3966 3673 2471   # 2000
-  1840 2161 1499 1950   # 2001
-  1845 1463 1172 1336   # 2002
-)
+# the numbers are _dotcom_nasdaq, in bubble.zsh (1995 to 2002 here)
 
 # The chart's rows for the first $1 quarters, top row first, in $reply.
 _dotcom_crash_rows() {
@@ -128,7 +119,7 @@ _dotcom_crash_rows() {
       4) line="%F{${c[dim]}} 2500 ┤%f" ;;
       *) line="%F{${c[dim]}}      │%f" ;;
     esac
-    for (( q = 1; q <= ${#_dotcom_nasdaq}; q++ )); do
+    for (( q = 1; q <= 32; q++ )); do
       if (( q > shown )); then
         line+='  '
         continue
@@ -153,7 +144,7 @@ _dotcom_crash() {
   emulate -L zsh
   setopt no_prompt_subst
   local -A c=("${(@kv)_dotcom_color}")
-  local -i q animate=1 total=${#_dotcom_nasdaq}
+  local -i q animate=1 total=32
   [[ ${DOTCOM_ANIMATION:-on} == off ]] && animate=0
 
   if (( COLUMNS < 74 )); then
@@ -182,6 +173,15 @@ _dotcom_crash() {
 
   print -P -- "%F{${c[dim]}}    0 └${(l:64::─:)}%f"
   print -P -- "%F{${c[dim]}}       1995    1996    1997    1998    1999    2000    2001    2002%f"
+
+  # where your own banner is in the story today
+  _dotcom_bubble_era
+  local -i here=${_dotcom_era[quarter]}
+  if (( here <= total )); then
+    print -P -- "%F{${c[spark]}}${(l:7 + (here - 1) * 2:: :)}▲ you are here, ${_dotcom_era[label]}%f"
+  else
+    print -P -- "%F{${c[spark]}}       ▶ you are past the chart: ${_dotcom_era[label]}, Web 2.0%f"
+  fi
   print
   print -P -- "  %F{${c[branch]}}▲ record%f %B5,048%b %F{${c[dim]}}on March 10, 2000%f   %F{${c[error]}}▼ bottom%f %B1,114%b %F{${c[dim]}}on October 9, 2002%f   %B%F{${c[error]}}−78%%%f%b"
   print -P -- "  %F{${c[dim]}}it took until 2015 to get back to 5,000.%f"

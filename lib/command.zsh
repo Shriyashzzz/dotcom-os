@@ -81,9 +81,12 @@ dotcom() {
     banner)
       if [[ $1 == style ]]; then
         _dotcom_cmd_banner_style $2
+      elif [[ $1 == year ]]; then
+        _dotcom_cmd_banner_year $2
       elif [[ -z $1 ]]; then
         _dotcom_cmd_toggle banner
         _dotcom_cmd_banner_style
+        _dotcom_cmd_banner_year
       else
         _dotcom_cmd_toggle banner "$@"
       fi
@@ -176,6 +179,8 @@ _dotcom_cmd_help() {
     "${#_dotcom_theme_names} themes. See them all, with previews: dotcom theme"
   _dotcom_help_pick "banner" "$banner_now" "dotcom banner style <name>" \
     "${(j: · :)_dotcom_banner_styles}   (replay it any time: dotcom preview)"
+  _dotcom_help_pick "" "" "dotcom banner year <year>" \
+    "the bubble moves a quarter a day; pin 1995–2003 (or 2000q1), or auto"
   _dotcom_help_pick "screensaver" "$saver_now" "dotcom screensaver style <name>" \
     "random · ${(j: · :)_dotcom_screensavers}"
   _dotcom_help_pick "" "" "dotcom screensaver try <name>" \
@@ -541,6 +546,41 @@ _dotcom_cmd_banner_style() {
 }
 
 # ---------------------------------------------------------------------------
+# dotcom banner year [<year> | <year>q<n> | auto]: where the bubble is
+# ---------------------------------------------------------------------------
+
+_dotcom_cmd_banner_year() {
+  emulate -L zsh
+  setopt extended_glob no_prompt_subst
+  local pick=${(L)1}
+
+  if [[ -z $pick ]]; then
+    _dotcom_bubble_era
+    local how="a quarter a day: tomorrow is the next one"
+    [[ ${(L)DOTCOM_BUBBLE_YEAR:-auto} != auto ]] && how="pinned (dotcom banner year auto moves it again)"
+    print -P -- "  %F{${_dotcom_color[dim]}}the bubble is at%f %B${_dotcom_era[label]//\%/%%}%b %F{${_dotcom_color[dim]}}· $how%f"
+    _dotcom_note "pin a year: dotcom banner year 1999   (or 2000q1 for the peak)"
+    return
+  fi
+
+  if [[ $pick != (auto|<1995-2003>(q<1-4>|)) ]]; then
+    _dotcom_fail "no such year in the bubble: $1"
+    _dotcom_note "pick 1995 to 2003, a quarter like 2000q1, or auto"
+    return 1
+  fi
+
+  typeset -g DOTCOM_BUBBLE_YEAR=$pick
+  _dotcom_config_set DOTCOM_BUBBLE_YEAR ${pick:#auto}
+  if [[ $pick == auto ]]; then
+    _dotcom_ok "the bubble moves a quarter a day again. Here's today:"
+  else
+    _dotcom_ok "the banner stays in $pick. Here it is:"
+  fi
+  DOTCOM_BANNER=on DOTCOM_ANIMATION=off _dotcom_banner
+  _dotcom_warn_if_preset DOTCOM_BUBBLE_YEAR
+}
+
+# ---------------------------------------------------------------------------
 # dotcom screensaver [now | <minutes> | on | off]
 # ---------------------------------------------------------------------------
 
@@ -742,9 +782,11 @@ _dotcom_complete() {
         ;;
       banner)
         if (( CURRENT == 3 )); then
-          compadd on off style
+          compadd on off style year
         elif [[ $words[3] == style ]]; then
           compadd -a _dotcom_banner_styles
+        elif [[ $words[3] == year ]]; then
+          compadd auto 1995 1996 1997 1998 1999 2000 2001 2002 2003
         fi
         ;;
       claude)           compadd on off ;;

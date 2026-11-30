@@ -4,6 +4,13 @@ All notable changes to dotcom.os. The format follows [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Added
+
+- **The bubble, a quarter a day.** The banner now lives through the dot-com bubble in order: every day since you installed is one quarter, from Q1 1995 through the March 2000 peak, the crash, the 2002 bottom and a short Web 2.0 act, then a new lap. The Nasdaq, the valuation, the burn rate, the status and the headlines all follow it. Revenue stays $0.
+- `dotcom banner year <year>` pins it to one year (or a quarter, like `2000q1`); `auto` lets it move again.
+- A new achievement, *Bagholder*, for riding it all the way to the bottom.
+- `dotcom crash` marks where your banner is: "you are here".
+
 ## [2.1.0] - 2026-11-30
 
 The screensavers, personalities and Claude release.
