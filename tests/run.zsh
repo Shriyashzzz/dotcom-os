@@ -151,6 +151,7 @@ check "banner style: ticker" "Nasdaq 5,048" "DOTCOM_BUBBLE_YEAR=2000q1; _dotcom_
 check "banner style: logo" "Q1 2000" "DOTCOM_BUBBLE_YEAR=2000; _dotcom_bubble_era; _dotcom_style_logo 0 'A headline' 'online 1h'"
 check "banner style: matrix" "the dot-com bubble has you" "_dotcom_style_matrix 0 'A headline' 'online 1h'"
 check "banner style: minimal" "dotcom.os" "_dotcom_style_minimal 0 'A headline' 'online 1h'"
+check "a long headline gets its own line" $'✦\n▸ A headline far too long to share one line with the name' "COLUMNS=60; _dotcom_bubble_era; _dotcom_style_minimal 0 'A headline far too long to share one line with the name' ''"
 check "headlines are picked" "▸ A headline" '_dotcom_style_minimal 0 "A headline" ""'
 check "the crash chart draws" "NASDAQ COMPOSITE" 'DOTCOM_ANIMATION=off _dotcom_crash'
 

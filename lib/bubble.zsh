@@ -85,7 +85,7 @@ typeset -ga _dotcom_headlines_crash=(
 )
 
 typeset -ga _dotcom_headlines_bottom=(
-  'Nasdaq hits 1,114; somebody has to buy at the bottom'
+  'Nasdaq still falling; somebody has to buy at the bottom'
   'Office is now a sandwich shop; the sandwiches make money'
   'Former startup sells its domain name for $3'
   'Engineers who wrote HTML in 1999 are writing HTML again'

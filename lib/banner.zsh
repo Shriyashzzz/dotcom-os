@@ -284,8 +284,21 @@ _dotcom_style_ticker() {
 _dotcom_style_minimal() {
   local -A c=("${(@kv)_dotcom_color}")
   local animate=$1 headline=$2 stats=$3
-  local line="%B%F{${c[user]}}dotcom.os%f%b %F{${c[dim]}}·%f %F{${c[text]}}${_dotcom_era[label]}%f %F{${c[dim]}}·%f %F{${c[${_dotcom_era[color]}]}}${(L)_dotcom_era[status]}%f %F{${c[spark]}}✦%f"
-  [[ -n $headline ]] && line+="  %F{${c[spark]}}▸%f %F{${c[text]}}${headline//\%/%%}%f"
+  local word=${(L)_dotcom_era[status]}
+  local plain="dotcom.os · ${_dotcom_era[label]} · $word ✦"
+  local line="%B%F{${c[user]}}dotcom.os%f%b %F{${c[dim]}}·%f %F{${c[text]}}${_dotcom_era[label]}%f %F{${c[dim]}}·%f %F{${c[${_dotcom_era[color]}]}}$word%f %F{${c[spark]}}✦%f"
+  local head="%F{${c[spark]}}▸%f %F{${c[text]}}"
+  if [[ -n $headline ]]; then
+    if (( ${(m)#plain} + 4 + ${(m)#headline} <= ${COLUMNS:-80} )); then
+      # it all fits on one line
+      line+="  $head${headline//\%/%%}%f"
+    else
+      # too long: the headline gets its own line, shortened only if it must be
+      local -i room=$(( ${COLUMNS:-80} - 3 ))
+      (( ${(m)#headline} > room )) && headline="${headline[1,room-1]}…"
+      line+=$'\n'"$head${headline//\%/%%}%f"
+    fi
+  fi
   print -P -- "$line"
   [[ -n $stats ]] && print -P -- "%F{${c[dim]}}${stats//\%/%%}%f"
 }
