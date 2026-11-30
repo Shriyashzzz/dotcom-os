@@ -89,6 +89,12 @@ const THEMES = {
   "lime": ["#14171b", "#aeb6bf", "#eef2f5", "#59626d", "#a6e22e", "#eef2f5", "#3fa9ff", "#ff9a2e", "#a6e22e", "#ff5f57", "lime on neutral graphite"],
   "sunset": ["#1a1030", "#cfc6e6", "#ffffff", "#6e6390", "#ff7bd5", "#ffb86b", "#7fe7ff", "#ffe66d", "#ff7bd5", "#ff5f87", "Y2K pink, peach and cyan"],
   "bondi": ["#eef6f8", "#2e4a55", "#10262e", "#8aa3ab", "#00788a", "#c45f0c", "#3b7f14", "#8a4fd0", "#0095a8", "#c8322a", "light: frosty white and teal"],
+  "geocities": ["#000000", "#c0c0c0", "#ffffff", "#808080", "#ff00ff", "#00ffff", "#00ff00", "#ffff00", "#ff00ff", "#ff3333", "your 1997 homepage, rainbow name"],
+  "irc": ["#000000", "#c0c0c0", "#ffffff", "#6a6a6a", "#55ffff", "#ffff55", "#55ff55", "#ff55ff", "#c0c0c0", "#ff5555", "the prompt is a chat line"],
+  "dos": ["#c0c0c0", "#000000", "#000080", "#5a5a5a", "#000080", "#000000", "#800000", "#006e6e", "#000000", "#a00000", "a beige office PC, C:\\>"],
+  "ticker": ["#000000", "#c8c8c8", "#ffffff", "#6a6a6a", "#ffb000", "#4fc3ff", "#3ddc84", "#ffb000", "#ffb000", "#ff4040", "you are a stock"],
+  "matrix": ["#020a02", "#8fd18f", "#d8ffd8", "#3d7a3d", "#b6ff9e", "#5cff5c", "#2fd12f", "#b6ff9e", "#5cff5c", "#ff6b6b", "wake up, you…"],
+  "pager": ["#9aa77c", "#1d2614", "#0c1208", "#4f5b37", "#0c1208", "#1d2614", "#26331a", "#0c1208", "#0c1208", "#4a1010", "a 1997 beeper LCD"],
 };
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -220,21 +226,68 @@ function renderTheme(name) {
   cmd.textContent = `dotcom theme ${name}`;
   cmd.dataset.copyText = `dotcom theme ${name}`;
 
-  const lines = [
-    [span(arrow, "➜ ", true), span(fg, "gti status")],
-    [span(error, "✖ 404", true), span(fg, " page "), span(fg, "gti", true), span(fg, " not found")],
-    [span(dim, "  did you mean "), span(user, "git status", true), span(dim, " ?")],
-    [],
-    [span(arrow, "➜ ", true), span(fg, "sleep 42")],
-    [span(dim, "⏱ downloaded in "), span(text, "42.0s"), span(dim, " @ 56k")],
-    [],
-    [
+  // each theme has its own layout and its own words, as in the terminal
+  const rainbow = (word) => word.split("").map((ch, i) => span([user, dir, branch, spark, error, arrow][i % 6], ch, true));
+  const looks = {
+    geocities: {
+      typo: [span(error, "✖ "), span(fg, "gti", true), span(error, ".html is UNDER CONSTRUCTION (404)")],
+      timer: [span(dim, "☆ page loaded in "), span(text, "42.0s"), span(dim, "! please sign my guestbook ☆")],
+      prompt: [span(error, "~"), span(dir, "*"), span(branch, "~"), span(fg, " "), ...rainbow("shriyash"), span(dim, " ~ "), span(dir, "~/startup"), span(dim, " ~ "), span(branch, "⎇ main"), span(spark, " ☆")],
+      arrow: "☞ ",
+    },
+    irc: {
+      typo: [span(error, "-!- gti: No such nick/channel (404)")],
+      timer: [span(dim, "-!- netsplit over, that took "), span(text, "42.0s")],
+      prompt: [span(dim, "[14:05] <"), span(user, "shriyash", true), span(dim, "@"), span(dir, "startup"), span(dim, "("), span(branch, "main ✱ ↑2"), span(dim, ")>")],
+      arrow: "",
+    },
+    dos: {
+      typo: [span(error, "Bad command or file name: gti")],
+      timer: [span(dim, "42.0s elapsed.        1 file(s) copied.")],
+      prompt: [span(text, "C:\\USERS\\SHRIYASH\\STARTUP"), span(branch, " [MAIN]"), span(text, ">")],
+      arrow: "",
+    },
+    ticker: {
+      typo: [span(error, "▼ UNKNOWN SYMBOL: gti")],
+      timer: [span(dim, "trade settled in "), span(text, "42.0s"), span(dim, " (T+0)")],
+      prompt: [span(user, "$SHRI", true), span(text, " 104.20 "), span(branch, "▲ +4.20%"), span(dim, " │ "), span(dir, "~/startup"), span(dim, " │ "), span(branch, "main ✱ ↑2")],
+      arrow: "» ",
+    },
+    matrix: {
+      typo: [span(error, "there is no "), span(fg, "gti", true), span(error, ".")],
+      timer: [span(dim, "that took "), span(text, "42.0s"), span(dim, ". it was always going to.")],
+      prompt: [span(branch, "wake up, "), span(user, "shriyash", true), span(branch, "…"), span(dim, " ▸ "), span(dir, "~/startup"), span(dim, " ▸ "), span(branch, "⎇ main")],
+      arrow: "▸ ",
+    },
+    pager: {
+      typo: [span(error, "PAGE FAILED: gti NOT FOUND")],
+      timer: [span(dim, "MSG RCVD AFTER "), span(text, "42.0s")],
+      prompt: [span(dim, "▣ "), span(text, "2:05P "), span(user, "SHRIYASH", true), span(dir, " ~/STARTUP"), span(branch, " [MAIN]")],
+      arrow: "> ",
+    },
+  };
+  const look = looks[name] || {
+    typo: [span(error, "✖ 404", true), span(fg, " page "), span(fg, "gti", true), span(fg, " not found")],
+    timer: [span(dim, "⏱ downloaded in "), span(text, "42.0s"), span(dim, " @ 56k")],
+    prompt: [
       span(error, "●"), span(dir, "●"), span(branch, "●"), span(fg, " "),
       span(user, "shriyash", true), span(dim, " » "), span(dir, "~/startup"),
       span(dim, " » "), span(branch, "⎇ main"), span(spark, " ✱"), span(branch, " ↑2"),
       span(dim, " » "), span(text, "node 22.11"), span(spark, " ✦"),
     ],
-    [span(arrow, "➜ ", true), span(fg, "dotcom theme " + name)],
+    arrow: "➜ ",
+  };
+  const typed = (command) => (look.arrow ? [span(arrow, look.arrow, true), span(fg, command)] : [...look.prompt, span(fg, " " + command)]);
+
+  const lines = [
+    typed("gti status"),
+    look.typo,
+    [span(dim, "  did you mean "), span(user, "git status", true), span(dim, " ?")],
+    [],
+    typed("sleep 42"),
+    look.timer,
+    [],
+    ...(look.arrow ? [look.prompt, typed("dotcom theme " + name)] : [typed("dotcom theme " + name)]),
   ];
 
   term.replaceChildren();

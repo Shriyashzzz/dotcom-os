@@ -28,14 +28,24 @@ Back then everyone was getting rich writing HTML. Your terminal can at least loo
 - A random (made up) **dot-com headline** each time, and **live stats**: uptime and today's commits.
 
 **Look**
-- **Seven themes**, including a light one, plus **your own** with `dotcom theme create`.
+- **Thirteen themes.** Seven color schemes, plus six with a whole personality: **geocities**, **irc**, **dos**, **ticker** (your prompt is your own stock), **matrix** and **pager**. Make **your own** with `dotcom theme create`.
 - **Auto themes** that switch between a day and a night theme by the clock.
 
+**Screensavers**
+- **Eight of them**, after 10 idle minutes: a starfield, a bouncing logo that earns a billion per corner, money burning in an ASCII fire, dot-com rain, a startup aquarium with a market crash, pop-up ads until the computer gives up, a Y2K countdown, and a 56k modem that never finishes.
+
+**Claude**
+- **`dotcom claude`**: your Claude account statement, with the 5-hour and weekly limits and every token Claude Code has used on this computer.
+- **A mod for Claude Code itself**: a stock-ticker status line (`$CLAUDE 5h 34% · wk 12% · MARKET OPEN`), a MARGIN CALL when a limit runs low, and dot-com spinner words.
+
 **Extras**
+- **Achievements:** ★ ACHIEVEMENT UNLOCKED ★ banners for things like your first 404 or a five-minute command.
+- **Dial, the helpful modem**, pops up after three failed commands in a row.
+- **Holidays:** Y2K eve, Nasdaq Peak Day, and on April 1 every error is `418 I'm a teapot`.
+- **`dotcom webring`** hops between your git projects, 1998-style.
 - **Sounds** (off by default): an original dial-up sound and a "done" chime.
 - **Notifications** when a long command finishes while you're in another app.
-- A **starfield screensaver** after 10 idle minutes.
-- **Easter eggs:** `dotcom ipo`, `dotcom y2k` and `dotcom crash`.
+- **Easter eggs:** `dotcom ipo`, `dotcom y2k`, `dotcom crash` and `dotcom stock`.
 - **`/help`** lists everything, and every feature has an on/off switch.
 
 Plain zsh: no frameworks, no Nerd Fonts, nothing extra to install, and it works with or without oh-my-zsh. The prompt builds in about 20 ms.
@@ -131,7 +141,14 @@ Type `/help` any time to see these, plus your current settings. Tab completion w
 | `dotcom banner style <name>` | `ticker`, `logo`, `matrix` or `minimal` |
 | `dotcom preview` | replay the startup intro |
 | `dotcom screensaver` | start the screensaver now |
+| `dotcom screensaver list` | all eight, and which one is picked |
+| `dotcom screensaver try <name>` | preview one, e.g. `try burn` |
+| `dotcom screensaver style <name>` | pick one, or `random` (the default) |
 | `dotcom screensaver <minutes>` | idle minutes before it starts, or `off` |
+| `dotcom claude` | your Claude limits and token usage |
+| `dotcom stock` | your session as a stock chart |
+| `dotcom achievements` | your trophy case |
+| `dotcom webring [next \| prev \| random \| list]` | hop between your git projects |
 | `dotcom name <name>` | change the name in the prompt (`--reset` to undo) |
 | `dotcom ipo` · `dotcom y2k` · `dotcom crash` | just for fun |
 | `dotcom reload` | reload after editing the theme files |
@@ -156,7 +173,10 @@ Every feature turns on or off with `dotcom <switch> on|off`:
 | `tidy` | on | old prompts shrink to `➜ command` |
 | `gitstatus` | on | `✱`, `↑` and `↓` next to the branch |
 | `badges` | on | Python environment and Node version |
+| `claude` | **off** | Claude's 5-hour and weekly limits in the prompt |
 | `typos` | on | 404 + "did you mean" for unknown commands |
+| `achievements` | on | ★ ACHIEVEMENT UNLOCKED ★ banners |
+| `mascot` | on | Dial, the helpful modem, after three errors |
 | `sound` | **off** | dial-up sound and a "done" chime |
 | `notify` | on | a notification when a long command finishes |
 
@@ -193,6 +213,14 @@ Every feature turns on or off with `dotcom <switch> on|off`:
 | `lime` | lime green on neutral graphite |
 | `sunset` | Y2K hot pink, peach and cyan on purple |
 | `bondi` | light: frosty white and teal |
+| `geocities` | your 1997 homepage: rainbow name, errors are UNDER CONSTRUCTION, slow commands ask you to sign the guestbook |
+| `irc` | the prompt is a chat line, `[14:05] <you@code(main)>`; errors are server notices, slow commands a netsplit |
+| `dos` | a beige office PC: `C:\USERS\YOU\CODE [MAIN]>` and Bad command or file name |
+| `ticker` | you are a stock: `$YOU 104.20 ▲ +4.20%`, up when commands work, TRADING HALTED when they fail |
+| `matrix` | wake up, you… and failed commands are déjà vu |
+| `pager` | a 1997 beeper LCD: ALL CAPS, PAGE FAILED 911 |
+
+The last six change more than colors: each has its own prompt layout and its own words for errors, typos and slow commands.
 
 In Terminal.app, switching themes also changes the window background, text and cursor colors of the dotcom-os profile, so every window using it changes at once. In other terminals the prompt changes and the background stays whatever your terminal is set to.
 
@@ -231,11 +259,57 @@ The headlines are made up; no real companies were harmed.
 - `dotcom y2k` relives midnight, December 31, 1999.
 - `dotcom crash` charts the Nasdaq from 1995 to 2002, from approximate quarterly closes.
 
+## Screensavers
+
+After 10 idle minutes at an empty prompt, a random one of these takes over. Any key brings everything back exactly as it was.
+
+| Name | What happens |
+| --- | --- |
+| `stars` | fly through a starfield |
+| `bounce` | the logo bounces around; every corner adds a billion to your valuation |
+| `burn` | dollar bills fall into an ASCII fire, with a running total |
+| `rain` | it's raining dot-com: IPO, SYNERGY, EYEBALLS, VAPORWARE |
+| `tank` | a startup aquarium; when the market crashes every fish goes belly up, then a new batch IPOs |
+| `popups` | pop-up ads pile up until the computer runs out of memory |
+| `y2k` | a giant clock counts down to midnight, 1999, and rolls over to 1900 |
+| `modem` | a 56k modem dials, connects, downloads forever, and loses the line when someone picks up the phone |
+
+`dotcom screensaver try tank` previews one, `dotcom screensaver style tank` keeps it.
+
+## Claude
+
+`dotcom claude` prints your Claude account statement:
+
+- **Limits:** how much of your 5-hour and weekly limits you've used, and when they reset. These come from the dotcom.os mod for Claude Code, below.
+- **Tokens:** every token Claude Code has used on this computer, for the last 5 hours, today, this week and all time, split into what Claude wrote, what it read fresh, and the cached context it re-read. It's counted from Claude Code's own session logs by `tools/claude-usage.py` (needs `python3`), with a cache so it stays quick. Nothing leaves your computer.
+
+`dotcom claude on` adds a `claude 34%·12%` badge to the prompt, and the banner's stats line shows the 5-hour limit too.
+
+### The mod for Claude Code
+
+The repo is also a Claude Code plugin. It turns Claude Code's status line into a ticker, `$CLAUDE 5h 34% · wk 12% · ctx 41% · $0.82 burned · MARKET OPEN`, which turns into a MARGIN CALL at 80% of a limit and TRADING HALTED at 100%. It swaps the spinner for words like "Raising a Series B" and "Monetizing eyeballs", adds a welcome banner and a `/dotcom` command, matches your dotcom.os theme, and hands the limits to `dotcom claude`.
+
+Install it inside Claude Code:
+
+```
+/plugin install dotcom-os --marketplace shriyashzzz/dotcom-os
+```
+
+or say yes when `./install.sh` offers it.
+
+## Achievements and other mods
+
+- **Achievements.** Thirteen of them, from *First 404* to *Dial-Up Survivor* (a command that took five minutes) and *Rage Quit* (Ctrl+C five times). `dotcom achievements` shows the trophy case.
+- **Dial, the helpful modem.** Three failed commands in a row and a small ASCII modem offers advice, like "Have you tried adding .com to it?" `dotcom mascot off` dismisses it forever.
+- **Your stock.** Every command that works nudges your stock up, every failure knocks it down. `dotcom stock` charts the session; the ticker theme shows it in the prompt.
+- **Holidays.** On Dec 31 the banner warns about Y2K, on March 10 it celebrates the Nasdaq's 2000 peak, on October 9 its 2002 bottom, and on April 1 every error is `418 I'm a teapot`.
+- **Webring.** `dotcom webring` hops to the next of your git projects, with `prev`, `random` and `list`. It looks in the usual project folders; set `DOTCOM_WEBRING_DIRS` to choose your own.
+
 ## Sounds, notifications and the screensaver
 
 - **Sounds** are off until you run `dotcom sound on`. Then a window opens with a dial-up handshake, and long commands end with a chime. Both sounds are original, synthesized from plain tones.
 - **Notifications** pop up when a command that took 30 seconds or more finishes while you're in another app. Change the threshold with `DOTCOM_NOTIFY_MIN`.
-- **The screensaver** fills the window with stars after 10 idle minutes at an empty prompt. Any key brings everything back exactly as it was. It uses zsh's `TMOUT`, so if you already use `TMOUT` or `TRAPALRM`, it stays out of the way.
+- **The screensaver** (see Screensavers above) uses zsh's `TMOUT`, so if you already use `TMOUT` or `TRAPALRM`, it stays out of the way.
 
 ## Terminal.app colors
 
@@ -257,6 +331,8 @@ The `dotcom` commands cover the everyday stuff. For more control, set any of the
 | `DOTCOM_TIMER_MIN` | `3` | seconds before the download timer shows |
 | `DOTCOM_NOTIFY_MIN` | `30` | seconds before a finished command notifies you |
 | `DOTCOM_SCREENSAVER` | `10` | idle minutes before the screensaver, or `off` |
+| `DOTCOM_SCREENSAVER_STYLE` | `random` | which screensaver |
+| `DOTCOM_WEBRING_DIRS` | your project folders | where `dotcom webring` looks for git projects |
 | `DOTCOM_SHOW_EXIT_CODE` | unset | `1` adds the real exit code next to the error |
 | `DOTCOM_TRUECOLOR` | auto | `on` or `off` to force exact or closest-match colors |
 | `DOTCOM_COLOR_USER` | theme | your name |
@@ -268,7 +344,7 @@ The `dotcom` commands cover the everyday stuff. For more control, set any of the
 | `DOTCOM_COLOR_ERROR` | theme | errors |
 | `DOTCOM_COLOR_TEXT` | theme | bright banner text |
 
-The switches above also exist as variables: `DOTCOM_BANNER`, `DOTCOM_ANIMATION`, `DOTCOM_HEADLINES`, `DOTCOM_STATS`, `DOTCOM_TIMER`, `DOTCOM_CLOCK`, `DOTCOM_TRANSIENT`, `DOTCOM_GIT_STATUS`, `DOTCOM_BADGES`, `DOTCOM_NOT_FOUND`, `DOTCOM_SOUND` and `DOTCOM_NOTIFY`, each `on` or `off`.
+The switches above also exist as variables: `DOTCOM_BANNER`, `DOTCOM_ANIMATION`, `DOTCOM_HEADLINES`, `DOTCOM_STATS`, `DOTCOM_TIMER`, `DOTCOM_CLOCK`, `DOTCOM_TRANSIENT`, `DOTCOM_GIT_STATUS`, `DOTCOM_BADGES`, `DOTCOM_CLAUDE`, `DOTCOM_NOT_FOUND`, `DOTCOM_ACHIEVEMENTS`, `DOTCOM_MASCOT`, `DOTCOM_SOUND` and `DOTCOM_NOTIFY`, each `on` or `off`.
 
 Example:
 
@@ -311,6 +387,9 @@ Your terminal probably doesn't support 24-bit color but says it does. Add `DOTCO
 
 **The banner is in my way.**
 `dotcom animation off` makes it instant, `dotcom banner style minimal` makes it one line, `dotcom banner off` removes it.
+
+**What does "online 8d 18h" in the banner mean?**
+How long your computer has been on since it last restarted. "3 commits today" counts your commits in the folder the window opened in.
 
 **Is the Nasdaq number live?**
 No. It always lands on 5,048, the March 10, 2000 close. It never goes down here (until you run `dotcom crash`).

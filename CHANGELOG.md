@@ -4,6 +4,15 @@ All notable changes to dotcom.os. The format follows [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Added
+
+- **Seven more screensavers:** bounce, burn, rain, tank, popups, y2k and modem join the starfield. A random one plays each time; `dotcom screensaver list`, `try` and `style` pick one.
+- **Six themes with their own personality:** geocities, irc, dos, ticker, matrix and pager each have their own prompt layout and their own words for errors, typos and slow commands. In the ticker theme your prompt is your own stock.
+- **Claude support:** `dotcom claude` shows your 5-hour and weekly limits and every token Claude Code has used on this computer; `dotcom claude on` adds a badge to the prompt.
+- **A dotcom.os mod for Claude Code:** a stock-ticker status line with your limits, MARGIN CALL toasts, dot-com spinner words, a welcome banner and `/dotcom`. Installable from this repo as a plugin marketplace.
+- **Achievements**, **Dial the helpful modem**, **`dotcom stock`**, **holidays** (418 I'm a teapot on April 1) and **`dotcom webring`**.
+- 50 more made-up headlines.
+
 ### Fixed
 
 - The logo banner style looked squashed. It's redrawn with a taller 5×7 pixel font: four rows high, with room between the letters.
