@@ -161,6 +161,22 @@ check "screensaver style saves" "DOTCOM_SCREENSAVER_STYLE=burn" 'dotcom screensa
 check "unknown screensavers are refused" "no screensaver called" 'dotcom screensaver try lava'
 check "lots of headlines" "yes" '(( ${#_dotcom_headlines} >= 70 )) && print yes'
 
+print "\nclaude"
+mkdir -p $TMP/fakeclaude/projects/demo $TMP/config/dotcom-os
+now_iso=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+for n in 1 2 2; do   # the second reply is logged twice and must count once
+  print -r -- '{"type":"assistant","timestamp":"'$now_iso'","requestId":"r'$n'","message":{"id":"m'$n'","model":"claude-test-1","usage":{"input_tokens":10,"output_tokens":100,"cache_creation_input_tokens":1000,"cache_read_input_tokens":10000}}}' >> $TMP/fakeclaude/projects/demo/s.jsonl
+done
+print -r -- "updated=$(( $(date +%s) * 1000 ))" > $TMP/config/dotcom-os/claude-limits
+print -r -- "five_hour=34.5" >> $TMP/config/dotcom-os/claude-limits
+print -r -- "seven_day=12" >> $TMP/config/dotcom-os/claude-limits
+check "the usage helper counts tokens" "total_tokens=22220" "CLAUDE_CONFIG_DIR=$TMP/fakeclaude XDG_CACHE_HOME=$TMP/cache python3 -I $ROOT/tools/claude-usage.py"
+check "…and counts a duplicate once" "replies=2" "CLAUDE_CONFIG_DIR=$TMP/fakeclaude XDG_CACHE_HOME=$TMP/cache python3 -I $ROOT/tools/claude-usage.py"
+check "dotcom claude shows the limits" "34%" "CLAUDE_CONFIG_DIR=$TMP/fakeclaude XDG_CACHE_HOME=$TMP/cache dotcom claude"
+check "dotcom claude shows the tokens" "22.2K" "CLAUDE_CONFIG_DIR=$TMP/fakeclaude XDG_CACHE_HOME=$TMP/cache dotcom claude"
+check "the claude badge" "claude 34%·12%" 'dotcom claude on >/dev/null; _dotcom_precmd >/dev/null; print -r -- ${(%)${(e)PROMPT}}'
+dotcom_reset
+
 print "\ninstall"
 mkdir -p $TMP/windows-bin
 print -r -- $'#!/bin/sh\necho MINGW64_NT-10.0' > $TMP/windows-bin/uname && chmod +x $TMP/windows-bin/uname

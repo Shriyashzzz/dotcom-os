@@ -44,6 +44,8 @@ fi
 # 1. files
 mkdir -p "$INSTALL_DIR"
 cp "$REPO_DIR"/*.zsh "$REPO_DIR/uninstall.sh" "$INSTALL_DIR/"
+mkdir -p "$INSTALL_DIR/tools"
+cp "$REPO_DIR"/tools/*.py "$INSTALL_DIR/tools/"
 mkdir -p "$INSTALL_DIR/sounds"
 cp "$REPO_DIR"/sounds/*.wav "$INSTALL_DIR/sounds/"
 # so `dotcom update` knows where to pull from
@@ -171,6 +173,20 @@ if [[ "$(uname)" == "Darwin" && -t 0 ]]; then
       if (( ! window_opened )) && open_themed_window; then
         window_opened=1
       fi
+    fi
+  fi
+fi
+
+# 4. the mod for Claude Code: limits in its status line, and in `dotcom claude`
+if command -v claude >/dev/null 2>&1 && [[ -t 0 ]]; then
+  printf '\n'
+  read -r -p "  Add the dotcom.os mod to Claude Code too? [y/N] " answer
+  if [[ "$answer" =~ ^[Yy] ]]; then
+    if claude plugin install dotcom-os --marketplace "$REPO_DIR"; then
+      ok "Claude Code mod installed: it starts with your next Claude Code session"
+    else
+      note "couldn't install it here; inside Claude Code, run:"
+      note "/plugin install dotcom-os --marketplace shriyashzzz/dotcom-os"
     fi
   fi
 fi

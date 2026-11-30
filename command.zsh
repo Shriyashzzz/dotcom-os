@@ -12,7 +12,7 @@
 typeset -g DOTCOM_VERSION=2.0.0
 
 # On/off switches: `dotcom <switch> on|off`. Each maps to a setting.
-typeset -ga _dotcom_switch_order=(banner animation headlines stats timer clock tidy gitstatus badges typos sound notify)
+typeset -ga _dotcom_switch_order=(banner animation headlines stats timer clock tidy gitstatus badges claude typos sound notify)
 typeset -gA _dotcom_switches=(
   banner    DOTCOM_BANNER
   animation DOTCOM_ANIMATION
@@ -23,6 +23,7 @@ typeset -gA _dotcom_switches=(
   tidy      DOTCOM_TRANSIENT
   gitstatus DOTCOM_GIT_STATUS
   badges    DOTCOM_BADGES
+  claude    DOTCOM_CLAUDE
   typos     DOTCOM_NOT_FOUND
   sound     DOTCOM_SOUND
   notify    DOTCOM_NOTIFY
@@ -37,12 +38,13 @@ typeset -gA _dotcom_switch_desc=(
   tidy      'shrink old prompts to "➜ command"'
   gitstatus '✱ changes, ↑ to push, ↓ to pull'
   badges    'Python env and Node version'
+  claude    'Claude 5-hour and weekly limits in the prompt'
   typos     '404 + "did you mean" for typos'
   sound     'dial-up sound and a "done" chime'
   notify    'notification when a long command finishes'
 )
 # switches that start out off
-typeset -gA _dotcom_switch_default=(sound off)
+typeset -gA _dotcom_switch_default=(sound off claude off)
 # switches that only matter when a window opens
 typeset -ga _dotcom_switch_on_start=(banner animation headlines stats)
 
@@ -64,6 +66,7 @@ dotcom() {
     y2k)                 _dotcom_quietly _dotcom_y2k ;;
     crash)               _dotcom_quietly _dotcom_crash ;;
     screensaver)         _dotcom_cmd_screensaver "$@" ;;
+    claude)              _dotcom_cmd_claude "$@" ;;
     uninstall)           _dotcom_cmd_uninstall ;;
     update|upgrade)      _dotcom_cmd_update ;;
     version|-v|--version) print -r -- "dotcom.os $DOTCOM_VERSION" ;;
@@ -159,6 +162,7 @@ _dotcom_cmd_help() {
   _dotcom_help_row "dotcom name --reset"     "go back to your username"
   _dotcom_help_row "dotcom preview"          "replay the startup intro"
   _dotcom_help_row "dotcom reload"           "reload after editing the theme files"
+  _dotcom_help_row "dotcom claude"           "your Claude usage: limits and tokens"
   _dotcom_help_row "dotcom update"           "get the newest version"
   _dotcom_help_row "dotcom uninstall"        "remove dotcom.os"
   _dotcom_help_row "dotcom help  ·  /help"   "this screen"

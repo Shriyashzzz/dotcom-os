@@ -33,7 +33,7 @@ typeset -ga _dotcom_config_keys=(
   DOTCOM_TIMER DOTCOM_CLOCK DOTCOM_TRANSIENT DOTCOM_GIT_STATUS DOTCOM_BADGES
   DOTCOM_BANNER_STYLE DOTCOM_HEADLINES DOTCOM_STATS
   DOTCOM_SOUND DOTCOM_NOTIFY DOTCOM_SCREENSAVER DOTCOM_THEME_DAY DOTCOM_THEME_NIGHT
-  DOTCOM_SCREENSAVER_STYLE
+  DOTCOM_SCREENSAVER_STYLE DOTCOM_CLAUDE
 )
 
 _dotcom_read_config() {
@@ -176,6 +176,8 @@ _dotcom_badges() {
     fi
     [[ -n $_dotcom_node_version ]] && reply+=("node $_dotcom_node_version")
   fi
+
+  (( $+functions[_dotcom_claude_badge] )) && _dotcom_claude_badge && reply+=("$REPLY")
 }
 
 # ---------------------------------------------------------------------------
@@ -487,6 +489,7 @@ add-zle-hook-widget line-finish _dotcom_transient
 
 source "$_dotcom_dir/banner.zsh"
 source "$_dotcom_dir/command.zsh"
+source "$_dotcom_dir/claude.zsh"
 source "$_dotcom_dir/notfound.zsh"
 source "$_dotcom_dir/extras.zsh"
 source "$_dotcom_dir/alerts.zsh"

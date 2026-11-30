@@ -149,6 +149,11 @@ _dotcom_stats() {
     parts+=("${#today} commit${${${#today}:#1}:+s} today")
   fi
 
+  # Claude's 5-hour limit, when the Claude Code mod has reported one lately
+  if (( $+functions[_dotcom_claude_read_limits] )) && _dotcom_claude_read_limits && [[ -n ${_dotcom_claude[five_hour]} ]]; then
+    parts+=("claude 5h ${_dotcom_claude[five_hour]%%.*}% used")
+  fi
+
   (( ${#parts} )) || return 1
   REPLY=${(j: · :)parts}
 }
