@@ -45,7 +45,7 @@ APPLESCRIPT
 fi
 
 if [[ -f "$INSTALL_DIR/dotcom-os.zsh" ]]; then
-  rm -f "$INSTALL_DIR/dotcom-os.zsh" "$INSTALL_DIR/banner.zsh" "$PREVIOUS_FILE"
+  rm -f "$INSTALL_DIR/dotcom-os.zsh" "$INSTALL_DIR/banner.zsh" "$INSTALL_DIR/themes.zsh" "$PREVIOUS_FILE"
   rmdir "$INSTALL_DIR" 2>/dev/null || true
   echo "✔ removed $INSTALL_DIR"
 fi

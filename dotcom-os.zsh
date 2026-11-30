@@ -10,52 +10,85 @@
 autoload -Uz vcs_info add-zsh-hook
 setopt prompt_subst
 
+# Where this file lives: ~/.dotcom-os once installed, or your clone.
+typeset -g _dotcom_dir=${${(%):-%x}:A:h}
+
+# ---------------------------------------------------------------------------
+# Settings
+#
+# `dotcom theme`, `dotcom banner` and friends save your choices here.
+# Anything you set in ~/.zshrc before sourcing this file wins over it.
+# ---------------------------------------------------------------------------
+
+typeset -g _dotcom_config_file=${XDG_CONFIG_HOME:-$HOME/.config}/dotcom-os/config
+typeset -ga _dotcom_config_keys=(DOTCOM_THEME DOTCOM_BANNER DOTCOM_ANIMATION DOTCOM_NAME)
+
+_dotcom_read_config() {
+  # remember which settings ~/.zshrc already chose
+  typeset -ga _dotcom_preset=()
+  local key
+  for key in $_dotcom_config_keys; do
+    [[ -n ${(P)key} ]] && _dotcom_preset+=($key)
+  done
+
+  [[ -r $_dotcom_config_file ]] || return 0
+
+  # read KEY=value lines; the file is never run as code
+  local line value
+  while IFS= read -r line; do
+    [[ $line == DOTCOM_*=* ]] || continue
+    key=${line%%=*}
+    value=${line#*=}
+    (( ${_dotcom_config_keys[(Ie)$key]} )) || continue
+    (( ${_dotcom_preset[(Ie)$key]} )) && continue
+    typeset -g "$key=$value"
+  done < $_dotcom_config_file
+}
+
+# Saves KEY=value to the settings file; an empty value removes the key.
+_dotcom_config_set() {
+  local key=$1 value=${2//$'\n'/}
+  local -a lines=()
+  mkdir -p ${_dotcom_config_file:h}
+  [[ -r $_dotcom_config_file ]] && lines=("${(@f)$(<$_dotcom_config_file)}")
+  lines=(${lines:#$key=*})
+  [[ -n $value ]] && lines+=("$key=$value")
+  print -rl -- $lines > $_dotcom_config_file
+}
+
+_dotcom_read_config
+
 # ---------------------------------------------------------------------------
 # Colors
 #
-# Terminals that support truecolor (iTerm2, Ghostty, WezTerm, kitty, VS Code)
-# get the exact hex colors. Everything else, like Terminal.app, gets the
-# matching ANSI color, which the bundled Terminal profile sets to the same
-# palette. Any color can be overridden before this file is sourced, e.g.
+# The colors come from a theme (see themes.zsh, or run `dotcom theme`).
+# Terminals with 24-bit color get them exactly. Anywhere else zsh picks the
+# closest of the 256 standard colors. Single colors can be overridden in
+# ~/.zshrc before this file is sourced, e.g.
 #   DOTCOM_COLOR_DIR='#ffb86b'
 # ---------------------------------------------------------------------------
 
-typeset -gA _dotcom_hex=(
-  user   '#b9c8e6'
-  dir    '#8fb3ff'
-  branch '#9fd3a8'
-  spark  '#e8b4d8'
-  arrow  '#8fb3ff'
-  dim    '#56617a'
-  error  '#f08a8a'
-  text   '#e7ecf5'
-)
-
-typeset -gA _dotcom_ansi=(
-  user   12
-  dir    4
-  branch 2
-  spark  5
-  arrow  4
-  dim    8
-  error  1
-  text   15
-)
-
-typeset -gA _dotcom_color
-() {
-  local role var
-  for role in ${(k)_dotcom_hex}; do
-    var="DOTCOM_COLOR_${(U)role}"
-    if [[ -n ${(P)var} ]]; then
-      _dotcom_color[$role]=${(P)var}
-    elif [[ $COLORTERM == (truecolor|24bit) ]]; then
-      _dotcom_color[$role]=${_dotcom_hex[$role]}
-    else
-      _dotcom_color[$role]=${_dotcom_ansi[$role]}
-    fi
-  done
+_dotcom_has_truecolor() {
+  if [[ -n $DOTCOM_TRUECOLOR ]]; then
+    [[ $DOTCOM_TRUECOLOR == (1|on|yes|true) ]]
+    return
+  fi
+  [[ $COLORTERM == (truecolor|24bit) ]] && return 0
+  # Terminal.app supports 24-bit color from macOS 26 on (version 460+),
+  # but doesn't set COLORTERM.
+  [[ $TERM_PROGRAM == Apple_Terminal && ${TERM_PROGRAM_VERSION%%.*} -ge 460 ]] && return 0
+  return 1
 }
+
+if _dotcom_has_truecolor; then
+  typeset -g _dotcom_color_mode=truecolor
+else
+  typeset -g _dotcom_color_mode=256
+  zmodload zsh/nearcolor 2>/dev/null
+fi
+
+source "$_dotcom_dir/themes.zsh"
+_dotcom_apply_colors
 
 # ---------------------------------------------------------------------------
 # Git branch
@@ -127,7 +160,13 @@ add-zsh-hook precmd _dotcom_precmd
 add-zsh-hook preexec _dotcom_preexec
 
 # ---------------------------------------------------------------------------
-# Startup banner (lives next to this file)
+# Startup banner and the `dotcom` command (they live next to this file)
 # ---------------------------------------------------------------------------
 
-source "${${(%):-%x}:A:h}/banner.zsh"
+source "$_dotcom_dir/banner.zsh"
+
+# Only once per shell, so `dotcom reload` doesn't replay the intro.
+if [[ -z $_dotcom_loaded ]]; then
+  typeset -g _dotcom_loaded=1
+  _dotcom_banner
+fi

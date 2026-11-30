@@ -111,5 +111,3 @@ _dotcom_banner() {
     fi
   }
 }
-
-_dotcom_banner
