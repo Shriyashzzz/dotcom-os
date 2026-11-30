@@ -62,13 +62,60 @@ if grep -qE '^ZSH_THEME="[^"]+"' "$ZSHRC"; then
 fi
 
 # 3. Terminal.app profile (macOS only, and only if we can ask)
+
+terminal_has_profile() {
+  [[ "$(osascript -e 'tell application "Terminal" to exists settings set "dotcom.os"' 2>/dev/null)" == "true" ]]
+}
+
+# Makes dotcom.os the profile for new windows, remembering the old default
+# so uninstall.sh can put it back.
+make_profile_default() {
+  local previous
+  previous="$(osascript -e 'tell application "Terminal" to get name of default settings' 2>/dev/null)" || return 1
+
+  if [[ -n "$previous" && "$previous" != "dotcom.os" && ! -f "$INSTALL_DIR/previous-terminal-profile" ]]; then
+    printf '%s\n' "$previous" > "$INSTALL_DIR/previous-terminal-profile"
+  fi
+
+  osascript >/dev/null 2>&1 <<'APPLESCRIPT'
+tell application "Terminal"
+  set default settings to settings set "dotcom.os"
+  set startup settings to settings set "dotcom.os"
+end tell
+APPLESCRIPT
+}
+
 if [[ "$(uname)" == "Darwin" && -t 0 ]]; then
   printf '\n'
-  read -r -p "  Import the dotcom.os colors into Terminal.app? [Y/n] " answer
-  if [[ ! "$answer" =~ ^[Nn] ]]; then
-    open "$REPO_DIR/dotcom-os.terminal"
-    ok "imported. A new window with the dotcom.os profile just opened."
-    note "to use it everywhere: Terminal → Settings → Profiles → dotcom.os → Default"
+
+  if terminal_has_profile; then
+    ok "the dotcom.os profile is already in Terminal.app"
+  else
+    read -r -p "  Import the dotcom.os colors into Terminal.app? [Y/n] " answer
+    if [[ ! "$answer" =~ ^[Nn] ]]; then
+      open "$REPO_DIR/dotcom-os.terminal"
+      # give Terminal a moment to finish importing
+      for _ in 1 2 3 4 5 6 7 8 9 10; do
+        terminal_has_profile && break
+        sleep 0.5
+      done
+      ok "imported the dotcom.os profile"
+    fi
+  fi
+
+  if terminal_has_profile; then
+    read -r -p "  Make dotcom.os the default for new Terminal windows? [Y/n] " answer
+    if [[ ! "$answer" =~ ^[Nn] ]]; then
+      if make_profile_default; then
+        ok "dotcom.os is now Terminal's default profile"
+        if [[ -f "$INSTALL_DIR/previous-terminal-profile" ]]; then
+          note "your old default ($(cat "$INSTALL_DIR/previous-terminal-profile")) comes back if you run uninstall.sh"
+        fi
+      else
+        note "couldn't change it automatically. Do it by hand:"
+        note "Terminal → Settings → Profiles → dotcom.os → Default"
+      fi
+    fi
   fi
 fi
 

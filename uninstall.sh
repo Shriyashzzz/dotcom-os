@@ -24,8 +24,28 @@ else
   echo "· $ZSHRC doesn't load dotcom.os, nothing to remove there"
 fi
 
+# Put Terminal's old default profile back, if install.sh changed it.
+PREVIOUS_FILE="$INSTALL_DIR/previous-terminal-profile"
+if [[ "$(uname)" == "Darwin" && -f "$PREVIOUS_FILE" ]]; then
+  previous="$(cat "$PREVIOUS_FILE")"
+  if osascript - "$previous" >/dev/null 2>&1 <<'APPLESCRIPT'
+on run argv
+  set profileName to item 1 of argv
+  tell application "Terminal"
+    set default settings to settings set profileName
+    set startup settings to settings set profileName
+  end tell
+end run
+APPLESCRIPT
+  then
+    echo "✔ Terminal's default profile is back to \"$previous\""
+  else
+    echo "· couldn't switch Terminal back to \"$previous\". Do it in Terminal → Settings → Profiles."
+  fi
+fi
+
 if [[ -f "$INSTALL_DIR/dotcom-os.zsh" ]]; then
-  rm -f "$INSTALL_DIR/dotcom-os.zsh" "$INSTALL_DIR/banner.zsh"
+  rm -f "$INSTALL_DIR/dotcom-os.zsh" "$INSTALL_DIR/banner.zsh" "$PREVIOUS_FILE"
   rmdir "$INSTALL_DIR" 2>/dev/null || true
   echo "✔ removed $INSTALL_DIR"
 fi
