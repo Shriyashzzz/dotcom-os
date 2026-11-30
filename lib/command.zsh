@@ -728,7 +728,6 @@ _dotcom_complete() {
           compadd -a _dotcom_theme_names
         fi
         ;;
-      *) (( ${_dotcom_switch_order[(Ie)$words[2]]} )) && compadd on off ;;
       name)             compadd -- --reset ;;
       webring)          compadd next prev random list refresh ;;
       screensaver)
@@ -748,6 +747,11 @@ _dotcom_complete() {
           compadd -a _dotcom_banner_styles
         fi
         ;;
+      claude)           compadd on off ;;
+      achievements)     compadd on off ;;
+      # every other switch: on or off (this has to stay last: case stops at
+      # the first pattern that matches)
+      *) (( ${_dotcom_switch_order[(Ie)$words[2]]} )) && compadd on off ;;
     esac
   fi
 }
