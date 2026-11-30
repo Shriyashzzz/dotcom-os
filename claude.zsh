@@ -124,7 +124,7 @@ _dotcom_cmd_claude() {
   _dotcom_claude_row "last 5 hours" ${u[h5_tokens]} ""
   _dotcom_claude_row "today" ${u[today_tokens]} ""
   _dotcom_claude_row "last 7 days" ${u[d7_tokens]} ""
-  _dotcom_claude_row "all time" ${u[total_tokens]} "${u[replies]} replies in ${u[sessions]} sessions since ${u[first_day]}"
+  _dotcom_claude_row "all time" ${u[total_tokens]} "${u[replies]} replies in ${u[sessions]} session${${${u[sessions]}:#1}:+s} since ${u[first_day]}"
   print
   _dotcom_claude_row "  written" ${u[total_output]} "what Claude actually typed"
   _dotcom_claude_row "  read fresh" $(( ${u[total_input]} + ${u[total_cache_write]} )) "new context sent in"
