@@ -39,6 +39,8 @@ mkdir -p "$INSTALL_DIR"
 cp "$REPO_DIR"/*.zsh "$REPO_DIR/uninstall.sh" "$INSTALL_DIR/"
 mkdir -p "$INSTALL_DIR/sounds"
 cp "$REPO_DIR"/sounds/*.wav "$INSTALL_DIR/sounds/"
+# so `dotcom update` knows where to pull from
+printf '%s\n' "$REPO_DIR" > "$INSTALL_DIR/source-dir"
 ok "copied theme to $INSTALL_DIR"
 
 # 2. .zshrc

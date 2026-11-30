@@ -65,6 +65,7 @@ dotcom() {
     crash)               _dotcom_quietly _dotcom_crash ;;
     screensaver)         _dotcom_cmd_screensaver "$@" ;;
     uninstall)           _dotcom_cmd_uninstall ;;
+    update|upgrade)      _dotcom_cmd_update ;;
     version|-v|--version) print -r -- "dotcom.os $DOTCOM_VERSION" ;;
     intro)               _dotcom_cmd_toggle animation "$@" ;;
     banner)
@@ -156,6 +157,7 @@ _dotcom_cmd_help() {
   _dotcom_help_row "dotcom name --reset"     "go back to your username"
   _dotcom_help_row "dotcom preview"          "replay the startup intro"
   _dotcom_help_row "dotcom reload"           "reload after editing the theme files"
+  _dotcom_help_row "dotcom update"           "get the newest version"
   _dotcom_help_row "dotcom uninstall"        "remove dotcom.os"
   _dotcom_help_row "dotcom help  ·  /help"   "this screen"
   print
@@ -552,6 +554,48 @@ _dotcom_cmd_reload() {
 }
 
 # ---------------------------------------------------------------------------
+# dotcom update
+#
+# Pulls the newest version into the git copy dotcom.os was installed from,
+# reinstalls from it if needed, and reloads.
+# ---------------------------------------------------------------------------
+
+_dotcom_cmd_update() {
+  local src=$_dotcom_dir
+  [[ -r $_dotcom_dir/source-dir ]] && src=$(<$_dotcom_dir/source-dir)
+
+  if [[ ! -d $src/.git ]]; then
+    _dotcom_fail "can't find the git copy dotcom.os was installed from ($(_dotcom_short_path $src))"
+    _dotcom_note "reinstall with the one-line installer in the README, then dotcom update works."
+    return 1
+  fi
+
+  local before=$DOTCOM_VERSION old_head new_head
+  old_head=$(git -C $src rev-parse HEAD 2>/dev/null)
+  _dotcom_note "dialing up GitHub…"
+  if ! git -C $src pull --ff-only --quiet; then
+    _dotcom_fail "couldn't update $(_dotcom_short_path $src). Changed files in there? Try: git -C $src status"
+    return 1
+  fi
+  new_head=$(git -C $src rev-parse HEAD 2>/dev/null)
+
+  if [[ $old_head == $new_head ]]; then
+    _dotcom_ok "you already have the newest version ($before)"
+    return 0
+  fi
+
+  if [[ $src != $_dotcom_dir ]]; then
+    bash $src/install.sh </dev/null >/dev/null || {
+      _dotcom_fail "the new version downloaded but didn't install; run $src/install.sh"
+      return 1
+    }
+  fi
+  _dotcom_cmd_reload >/dev/null
+  _dotcom_ok "updated: $before → $DOTCOM_VERSION"
+  _dotcom_note "what changed: $(_dotcom_short_path $src)/CHANGELOG.md"
+}
+
+# ---------------------------------------------------------------------------
 # dotcom uninstall
 # ---------------------------------------------------------------------------
 
@@ -576,7 +620,7 @@ _dotcom_cmd_uninstall() {
 # ---------------------------------------------------------------------------
 
 _dotcom_complete() {
-  local -a commands=(help theme name preview reload uninstall version ipo y2k crash screensaver $_dotcom_switch_order)
+  local -a commands=(help theme name preview reload update uninstall version ipo y2k crash screensaver $_dotcom_switch_order)
   if (( CURRENT == 2 )); then
     compadd -a commands
   else
