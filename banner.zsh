@@ -10,19 +10,23 @@
 #   DOTCOM_BANNER=off      no banner at all
 #   DOTCOM_ANIMATION=off   banner, but no dial-up intro or ticker
 
-zmodload zsh/zselect 2>/dev/null
-
 # Sleep for $1 hundredths of a second without starting a process.
-_dotcom_nap() {
-  zselect -t $1 2>/dev/null || sleep $(( $1 / 100.0 ))
-}
+# (Each `sleep` would be a new process, and Terminal shows the running
+# process in its title, so the title would flicker during the intro.)
+if zmodload zsh/zselect 2>/dev/null; then
+  # zselect returns 1 when it times out, which is the normal case here
+  _dotcom_nap() { zselect -t $1 2>/dev/null; return 0 }
+else
+  _dotcom_nap() { sleep $(( $1 / 100.0 )) }
+fi
 
 # The ticker line for a given Nasdaq value, padded to the box width.
 #   $1 = number, $2 = inner width of the box
 _dotcom_ticker_line() {
   setopt localoptions no_prompt_subst
   local -A c=("${(@kv)_dotcom_color}")
-  local n=$(printf '%d,%03d' $(( $1 / 1000 )) $(( $1 % 1000 )))
+  local n
+  printf -v n '%d,%03d' $(( $1 / 1000 )) $(( $1 % 1000 ))
   local plain="dotcom.os ── Nasdaq ${n} ▲ ── status: ONLINE ✦"
   local pad=$(( $2 - 2 - ${(m)#plain} ))
 
