@@ -38,7 +38,7 @@
         <nav class="nav" aria-label="Main">
           <a href="#features">Features</a>
           <a href="#themes">Themes</a>
-          <a href="#extras">Extras</a>
+          <a href="#cool-stuff">Cool Stuff</a>
           <a href="#install">Install</a>
           <a href="#investors">Investors</a>
           <a href="https://github.com/shriyashzzz/dotcom-os">GitHub</a>
@@ -59,7 +59,8 @@
 
         <section class="lead" aria-labelledby="lead-title">
           <h1 id="lead-title">Your terminal, now worth $400&nbsp;million.</h1>
-          <p class="lead-truth">dotcom.os is a free zsh theme from the 2000 tech boom: a dial-up intro, web-server error codes, thirteen themes, eight screensavers and a stock crash you can run yourself. For macOS and Linux.</p>
+          <p class="lead-truth">dotcom.os is a free zsh theme straight out of the 2000 tech boom. Dial-up intro, web-server error codes, thirteen themes, eight screensavers, and a stock crash you can run yourself.</p>
+          <p class="lead-truth">For macOS and Linux.</p>
 
           <div class="install-line">
             <label class="install-label" for="install-cmd">Install in one line</label>
@@ -87,7 +88,8 @@
             </figure>
             <div class="entry-text">
               <h3><a href="https://github.com/shriyashzzz/dotcom-os#features">The whole thing, in twenty seconds</a></h3>
-              <p>Every new window dials up first, connects at 56k, then shows a banner with the Nasdaq counting up to its March 2000 record and a made-up headline from the bubble. After that it gets out of your way: a two-line prompt with your folder, your git branch and the time.</p>
+              <p>Every new window dials up first and connects at 56k. Then a banner shows the Nasdaq climbing to its March 2000 record, with a made-up headline from the bubble.</p>
+              <p>After that it gets out of your way: a two-line prompt with your folder, your git branch and the time.</p>
             </div>
           </article>
 
@@ -101,7 +103,8 @@
             </figure>
             <div class="entry-text">
               <h3><a href="https://github.com/shriyashzzz/dotcom-os#reading-the-prompt">Errors, like a web server would say them</a></h3>
-              <p>A failed command leaves a status on the next prompt: <code>404 not found</code>, <code>403 forbidden</code>, <code>408 timeout</code> when you hit Ctrl+C, or <code>500 server error</code> for everything else. Mistype a command and it suggests the one you meant.</p>
+              <p>When a command fails, the next prompt says so the way a web server would: <code>404 not found</code>, <code>403 forbidden</code>, <code>408 timeout</code> for Ctrl+C, and <code>500 server error</code> for everything else.</p>
+              <p>Mistype a command and it suggests the one you meant.</p>
               <p class="try">Try it: <button class="chip copy" type="button" data-copy-text="gti status">gti status</button></p>
             </div>
           </article>
@@ -119,7 +122,8 @@
             </figure>
             <div class="entry-text">
               <h3><a href="https://github.com/shriyashzzz/dotcom-os#reading-the-prompt">Git, read like an upload queue</a></h3>
-              <p>Next to the branch: <code>✱</code> when you have changes you haven't committed, <code>↑2</code> for commits waiting to be pushed, <code>↓1</code> for ones to pull. Badges show your Python environment and, in JavaScript projects, the Node version. It all comes from one git call, so the prompt still draws in about 20&nbsp;ms.</p>
+              <p>Next to the branch, <code>✱</code> means changes you haven't committed. <code>↑2</code> is two commits waiting to upload, <code>↓1</code> one to download.</p>
+              <p>It also shows your Python environment, and the Node version in JavaScript projects. One git call does it all, so the prompt still draws in about 20&nbsp;ms.</p>
             </div>
           </article>
 
@@ -133,7 +137,8 @@
             </figure>
             <div class="entry-text">
               <h3><a href="https://github.com/shriyashzzz/dotcom-os#reading-the-prompt">A download timer for slow commands</a></h3>
-              <p>Anything that takes three seconds or more tells you how long it took, the way downloads used to: <code>⏱ downloaded in 42.0s @ 56k</code>. Leave a long build running in another app and a notification tells you when it's done.</p>
+              <p>Anything that takes three seconds or more tells you how long it took, the way downloads used to: <code>⏱ downloaded in 42.0s @ 56k</code></p>
+              <p>Started a long build and switched apps? A notification tells you when it's done.</p>
             </div>
           </article>
 
@@ -141,6 +146,7 @@
 
         <section id="themes" aria-labelledby="themes-title">
           <h2 class="bar" id="themes-title">Themes</h2>
+          <p class="section-intro">Thirteen looks, from late-night pastels to a 1997 pager. A consultancy billed us $2M for them. Click one to see your prompt in it.</p>
           <div class="themes">
             <div class="theme-picker" id="theme-picker"></div>
             <div class="theme-preview">
@@ -149,13 +155,15 @@
                 <pre class="term" id="theme-term"></pre>
               </div>
               <p class="visually-hidden" id="theme-status" aria-live="polite"></p>
-              <p class="theme-note">Switch in your terminal with <button class="chip copy" type="button" id="theme-cmd" data-copy-text="dotcom theme soft-silver">dotcom theme soft-silver</button>. In Terminal.app the window background changes too. Make your own with <code>dotcom theme create</code>, or let the clock pick with <code>dotcom theme auto</code>.</p>
+              <p class="theme-note">Like it? Switch with <button class="chip copy" type="button" id="theme-cmd" data-copy-text="dotcom theme soft-silver">dotcom theme soft-silver</button></p>
+              <p class="theme-note">In Terminal.app the window background changes too. Make your own with <code>dotcom theme create</code>, or let the clock pick one for day and night with <code>dotcom theme auto</code>.</p>
             </div>
           </div>
         </section>
 
-        <section id="extras" aria-labelledby="extras-title">
-          <h2 class="bar" id="extras-title">Extras</h2>
+        <section id="cool-stuff" aria-labelledby="cool-stuff-title">
+          <h2 class="bar" id="cool-stuff-title">Cool Stuff!</h2>
+          <p class="section-intro">Everything a serious productivity tool needs, and several things it doesn't.</p>
 
           <article class="entry">
             <figure class="tile tint-lavender">
@@ -167,7 +175,8 @@
             </figure>
             <div class="entry-text">
               <h3><a href="https://github.com/shriyashzzz/dotcom-os#banner-styles">Four banners, one fake company</a></h3>
-              <p>Pick the startup banner you like: the <strong>ticker</strong> box, the big pixel <strong>logo</strong>, a second of <strong>matrix</strong> rain, or one <strong>minimal</strong> line. Each window brings a new headline from the bubble, all made up, plus your uptime and how many commits you made today.</p>
+              <p>Pick your startup banner: the <strong>ticker</strong> box, the big pixel <strong>logo</strong>, a second of <strong>matrix</strong> rain, or one <strong>minimal</strong> line.</p>
+              <p>Every window brings a new headline from the bubble (all made up), your uptime, and how many commits you made today.</p>
               <p class="try">Try it: <button class="chip copy" type="button" data-copy-text="dotcom banner style logo">dotcom banner style logo</button></p>
             </div>
           </article>
@@ -184,7 +193,11 @@
             <div class="entry-text">
               <h3><a href="https://github.com/shriyashzzz/dotcom-os#just-for-fun">Easter eggs, including the crash</a></h3>
               <div class="entry-cols">
-              <p><code>dotcom ipo</code> takes your terminal public with a ticker made from your name. <code>dotcom y2k</code> relives midnight on December 31, 1999. <code>dotcom crash</code> draws the Nasdaq from 1995 to 2002, from approximate quarterly closes, all the way down.</p>
+              <ul class="mini-list">
+                <li><code>dotcom ipo</code> takes your terminal public, with a ticker made from your name.</li>
+                <li><code>dotcom y2k</code> relives midnight on December 31, 1999.</li>
+                <li><code>dotcom crash</code> draws the Nasdaq from 1995 to 2002, from approximate quarterly closes. All the way down.</li>
+              </ul>
               <p class="try">Try it: <button class="chip copy" type="button" data-copy-text="dotcom crash">dotcom crash</button></p>
               </div>
             </div>
@@ -225,7 +238,8 @@
               <h3><a href="https://github.com/shriyashzzz/dotcom-os#screensavers">Eight screensavers, all bad for productivity</a></h3>
               <div class="entry-cols">
                 <div>
-                  <p>Leave the prompt alone for ten minutes and one of them takes over. Any key brings everything back exactly as it was. Pick one, or let it choose at random.</p>
+                  <p>Leave the prompt alone for ten minutes and one of them takes over.</p>
+                  <p>Any key brings everything back, exactly as you left it.</p>
                   <p class="try">Try one: <button class="chip copy" type="button" data-copy-text="dotcom screensaver try tank">dotcom screensaver try tank</button></p>
                 </div>
                 <ul class="saver-list">
@@ -252,8 +266,9 @@
             </figure>
             <div class="entry-text">
               <h3><a href="https://github.com/shriyashzzz/dotcom-os#claude">Your Claude usage, quoted like a stock</a></h3>
-              <p>Claude is a tool the theme works with too. <code>dotcom claude</code> prints your account statement: how much of your 5-hour and weekly limits you've used, and every token Claude Code has used on this computer, counted from its own logs (that part needs python3). (The numbers in the picture are sample data.)</p>
-              <p>The limits come from the dotcom.os mod for Claude Code, which also turns its status line into a ticker, <code>$CLAUDE 5h 34% · wk 61% · MARKET OPEN</code>, with a MARGIN CALL when a limit runs low.</p>
+              <p>Tokens are the new eyeballs. <code>dotcom claude</code> prints your account statement: how much of your 5-hour and weekly limits you've burned, and every token Claude Code has used on this computer.</p>
+              <p>The limits come from the dotcom.os mod for Claude Code, which also turns its status line into a ticker: <code>$CLAUDE 5h 34% · wk 61% · MARKET OPEN</code>. Run low and you get a MARGIN CALL.</p>
+              <p class="fine">The numbers in the picture are sample data. Token counts need python3.</p>
               <p class="try">Type this inside Claude Code, not your shell: <button class="chip copy" type="button" data-copy-text="/plugin install dotcom-os --marketplace shriyashzzz/dotcom-os">/plugin install dotcom-os --marketplace shriyashzzz/dotcom-os</button></p>
             </div>
           </article>
@@ -269,7 +284,11 @@
             <div class="entry-text">
               <h3><a href="https://github.com/shriyashzzz/dotcom-os#achievements-and-other-mods">Achievements, a helpful modem, and your own stock</a></h3>
               <div class="entry-cols">
-              <p>Thirteen achievements, from <em>First 404</em> to <em>Rage Quit</em>. Three failed commands in a row summon Dial, a modem with advice nobody asked for. Every command that works nudges your personal stock up; <code>dotcom stock</code> charts it. On April 1 every error is <code>418 I'm a teapot</code>, and <code>dotcom webring</code> hops between your git projects like it's 1998.</p>
+              <div>
+                <p>Thirteen achievements to unlock, from <em>First 404</em> to <em>Rage Quit</em>. Three failed commands in a row summon Dial, a modem with advice nobody asked for.</p>
+                <p>Every command that works nudges your personal stock up, and <code>dotcom stock</code> charts it. On April 1, every error is <code>418 I'm a teapot</code>.</p>
+                <p><code>dotcom webring</code> hops between your git projects, like it's 1998.</p>
+              </div>
               <p class="try">Try it: <button class="chip copy" type="button" data-copy-text="dotcom achievements">dotcom achievements</button></p>
               </div>
             </div>
@@ -285,7 +304,8 @@
             </figure>
             <div class="entry-text">
               <h3><a href="https://github.com/shriyashzzz/dotcom-os#sounds-notifications-and-the-screensaver">The handshake, in sound</a></h3>
-              <p>Turn sound on and every window opens with a dial-up handshake: seven dial tones, the answer tone, the squeal and the static. Long commands finish with a small chime. Both sounds were built from plain tones, nothing sampled. Off unless you ask.</p>
+              <p>Turn sound on and every window opens with a dial-up handshake: dial tones, the answer tone, the squeal, the static.</p>
+              <p>Long commands finish with a small chime. Both sounds are built from plain tones, nothing sampled. Off unless you ask.</p>
               <p class="try">Try it: <button class="chip copy" type="button" data-copy-text="dotcom sound on">dotcom sound on</button></p>
             </div>
           </article>
@@ -303,13 +323,15 @@
         <section id="install" aria-labelledby="install-title">
           <h2 class="bar" id="install-title">Install</h2>
           <div class="install">
+            <p class="section-intro">Get in before the IPO.</p>
             <div class="method">
               <h3>The one-liner</h3>
               <div class="cmd-row">
                 <code id="cmd-curl">curl -fsSL https://raw.githubusercontent.com/shriyashzzz/dotcom-os/main/get.sh | bash</code>
                 <button class="btn copy" type="button" data-copy="#cmd-curl">Copy</button>
               </div>
-              <p>Downloads dotcom.os to <code>~/.local/share/dotcom-os</code> and runs the installer, which backs up your <code>~/.zshrc</code> and adds one line to it. On a Mac it offers to set up the Terminal colors too.</p>
+              <p>Downloads dotcom.os to <code>~/.local/share/dotcom-os</code> and runs the installer. It backs up your <code>~/.zshrc</code> and adds one line to it.</p>
+              <p>On a Mac it also offers to set up the Terminal colors.</p>
             </div>
             <div class="method">
               <h3>With git</h3>
@@ -317,7 +339,8 @@
                 <code id="cmd-git">git clone https://github.com/shriyashzzz/dotcom-os.git &amp;&amp; cd dotcom-os &amp;&amp; ./install.sh</code>
                 <button class="btn copy" type="button" data-copy="#cmd-git">Copy</button>
               </div>
-              <p>Same installer, from a copy you can read first. Plugin managers work too: oh-my-zsh, antidote and zinit all pick up <code>dotcom-os.plugin.zsh</code>. <a href="https://github.com/shriyashzzz/dotcom-os#with-a-plugin-manager">How</a>.</p>
+              <p>Same installer, from a copy you can read first.</p>
+              <p>Plugin managers work too: oh-my-zsh, antidote and zinit all pick up <code>dotcom-os.plugin.zsh</code>. <a href="https://github.com/shriyashzzz/dotcom-os#with-a-plugin-manager">How</a>.</p>
             </div>
 
             <table class="specs">
@@ -326,11 +349,13 @@
                 <tr><th scope="row">Operating system</th><td>macOS or Linux (not Windows)</td></tr>
                 <tr><th scope="row">Shell</th><td>zsh 5.7 or newer, the Mac default since Catalina</td></tr>
                 <tr><th scope="row">Optional</th><td>git, for the branch and <code>dotcom update</code></td></tr>
+                <tr><th scope="row">Also optional</th><td>python3, for the token counts in <code>dotcom claude</code></td></tr>
                 <tr><th scope="row">Modem</th><td>not required</td></tr>
               </tbody>
             </table>
 
-            <p class="after">Once it's in: type <code>/help</code> for every command and switch, <code>dotcom update</code> for new versions, and <code>dotcom uninstall</code> to put your old prompt back.</p>
+            <p class="after">Once it's in, type <code>/help</code> to see every command.</p>
+            <p class="after">Too much bubble for you? Every part is a switch: <code>dotcom sound off</code>, <code>dotcom banner off</code>, and so on. <code>dotcom uninstall</code> puts your old prompt back, no hard feelings.</p>
           </div>
         </section>
 
@@ -367,7 +392,7 @@
           <a href="#top">Home</a>
           <a href="#features">Features</a>
           <a href="#themes">Themes</a>
-          <a href="#extras">Extras</a>
+          <a href="#cool-stuff">Cool Stuff</a>
           <a href="#install">Install</a>
           <a href="#investors">Investors</a>
           <a href="https://github.com/shriyashzzz/dotcom-os">GitHub</a>

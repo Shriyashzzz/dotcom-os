@@ -275,6 +275,7 @@ code {
   color: var(--navy);
   text-wrap: balance;
 }
+.lead-truth + .lead-truth { margin-top: 6px; }
 .lead-truth {
   max-width: 64ch;
   margin: 14px 0 0;
@@ -481,7 +482,19 @@ code {
   letter-spacing: -0.015em;
 }
 .entry-text h3 a { text-decoration-thickness: 2px; text-underline-offset: 4px; }
-.entry-text p { margin: 0 0 10px; max-width: 62ch; }
+.entry-text p { margin: 0 0 12px; max-width: 60ch; line-height: 1.65; }
+.entry-text p.fine { font-size: 13px; color: var(--ink-soft); }
+.mini-list { margin: 0 0 12px; padding: 0; list-style: none; max-width: 60ch; line-height: 1.65; }
+.mini-list li + li { margin-top: 8px; }
+.section-intro {
+  margin: 0;
+  padding: 16px 22px 0;
+  max-width: 64ch;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+.install .section-intro { padding: 0 0 8px; }
 .entry-wide .entry-text h3 { font-size: 28px; }
 .entry-cols {
   display: grid;
@@ -601,6 +614,7 @@ code {
 @media (min-width: 761px) {
   .theme-preview { position: sticky; top: 14px; align-self: start; }
 }
+.theme-note + .theme-note { margin-top: 8px; }
 .theme-note { margin: 14px 0 0; font-size: 14px; max-width: 64ch; }
 
 /* ── install ────────────────────────────────────────────────────────── */
@@ -616,7 +630,7 @@ code {
   letter-spacing: -0.01em;
   color: var(--navy);
 }
-.method p { margin: 8px 0 0; max-width: 66ch; }
+.method p { margin: 10px 0 0; max-width: 62ch; line-height: 1.65; }
 .cmd-row { display: flex; align-items: stretch; max-width: 860px; }
 .cmd-row code {
   flex: 1;
@@ -659,7 +673,8 @@ code {
 }
 .specs th, .financials tbody th { width: 40%; background: #eef2f9; font-weight: bold; color: var(--navy); }
 .specs tr:nth-child(even) td, .financials tbody tr:nth-child(even) td { background: #f8f9fc; }
-.after { margin: 20px 0 0; max-width: 70ch; }
+.after { margin: 20px 0 0; max-width: 62ch; line-height: 1.65; }
+.after + .after { margin-top: 10px; }
 
 /* ── investor relations ─────────────────────────────────────────────── */
 
@@ -926,3 +941,6 @@ code {
   .copy[data-stamped]::after { animation: none; }
   .window-live, .term { transition: none; }
 }
+
+/* a command in a sentence never breaks in the middle */
+.entry-text p code, .mini-list code, .method p code, .after code, .theme-note code, .section-intro code { white-space: nowrap; }
