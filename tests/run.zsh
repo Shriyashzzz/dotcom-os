@@ -177,6 +177,21 @@ check "dotcom claude shows the tokens" "22.2K" "CLAUDE_CONFIG_DIR=$TMP/fakeclaud
 check "the claude badge" "claude 34%·12%" 'dotcom claude on >/dev/null; _dotcom_precmd >/dev/null; print -r -- ${(%)${(e)PROMPT}}'
 dotcom_reset
 
+print "\nmods"
+step='step() { _dotcom_preexec "$1"; _dotcom_cmd_start=$(( EPOCHREALTIME - 0.2 )); (exit $2); _dotcom_precmd; }'
+check "achievement: first 404" "ACHIEVEMENT UNLOCKED" "$step; step gti 127"
+check "achievements are kept" "First 404" 'dotcom achievements'
+check "the mascot after three failures" "helpful modem" "$step; step a 1; step b 1; step c 1"
+check "the mascot can be dismissed" "mascot off" 'dotcom mascot off'
+check "dotcom stock charts the session" "since the opening bell" "$step; step ls 0; step x 1; dotcom stock"
+check "april fools: a teapot" "418" 'DOTCOM_TODAY=04-01; _dotcom_http_status 1 make; print $reply'
+check "peak day headline" "Peak Day" 'DOTCOM_TODAY=03-10; _dotcom_headline; print -r -- $REPLY'
+mkdir -p $TMP/home/ring/one $TMP/home/ring/two
+git init -q $TMP/home/ring/one && git init -q $TMP/home/ring/two
+check "webring lists your projects" "2 members" "DOTCOM_WEBRING_DIRS=$TMP/home/ring dotcom webring list"
+check "webring hops to the next one" "member 1 of 2" "DOTCOM_WEBRING_DIRS=$TMP/home/ring dotcom webring refresh >/dev/null; DOTCOM_WEBRING_DIRS=$TMP/home/ring dotcom webring next"
+dotcom_reset
+
 print "\ninstall"
 mkdir -p $TMP/windows-bin
 print -r -- $'#!/bin/sh\necho MINGW64_NT-10.0' > $TMP/windows-bin/uname && chmod +x $TMP/windows-bin/uname

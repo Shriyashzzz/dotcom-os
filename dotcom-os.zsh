@@ -33,7 +33,7 @@ typeset -ga _dotcom_config_keys=(
   DOTCOM_TIMER DOTCOM_CLOCK DOTCOM_TRANSIENT DOTCOM_GIT_STATUS DOTCOM_BADGES
   DOTCOM_BANNER_STYLE DOTCOM_HEADLINES DOTCOM_STATS
   DOTCOM_SOUND DOTCOM_NOTIFY DOTCOM_SCREENSAVER DOTCOM_THEME_DAY DOTCOM_THEME_NIGHT
-  DOTCOM_SCREENSAVER_STYLE DOTCOM_CLAUDE
+  DOTCOM_SCREENSAVER_STYLE DOTCOM_CLAUDE DOTCOM_ACHIEVEMENTS DOTCOM_MASCOT
 )
 
 _dotcom_read_config() {
@@ -230,7 +230,10 @@ _dotcom_precmd() {
 
   # let the extras (notifications, your stock) react to the finished command
   (( $+functions[_dotcom_after_command] )) && _dotcom_after_command
-  (( elapsed > 0 )) && _dotcom_stock_tick $last_status
+  if (( elapsed > 0 )); then
+    _dotcom_stock_tick $last_status
+    (( $+functions[_dotcom_mods_after] )) && _dotcom_mods_after $last_status
+  fi
 
   # A blank line between commands, but not above the very first prompt.
   if [[ -n $_dotcom_spaced ]]; then
@@ -456,6 +459,11 @@ _dotcom_transient() {
 #   a failed cd, ls, cat…  → 404 not found
 #   anything else          → 500 server error
 _dotcom_http_status() {
+  # April Fools: every error is a teapot
+  if (( $+functions[_dotcom_is_april_fools] )) && _dotcom_is_april_fools; then
+    reply=(418 "I'm a teapot")
+    return
+  fi
   local exit_status=$1
   local cmd=${${(z)2}[1]}      # the first word of the command line
   case $exit_status in
@@ -490,6 +498,7 @@ add-zle-hook-widget line-finish _dotcom_transient
 source "$_dotcom_dir/banner.zsh"
 source "$_dotcom_dir/command.zsh"
 source "$_dotcom_dir/claude.zsh"
+source "$_dotcom_dir/mods.zsh"
 source "$_dotcom_dir/notfound.zsh"
 source "$_dotcom_dir/extras.zsh"
 source "$_dotcom_dir/alerts.zsh"

@@ -12,7 +12,7 @@
 typeset -g DOTCOM_VERSION=2.0.0
 
 # On/off switches: `dotcom <switch> on|off`. Each maps to a setting.
-typeset -ga _dotcom_switch_order=(banner animation headlines stats timer clock tidy gitstatus badges claude typos sound notify)
+typeset -ga _dotcom_switch_order=(banner animation headlines stats timer clock tidy gitstatus badges claude typos achievements mascot sound notify)
 typeset -gA _dotcom_switches=(
   banner    DOTCOM_BANNER
   animation DOTCOM_ANIMATION
@@ -24,6 +24,8 @@ typeset -gA _dotcom_switches=(
   gitstatus DOTCOM_GIT_STATUS
   badges    DOTCOM_BADGES
   claude    DOTCOM_CLAUDE
+  achievements DOTCOM_ACHIEVEMENTS
+  mascot    DOTCOM_MASCOT
   typos     DOTCOM_NOT_FOUND
   sound     DOTCOM_SOUND
   notify    DOTCOM_NOTIFY
@@ -39,6 +41,8 @@ typeset -gA _dotcom_switch_desc=(
   gitstatus '✱ changes, ↑ to push, ↓ to pull'
   badges    'Python env and Node version'
   claude    'Claude 5-hour and weekly limits in the prompt'
+  achievements '★ ACHIEVEMENT UNLOCKED ★ banners'
+  mascot    'Dial, the helpful modem, after three errors'
   typos     '404 + "did you mean" for typos'
   sound     'dial-up sound and a "done" chime'
   notify    'notification when a long command finishes'
@@ -67,6 +71,9 @@ dotcom() {
     crash)               _dotcom_quietly _dotcom_crash ;;
     screensaver)         _dotcom_cmd_screensaver "$@" ;;
     claude)              _dotcom_cmd_claude "$@" ;;
+    stock)               _dotcom_cmd_stock ;;
+    achievements|trophies) _dotcom_cmd_achievements "$@" ;;
+    webring)             _dotcom_cmd_webring "$@" ;;
     uninstall)           _dotcom_cmd_uninstall ;;
     update|upgrade)      _dotcom_cmd_update ;;
     version|-v|--version) print -r -- "dotcom.os $DOTCOM_VERSION" ;;
@@ -172,6 +179,9 @@ _dotcom_cmd_help() {
   _dotcom_help_row "dotcom ipo"              "take your terminal public"
   _dotcom_help_row "dotcom y2k"              "relive midnight, December 31 1999"
   _dotcom_help_row "dotcom crash"            "the Nasdaq 1995–2002, as a chart"
+  _dotcom_help_row "dotcom stock"            "your session as a stock chart"
+  _dotcom_help_row "dotcom achievements"     "your trophy case"
+  _dotcom_help_row "dotcom webring"          "hop to your next git project (next, prev, random, list)"
   print
 
   _dotcom_help_heading "SWITCHES    dotcom <switch> on|off"
@@ -694,7 +704,7 @@ _dotcom_cmd_uninstall() {
 # ---------------------------------------------------------------------------
 
 _dotcom_complete() {
-  local -a commands=(help theme name preview reload update uninstall version ipo y2k crash screensaver $_dotcom_switch_order)
+  local -a commands=(help theme name preview reload update uninstall version ipo y2k crash screensaver stock webring $_dotcom_switch_order)
   if (( CURRENT == 2 )); then
     compadd -a commands
   else
@@ -711,6 +721,7 @@ _dotcom_complete() {
         ;;
       *) (( ${_dotcom_switch_order[(Ie)$words[2]]} )) && compadd on off ;;
       name)             compadd -- --reset ;;
+      webring)          compadd next prev random list refresh ;;
       screensaver)
         if (( CURRENT == 3 )); then
           compadd now list try style off 5 10 15 30

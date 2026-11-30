@@ -110,6 +110,8 @@ typeset -ga _dotcom_headlines=(
 _dotcom_headline() {
   REPLY=''
   [[ ${DOTCOM_HEADLINES:-on} == off ]] && return 1
+  # on the bubble's holidays, the holiday is the headline
+  (( $+functions[_dotcom_holiday] )) && _dotcom_holiday && return 0
   REPLY=${_dotcom_headlines[$(( RANDOM % ${#_dotcom_headlines} + 1 ))]}
 }
 
