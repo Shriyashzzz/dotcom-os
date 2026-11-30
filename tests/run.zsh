@@ -1,0 +1,165 @@
+#!/usr/bin/env zsh
+#
+# dotcom.os tests. Run them with:
+#
+#   zsh tests/run.zsh
+#
+# Every test starts a fresh interactive zsh with the theme loaded, inside a
+# throwaway home folder, so nothing on your machine is touched.
+
+emulate -L zsh
+setopt extendedglob
+
+ROOT=${0:A:h:h}
+TMP=$(mktemp -d)
+trap 'rm -rf $TMP' EXIT
+
+mkdir -p $TMP/home $TMP/zdot $TMP/config
+print -r -- "source ${(q)ROOT}/dotcom-os.zsh" > $TMP/zdot/.zshrc
+
+integer passed=0 failed=0
+
+# Runs zsh code in a fresh shell with the theme loaded; prints its output
+# without colors.
+in_shell() {
+  local out
+  out=$(cd $TMP/home && env HOME=$TMP/home ZDOTDIR=$TMP/zdot XDG_CONFIG_HOME=$TMP/config \
+        TERM_PROGRAM=dotcom-tests COLORTERM=truecolor DOTCOM_BANNER=off COLUMNS=80 \
+        zsh -i -c "$1" 2>&1 </dev/null)
+  print -r -- "${out//$'\e'\[[0-9;?]#[a-zA-Z]/}"
+}
+
+# check <name> <expected text> <zsh code>
+check() {
+  local name=$1 expect=$2 out
+  out=$(in_shell "$3")
+  if [[ $out == *"$expect"* ]]; then
+    passed+=1
+    print -r -- "  ✔ $name"
+  else
+    failed+=1
+    print -r -- "  ✖ $name"
+    print -r -- "      expected to see: $expect"
+    print -r -- "      got:"
+    print -rl -- "        "${^${(f)out}}
+  fi
+}
+
+# refute <name> <text that must NOT appear> <zsh code>
+refute() {
+  local name=$1 unwanted=$2 out
+  out=$(in_shell "$3")
+  if [[ $out != *"$unwanted"* ]]; then
+    passed+=1
+    print -r -- "  ✔ $name"
+  else
+    failed+=1
+    print -r -- "  ✖ $name"
+    print -r -- "      should not contain: $unwanted"
+    print -r -- "      got:"
+    print -rl -- "        "${^${(f)out}}
+  fi
+}
+
+print "\nloading"
+check "the theme loads" "version" 'print -r -- "version $DOTCOM_VERSION"'
+check "the dotcom command exists" "yes" '(( $+functions[dotcom] )) && print yes'
+check "/help works" "COMMANDS" '/help'
+
+print "\nthemes"
+check "every built-in theme has ten hex colors" "all good" '
+  local t c; local -a v
+  for t in $_dotcom_builtin_themes; do
+    v=(${=_dotcom_theme_data[$t]})
+    (( ${#v} == 10 )) || { print "bad count: $t"; return }
+    for c in $v; do _dotcom_is_hex $c || { print "bad color $c in $t"; return }; done
+  done
+  print "all good"'
+check "switching saves the theme" "aqua-night" 'dotcom theme aqua-night >/dev/null; print -r -- $(<$XDG_CONFIG_HOME/dotcom-os/config)'
+check "a new shell picks the saved theme up" "active=aqua-night" 'print -r -- "active=$_dotcom_active_theme"'
+check "unknown themes are refused" 'no theme called "nope"' 'dotcom theme nope'
+check "auto picks the day theme by day" "day -> ice" 'DOTCOM_THEME=auto DOTCOM_THEME_DAY=ice DOTCOM_DAY_STARTS=0 DOTCOM_NIGHT_STARTS=24; _dotcom_resolve_theme; print "day -> $REPLY"'
+check "auto picks the night theme by night" "night -> lime" 'DOTCOM_THEME=auto DOTCOM_THEME_NIGHT=lime DOTCOM_DAY_STARTS=24; _dotcom_resolve_theme; print "night -> $REPLY"'
+check "theme create saves a theme from answers" "switched to my-theme" 'print -l "#202020" "" "ff0000" "" "" "" "" | dotcom theme create my-theme'
+check "a theme file holds all ten colors" "arrow=" 'print -r -- "$(<$XDG_CONFIG_HOME/dotcom-os/themes/my-theme.theme)"'
+check "bad theme names are refused" "lowercase letters" 'dotcom theme create Bad_Name'
+check "built-in themes can't be deleted" "built in" 'dotcom theme delete bondi'
+check "your own themes can be deleted" "deleted my-theme" 'dotcom theme delete my-theme'
+mkdir -p $TMP/config/dotcom-os/themes
+print -r -- 'bg=#000000' > $TMP/config/dotcom-os/themes/half.theme
+check "incomplete theme files are skipped" "no half" '(( ${_dotcom_theme_names[(Ie)half]} )) || print "no half"'
+check "color mixing" "#7f7f7f" '_dotcom_mix "#000000" "#ffffff" 50; print $REPLY'
+dotcom_reset() { rm -rf $TMP/config/dotcom-os }
+dotcom_reset
+
+print "\nprompt"
+check "the prompt has the three dots" "●●●" '_dotcom_precmd >/dev/null; print -rP -- "$PROMPT"'
+check "command not found is 404" "404 not found" '_dotcom_http_status 127 "nope"; print "$reply"'
+check "permission denied is 403" "403 forbidden" '_dotcom_http_status 126 "./x"; print "$reply"'
+check "Ctrl+C is 408" "408 timeout" '_dotcom_http_status 130 "sleep 9"; print "$reply"'
+check "a failed cd is 404" "404 not found" '_dotcom_http_status 1 "  cd nowhere"; print "$reply"'
+check "other failures are 500" "500 server error" '_dotcom_http_status 1 "make"; print "$reply"'
+check "the prompt shows the error code" "✖ 500 server error" '_dotcom_preexec make; false; _dotcom_precmd >/dev/null; print -rP -- "$PROMPT"'
+check "durations under a minute" "4.2s" '_dotcom_format_duration 4.2; print $REPLY'
+check "durations in minutes" "1m 15s" '_dotcom_format_duration 75; print $REPLY'
+check "durations in hours" "1h 06m" '_dotcom_format_duration 4000; print $REPLY'
+check "slow commands get a timer line" "downloaded in" '_dotcom_cmd_start=$(( EPOCHREALTIME - 5 )); _dotcom_precmd'
+refute "fast commands don't" "downloaded in" '_dotcom_cmd_start=$(( EPOCHREALTIME - 0.5 )); _dotcom_precmd'
+check "the clock is on the right" "m" '_dotcom_precmd >/dev/null; print -rP -- "$RPROMPT"'
+check "dotcom clock off empties it" "[]" 'dotcom clock off >/dev/null; _dotcom_precmd >/dev/null; print -r -- "[$RPROMPT]"'
+dotcom_reset
+
+print "\ngit"
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@example.com GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@example.com
+git init -q -b main $TMP/home/repo && git -C $TMP/home/repo commit -q --allow-empty -m one
+check "the branch shows" "⎇ main" 'cd repo; _dotcom_precmd >/dev/null; print -rP -- "$PROMPT"'
+touch $TMP/home/repo/new.txt
+check "changes show as ✱" "✱" 'cd repo; _dotcom_precmd >/dev/null; print -rP -- "$PROMPT"'
+git -C $TMP/home/repo checkout -q -b 'x$(touch${IFS}PWNED)'
+check "a nasty branch name is shown" 'x$(touch${IFS}PWNED)' 'cd repo; _dotcom_precmd >/dev/null; print -r -- ${(%)${(e)PROMPT}}'
+check "…and never run" "safe" 'cd repo; [[ -e PWNED ]] || print safe'
+
+print "\ntypos"
+check "unknown commands get a 404" "page gti not found" 'command_not_found_handler gti status'
+check "…and a suggestion" "did you mean git status" 'command_not_found_handler gti status'
+check "edit distance" "3" '_dotcom_distance kitten sitting; print $REPLY'
+check "swapped letters count once" "1" '_dotcom_distance ab ba; print $REPLY'
+
+print "\nsettings"
+check "switches save" "DOTCOM_TIMER=off" 'dotcom timer off >/dev/null; print -r -- "$(<$XDG_CONFIG_HOME/dotcom-os/config)"'
+check "a new shell reads them" "timer=off" 'print "timer=$DOTCOM_TIMER"'
+check "bad switch values are refused" "dotcom timer on   or" 'dotcom timer maybe'
+mkdir -p $TMP/config/dotcom-os
+print -r -- 'DOTCOM_NAME=$(touch PWNED2)' >> $TMP/config/dotcom-os/config
+check "the settings file is read, never run" 'safe $(touch PWNED2)' '[[ -e PWNED2 ]] || print -r -- "safe $DOTCOM_NAME"'
+check ".zshrc settings win over the file" "timer=on" 'DOTCOM_TIMER=on; _dotcom_read_config; print "timer=$DOTCOM_TIMER"'
+dotcom_reset
+
+print "\nbanner and extras"
+check "banner style: ticker" "Nasdaq 5,048" "_dotcom_style_ticker 0 'A headline' 'online 1h'"
+check "banner style: logo" "est. 2000" "_dotcom_style_logo 0 'A headline' 'online 1h'"
+check "banner style: matrix" "the dot-com bubble has you" "_dotcom_style_matrix 0 'A headline' 'online 1h'"
+check "banner style: minimal" "dotcom.os" "_dotcom_style_minimal 0 'A headline' 'online 1h'"
+check "headlines are picked" "▸ A headline" '_dotcom_style_minimal 0 "A headline" ""'
+check "the crash chart draws" "NASDAQ COMPOSITE" 'DOTCOM_ANIMATION=off _dotcom_crash'
+check "the screensaver can be switched off" "screensaver off" 'dotcom screensaver off'
+
+print "\ninstall"
+local fake=$TMP/fakehome
+mkdir -p $fake && print -r -- 'alias ll="ls -la"' > $fake/.zshrc
+HOME=$fake bash $ROOT/install.sh </dev/null >/dev/null
+check "install adds one line to .zshrc" "1" "print \$(grep -c 'dotcom-os.zsh' $fake/.zshrc)"
+HOME=$fake bash $ROOT/install.sh </dev/null >/dev/null
+check "installing twice doesn't add another" "1" "print \$(grep -c 'dotcom-os.zsh' $fake/.zshrc)"
+check "install copies the files" "sounds" "print -l $fake/.dotcom-os/*(:t)"
+HOME=$fake bash $ROOT/uninstall.sh >/dev/null
+check "uninstall puts .zshrc back" 'alias ll="ls -la"' "print -r -- \"\$(<$fake/.zshrc)\""
+refute "uninstall removes the line" "dotcom-os.zsh" "print -r -- \"\$(<$fake/.zshrc)\""
+check "uninstall removes the folder" "gone" "[[ -e $fake/.dotcom-os ]] || print gone"
+
+print
+if (( failed )); then
+  print -r -- "$passed passed, $failed failed"
+  exit 1
+fi
+print -r -- "all $passed tests passed ✦"

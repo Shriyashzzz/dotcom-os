@@ -52,6 +52,8 @@ else
   {
     printf '\n%s\n' "$MARK_START"
     if [[ "$INSTALL_DIR" == "$HOME/.dotcom-os" ]]; then
+      # a literal $HOME on purpose, so .zshrc keeps working if your home folder moves
+      # shellcheck disable=SC2016
       printf 'source "$HOME/.dotcom-os/dotcom-os.zsh"\n'
     else
       printf 'source "%s/dotcom-os.zsh"\n' "$INSTALL_DIR"
