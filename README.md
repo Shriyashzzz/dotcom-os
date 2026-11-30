@@ -7,6 +7,8 @@
 
 A zsh prompt straight out of the 2000 tech boom. Dial up, check the Nasdaq, get back to work.
 
+**[Visit the dotcom.os, Inc. homepage →](https://shriyashzzz.github.io/dotcom-os/)**
+
 ![dotcom.os demo](assets/demo.gif)
 
 Back then everyone was getting rich writing HTML. Your terminal can at least look the part.
