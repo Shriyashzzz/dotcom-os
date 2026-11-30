@@ -40,7 +40,7 @@ typeset -gA _dotcom_switch_desc=(
   tidy      'shrink old prompts to "➜ command"'
   gitstatus '✱ changes, ↑ to push, ↓ to pull'
   badges    'Python env and Node version'
-  claude    'Claude 5-hour and weekly limits in the prompt'
+  claude    'Claude limits in the prompt and the banner'
   achievements '★ ACHIEVEMENT UNLOCKED ★ banners'
   mascot    'Dial, the helpful modem, after three errors'
   typos     '404 + "did you mean" for typos'

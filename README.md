@@ -173,7 +173,7 @@ Every feature turns on or off with `dotcom <switch> on|off`:
 | `tidy` | on | old prompts shrink to `➜ command` |
 | `gitstatus` | on | `✱`, `↑` and `↓` next to the branch |
 | `badges` | on | Python environment and Node version |
-| `claude` | **off** | Claude's 5-hour and weekly limits in the prompt |
+| `claude` | **off** | Claude's limits in the prompt and the banner |
 | `typos` | on | 404 + "did you mean" for unknown commands |
 | `achievements` | on | ★ ACHIEVEMENT UNLOCKED ★ banners |
 | `mascot` | on | Dial, the helpful modem, after three errors |
@@ -283,7 +283,7 @@ After 10 idle minutes at an empty prompt, a random one of these takes over. Any 
 - **Limits:** how much of your 5-hour and weekly limits you've used, and when they reset. These come from the dotcom.os mod for Claude Code, below.
 - **Tokens:** every token Claude Code has used on this computer, for the last 5 hours, today, this week and all time, split into what Claude wrote, what it read fresh, and the cached context it re-read. It's counted from Claude Code's own session logs by `tools/claude-usage.py` (needs `python3`), with a cache so it stays quick. Nothing leaves your computer.
 
-`dotcom claude on` adds a `claude 34%·12%` badge to the prompt, and the banner's stats line shows the 5-hour limit too.
+`dotcom claude on` adds a `claude 34%·12%` badge to the prompt and the 5-hour limit to the banner's stats line. Both stay hidden while the switch is off (the default).
 
 ### The mod for Claude Code
 

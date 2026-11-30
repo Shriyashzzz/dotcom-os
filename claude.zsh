@@ -3,7 +3,8 @@
 #   dotcom claude   your Claude account statement: 5-hour and weekly limits
 #                   (from the dotcom.os mod for Claude Code) and every token
 #                   Claude Code has used on this computer
-#   dotcom claude on|off   a badge in the prompt: "claude 34%·12%"
+#   dotcom claude on|off   your limits in the prompt ("claude 34%·12%") and
+#                          in the banner's stats line
 #
 # The limits come from ~/.config/dotcom-os/claude-limits, which the mod
 # writes after every reply. Token totals come from tools/claude-usage.py,

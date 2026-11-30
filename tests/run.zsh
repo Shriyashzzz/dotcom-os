@@ -174,6 +174,8 @@ check "the usage helper counts tokens" "total_tokens=22220" "CLAUDE_CONFIG_DIR=$
 check "…and counts a duplicate once" "replies=2" "CLAUDE_CONFIG_DIR=$TMP/fakeclaude XDG_CACHE_HOME=$TMP/cache python3 -I $ROOT/tools/claude-usage.py"
 check "dotcom claude shows the limits" "34%" "CLAUDE_CONFIG_DIR=$TMP/fakeclaude XDG_CACHE_HOME=$TMP/cache dotcom claude"
 check "dotcom claude shows the tokens" "22.2K" "CLAUDE_CONFIG_DIR=$TMP/fakeclaude XDG_CACHE_HOME=$TMP/cache dotcom claude"
+refute "no claude in the banner while off" "claude 5h" '_dotcom_stats; print -r -- $REPLY'
+check "claude in the banner when on" "claude 5h 34% used" 'DOTCOM_CLAUDE=on; _dotcom_stats; print -r -- $REPLY'
 check "the claude badge" "claude 34%·12%" 'dotcom claude on >/dev/null; _dotcom_precmd >/dev/null; print -r -- ${(%)${(e)PROMPT}}'
 dotcom_reset
 
