@@ -88,6 +88,15 @@ check "your own themes can be deleted" "deleted my-theme" 'dotcom theme delete m
 mkdir -p $TMP/config/dotcom-os/themes
 print -r -- 'bg=#000000' > $TMP/config/dotcom-os/themes/half.theme
 check "incomplete theme files are skipped" "no half" '(( ${_dotcom_theme_names[(Ie)half]} )) || print "no half"'
+check "thirteen built-in themes" "13" 'print ${#_dotcom_builtin_themes}'
+check "theme dos: a DOS prompt" 'C:\USERS' 'DOTCOM_THEME=dos; _dotcom_apply_colors; _dotcom_precmd >/dev/null; print -r -- ${(%)${(e)PROMPT}}'
+check "theme dos: bad command" "Bad command or file name" 'DOTCOM_THEME=dos; _dotcom_apply_colors; command_not_found_handler gti'
+check "theme irc: a chat line" "@" 'DOTCOM_THEME=irc; _dotcom_apply_colors; _dotcom_precmd >/dev/null; print -r -- ${(%)${(e)PROMPT}}'
+check "theme ticker: you are a stock" "▲ +0.00%" 'DOTCOM_THEME=ticker; _dotcom_apply_colors; _dotcom_precmd >/dev/null; print -r -- ${(%)${(e)PROMPT}}'
+check "theme ticker: failures drop the price" "▼" 'DOTCOM_THEME=ticker; _dotcom_apply_colors; _dotcom_stock_tick 1; _dotcom_precmd >/dev/null; print -r -- ${(%)${(e)PROMPT}}'
+check "theme pager: all caps" "▣" 'DOTCOM_THEME=pager; _dotcom_apply_colors; _dotcom_precmd >/dev/null; print -r -- ${(%)${(e)PROMPT}}'
+check "theme geocities: under construction" "UNDER CONSTRUCTION" 'DOTCOM_THEME=geocities; _dotcom_apply_colors; _dotcom_preexec make; false; _dotcom_precmd >/dev/null; print -r -- ${(%)${(e)PROMPT}}'
+check "theme matrix: wake up" "wake up," 'DOTCOM_THEME=matrix; _dotcom_apply_colors; _dotcom_precmd >/dev/null; print -r -- ${(%)${(e)PROMPT}}'
 check "color mixing" "#7f7f7f" '_dotcom_mix "#000000" "#ffffff" 50; print $REPLY'
 dotcom_reset() { rm -rf $TMP/config/dotcom-os }
 dotcom_reset

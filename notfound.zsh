@@ -26,7 +26,10 @@ command_not_found_handler() {
     return 127
   fi
 
-  print -P -- "%B%F{${c[error]}}✖ 404%f%b page %B${typo//\%/%%}%b not found" >&2
+  local template=${_dotcom_fl[typo]}
+  [[ -n $template ]] || template='✖ 404 page {cmd} not found'
+  _dotcom_fill "$template" cmd "%B${typo//\%/%%}%b%F{${c[error]}}"
+  print -P -- "%F{${c[error]}}${REPLY}%f" >&2
 
   _dotcom_guess_command $typo
   if [[ -n $REPLY ]]; then

@@ -222,11 +222,13 @@ _dotcom_precmd() {
 
   if [[ ${DOTCOM_TIMER:-on} != off ]] && (( elapsed >= ${DOTCOM_TIMER_MIN:-3} )); then
     _dotcom_format_duration $elapsed
-    print -P -- "%F{${c[dim]}}⏱ downloaded in%f %F{${c[text]}}$REPLY%f %F{${c[dim]}}@ 56k%f"
+    _dotcom_fill "${_dotcom_fl[timer]}" t "%F{${c[text]}}$REPLY%F{${c[dim]}}"
+    print -P -- "%F{${c[dim]}}${REPLY}%f"
   fi
 
-  # let the extras (notifications) react to the finished command
+  # let the extras (notifications, your stock) react to the finished command
   (( $+functions[_dotcom_after_command] )) && _dotcom_after_command
+  (( elapsed > 0 )) && _dotcom_stock_tick $last_status
 
   # A blank line between commands, but not above the very first prompt.
   if [[ -n $_dotcom_spaced ]]; then
@@ -235,54 +237,201 @@ _dotcom_precmd() {
     typeset -g _dotcom_spaced=1
   fi
 
-  local p=""
-  p+="%F{${c[error]}}●%F{${c[dir]}}●%F{${c[branch]}}●%f "
-  if [[ -n $DOTCOM_NAME ]]; then
-    typeset -g _dotcom_name=${DOTCOM_NAME//\%/%%}
-    p+="%B%F{${c[user]}}"'${_dotcom_name}'"%f%b"
-  else
-    p+="%B%F{${c[user]}}%n%f%b"
-  fi
-  p+=" %F{${c[dim]}}»%f %F{${c[dir]}}%~%f"
-
+  # the parts every layout picks from
+  typeset -g _dotcom_name=${${DOTCOM_NAME:-$USERNAME}//\%/%%}
+  local -a git=()
   if _dotcom_git_info; then
+    git=("${reply[@]}")
     # The branch name goes in through a variable, never pasted into PROMPT,
     # so a branch called `$(something)` is shown, not run. % is doubled so
     # it isn't read as a prompt code either.
-    typeset -g _dotcom_branch=${reply[1]//\%/%%}
-    p+=" %F{${c[dim]}}»%f %F{${c[branch]}}⎇ "'${_dotcom_branch}'"%f"
-    (( reply[2] )) && p+=" %F{${c[spark]}}✱%f"
-    (( reply[3] )) && p+=" %F{${c[branch]}}↑${reply[3]}%f"
-    (( reply[4] )) && p+=" %F{${c[error]}}↓${reply[4]}%f"
+    typeset -g _dotcom_branch=${git[1]//\%/%%}
   fi
-
   _dotcom_badges
-  local badge
-  for badge in $reply; do
-    p+=" %F{${c[dim]}}»%f %F{${c[text]}}${badge//\%/%%}%f"
-  done
-
-  p+=" %F{${c[spark]}}✦%f"
-
+  local -a badges=("${reply[@]}")
+  local err=''
   if (( last_status != 0 )); then
     _dotcom_http_status $last_status "$_dotcom_last_cmd"
-    p+="  %B%F{${c[error]}}✖ ${reply[1]}%f%b %F{${c[error]}}${reply[2]}%f"
-    if [[ -n $DOTCOM_SHOW_EXIT_CODE ]]; then
-      p+=" %F{${c[dim]}}(exit ${last_status})%f"
-    fi
+    _dotcom_fill "${_dotcom_fl[err]}" code "${reply[1]}" text "${reply[2]}"
+    err=${REPLY//\%/%%}
+    [[ -n $DOTCOM_SHOW_EXIT_CODE ]] && err+=" (exit ${last_status})"
   fi
 
-  p+=$'\n'"%B%F{${c[arrow]}}➜%f%b "
+  RPROMPT=''
+  _dotcom_layout_${_dotcom_fl[layout]}
+}
 
-  local rp=''
-  if [[ ${DOTCOM_CLOCK:-on} != off ]]; then
-    local now
-    strftime -s now '%l:%M%p' $EPOCHSECONDS
-    rp="%F{${c[dim]}}${(L)${now## }}%f"
+# Your name, in rainbow letters when the theme asks for it.
+_dotcom_name_part() {
+  local -A c=("${(@kv)_dotcom_color}")
+  if (( _dotcom_fl[rainbow] )); then
+    local name=${${DOTCOM_NAME:-$USERNAME}//[^A-Za-z0-9._ -]/} out=''
+    local -a hues=(${c[user]} ${c[dir]} ${c[branch]} ${c[spark]} ${c[error]} ${c[arrow]})
+    local -i i
+    for (( i = 1; i <= ${#name}; i++ )); do
+      out+="%F{${hues[$(( (i - 1) % ${#hues} + 1 ))]}}${name[i]}"
+    done
+    REPLY="%B${out}%f%b"
+  else
+    REPLY="%B%F{${c[user]}}"'${_dotcom_name}'"%f%b"
   fi
+}
+
+# Git: "⎇ main ✱ ↑2 ↓1" in the theme's colors ($1 = icon).
+_dotcom_git_part() {
+  local -A c=("${(@kv)_dotcom_color}")
+  REPLY=''
+  (( ${#git} )) || return 1
+  REPLY="%F{${c[branch]}}${1:+$1 }"'${_dotcom_branch}'"%f"
+  (( git[2] )) && REPLY+=" %F{${c[spark]}}✱%f"
+  (( git[3] )) && REPLY+=" %F{${c[branch]}}↑${git[3]}%f"
+  (( git[4] )) && REPLY+=" %F{${c[error]}}↓${git[4]}%f"
+  return 0
+}
+
+_dotcom_clock_part() {
+  [[ ${DOTCOM_CLOCK:-on} == off ]] && { REPLY=''; return 1; }
+  local now
+  strftime -s now '%l:%M%p' $EPOCHSECONDS
+  REPLY=${(L)${now## }}
+}
+
+# ── layout: twoline (the classic) ─────────────────────────────────────────
+#   ●●● you » ~/Desktop » ⎇ main ✱ ↑2 » py app ✦  ✖ 404 not found
+#   ➜                                                        2:05pm
+
+_dotcom_layout_twoline() {
+  local -A c=("${(@kv)_dotcom_color}") fl=("${(@kv)_dotcom_fl}")
+  local p='' sep=" %F{${c[dim]}}${fl[sep]}%f " badge
+
+  if [[ -n ${fl[greet]} ]]; then
+    _dotcom_name_part
+    _dotcom_fill "${fl[greet]}" name "$REPLY%F{${c[branch]}}"
+    p+="%F{${c[branch]}}${REPLY}%f"
+  else
+    local d=${fl[dots]}
+    p+="%F{${c[error]}}${d[1]}%F{${c[dir]}}${d[2]}%F{${c[branch]}}${d[3]}%f "
+    _dotcom_name_part
+    p+=$REPLY
+  fi
+  p+="${sep}%F{${c[dir]}}%~%f"
+  _dotcom_git_part ⎇ && p+="${sep}${REPLY}"
+  for badge in $badges; do
+    p+="${sep}%F{${c[text]}}${badge//\%/%%}%f"
+  done
+  [[ -n ${fl[spark]} ]] && p+=" %F{${c[spark]}}${fl[spark]}%f"
+  [[ -n $err ]] && p+="  %B%F{${c[error]}}${err}%f%b"
+  p+=$'\n'"%B%F{${c[arrow]}}${fl[arrow]}%f%b "
 
   PROMPT=$p
-  RPROMPT=$rp
+  _dotcom_clock_part && RPROMPT="%F{${c[dim]}}${REPLY}%f"
+}
+
+# ── layout: chat (irc) ────────────────────────────────────────────────────
+#   -!- 404 not found
+#   [14:05] <shriyash@Desktop(main)>
+
+_dotcom_layout_chat() {
+  local -A c=("${(@kv)_dotcom_color}")
+  local p=''
+  [[ -n $err ]] && p+="%F{${c[error]}}${err}%f"$'\n'
+  p+="%F{${c[dim]}}[%D{%H:%M}]%f %F{${c[dim]}}<%f"
+  _dotcom_name_part
+  p+="${REPLY}%F{${c[dim]}}@%f%F{${c[dir]}}%1~%f"
+  _dotcom_git_part '' && p+="%F{${c[dim]}}(%f${REPLY}%F{${c[dim]}})%f"
+  p+="%F{${c[dim]}}>%f "
+  PROMPT=$p
+}
+
+# ── layout: dos (the beige office PC) ─────────────────────────────────────
+#   Bad command or file name (404)
+#   C:\USERS\SHRIYASH\DESKTOP [MAIN]>
+
+_dotcom_layout_dos() {
+  local -A c=("${(@kv)_dotcom_color}")
+  local where=$PWD
+  if [[ $where == $HOME* ]]; then
+    where="/USERS/${${DOTCOM_NAME:-$USERNAME}//[^A-Za-z0-9._-]/}${where#$HOME}"
+  fi
+  typeset -g _dotcom_dospath=${(U)${${where//\//\\}//\%/%%}}
+  local p=''
+  [[ -n $err ]] && p+="%F{${c[error]}}${err}%f"$'\n'
+  p+="%F{${c[text]}}C:"'${_dotcom_dospath}'"%f"
+  if (( ${#git} )); then
+    typeset -g _dotcom_dosbranch=${(U)_dotcom_branch}
+    p+=" %F{${c[branch]}}["'${_dotcom_dosbranch}'"]%f"
+  fi
+  p+="%F{${c[text]}}>%f"
+  PROMPT=$p
+}
+
+# ── layout: quote (you are a stock) ───────────────────────────────────────
+#   $SHRI 104.20 ▲ +4.20% │ ~/Desktop │ main ✱ │ 2:05pm
+#   »
+
+_dotcom_layout_quote() {
+  local -A c=("${(@kv)_dotcom_color}")
+  local sym=${(U)${${DOTCOM_NAME:-$USERNAME}//[^A-Za-z]/}[1,4]}
+  [[ -n $sym ]] || sym=DCOS
+  local -F price=${_dotcom_stock:-100} open=${_dotcom_stock_open:-100}
+  local -F change=$(( (price - open) / open * 100 ))
+  local arrow='▲' tint=${c[branch]} price_text change_text
+  (( change < 0 )) && { arrow='▼'; tint=${c[error]}; }
+  printf -v price_text '%.2f' $price
+  printf -v change_text '%+.2f' $change
+  local bar=" %F{${c[dim]}}│%f "
+  # through a variable, so prompt_subst never reads $SHRI as a variable
+  typeset -g _dotcom_sym="\$${sym}"
+  local p="%B%F{${c[user]}}"'${_dotcom_sym}'"%f%b %F{${c[text]}}${price_text}%f %F{$tint}${arrow} ${change_text}%%%f"
+  p+="${bar}%F{${c[dir]}}%~%f"
+  _dotcom_git_part '' && p+="${bar}${REPLY}"
+  _dotcom_clock_part && p+="${bar}%F{${c[dim]}}${REPLY}%f"
+  [[ -n $err ]] && p+="  %B%F{${c[error]}}${err}%f%b"
+  p+=$'\n'"%F{${c[arrow]}}»%f "
+  PROMPT=$p
+}
+
+# ── layout: pager (1997 beeper LCD) ───────────────────────────────────────
+#   ▣ 2:05P SHRIYASH ~/DESKTOP [MAIN]  PAGE FAILED 911 (404)
+#   >
+
+_dotcom_layout_pager() {
+  local -A c=("${(@kv)_dotcom_color}")
+  local now
+  strftime -s now '%l:%M%p' $EPOCHSECONDS
+  now=${${now## }%M}
+  typeset -g _dotcom_pgpath=${(U)${${PWD/#$HOME/\~}//\%/%%}}
+  typeset -g _dotcom_pgname=${(U)_dotcom_name}
+  local p="%F{${c[dim]}}▣%f %F{${c[text]}}${now}%f %B%F{${c[user]}}"'${_dotcom_pgname}'"%f%b %F{${c[dir]}}"'${_dotcom_pgpath}'"%f"
+  if (( ${#git} )); then
+    typeset -g _dotcom_pgbranch=${(U)_dotcom_branch}
+    p+=" %F{${c[branch]}}["'${_dotcom_pgbranch}'"]%f"
+  fi
+  [[ -n $err ]] && p+="  %B%F{${c[error]}}${(U)err}%f%b"
+  p+=$'\n'"%F{${c[arrow]}}>%f "
+  PROMPT=$p
+}
+
+# ---------------------------------------------------------------------------
+# Your stock: every command that works nudges it up, every failure knocks it
+# down. The ticker theme shows it; `dotcom stock` charts this session.
+# ---------------------------------------------------------------------------
+
+typeset -gF _dotcom_stock=100 _dotcom_stock_open=100
+typeset -ga _dotcom_stock_history=(100.00)
+
+_dotcom_stock_tick() {
+  local -F move
+  if (( $1 == 0 )); then
+    move=$(( (RANDOM % 300) / 10000.0 ))
+  else
+    move=$(( -(300 + RANDOM % 700) / 10000.0 ))
+  fi
+  _dotcom_stock=$(( _dotcom_stock * (1 + move) ))
+  local point
+  printf -v point '%.2f' $_dotcom_stock
+  _dotcom_stock_history+=($point)
+  (( ${#_dotcom_stock_history} > 60 )) && _dotcom_stock_history=("${(@)_dotcom_stock_history[-60,-1]}")
 }
 
 # ---------------------------------------------------------------------------
@@ -293,7 +442,7 @@ _dotcom_precmd() {
 
 _dotcom_transient() {
   [[ ${DOTCOM_TRANSIENT:-on} == off ]] && return
-  PROMPT="%B%F{${_dotcom_color[arrow]}}➜%f%b "
+  PROMPT="%B%F{${_dotcom_color[arrow]}}${_dotcom_fl[tidy]//\%/%%}%f%b "
   RPROMPT=''
   zle .reset-prompt
 }

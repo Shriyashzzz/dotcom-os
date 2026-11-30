@@ -287,6 +287,34 @@ _dotcom_theme_auto() {
   _dotcom_warn_if_preset DOTCOM_THEME
 }
 
+# A one-line sample of a theme's prompt, in its own colors and layout → REPLY
+# (colors: bg fg text dim user dir branch spark arrow error)
+_dotcom_theme_preview() {
+  local theme=$1 pair
+  local -a v=(${=_dotcom_theme_data[$theme]})
+  local -A f=(layout twoline dots ●●● sep » spark ✦ greet '' rainbow 0)
+  for pair in "${(@s:|:)_dotcom_theme_flavor[$theme]}"; do
+    [[ $pair == *=* ]] && f[${pair%%=*}]=${pair#*=}
+  done
+  case ${f[layout]} in
+    chat)  REPLY="%F{$v[4]}[14:05] <%f%B%F{$v[5]}you%f%b%F{$v[4]}@%f%F{$v[6]}code%f%F{$v[4]}(%f%F{$v[7]}main%f%F{$v[4]})>%f" ;;
+    dos)   REPLY="%F{$v[3]}C:\\\\USERS\\\\YOU\\\\CODE%f %F{$v[7]}[MAIN]%f%F{$v[3]}>%f" ;;
+    quote) REPLY="%B%F{$v[5]}\$YOU%f%b %F{$v[3]}104.20%f %F{$v[7]}▲ +4.20%%%f %F{$v[4]}│%f %F{$v[6]}~/code%f" ;;
+    pager) REPLY="%F{$v[4]}▣%f %F{$v[3]}2:05P%f %B%F{$v[5]}YOU%f%b %F{$v[6]}~/CODE%f %F{$v[7]}[MAIN]%f" ;;
+    *)
+      local d=${f[dots]} who="%B%F{$v[5]}you%f%b"
+      (( f[rainbow] )) && who="%B%F{$v[5]}y%F{$v[6]}o%F{$v[7]}u%f%b"
+      if [[ -n ${f[greet]} ]]; then
+        REPLY="%F{$v[7]}${f[greet]//\{name\}/$who%F{$v[7]}}%f"
+      else
+        REPLY="%F{$v[10]}${d[1]}%F{$v[6]}${d[2]}%F{$v[7]}${d[3]}%f $who"
+      fi
+      REPLY+=" %F{$v[4]}${f[sep]}%f %F{$v[6]}~/code%f %F{$v[4]}${f[sep]}%f %F{$v[7]}⎇ main%f"
+      [[ -n ${f[spark]} ]] && REPLY+=" %F{$v[8]}${f[spark]}%f"
+      ;;
+  esac
+}
+
 _dotcom_list_themes() {
   local theme marker desc
   local -a v
@@ -303,8 +331,9 @@ _dotcom_list_themes() {
     else
       marker=" "
     fi
-    desc=${_dotcom_theme_desc[$theme]//\%/%%}
-    print -P -- "  $marker %B${(r:12:)theme}%b %K{$v[1]} %F{$v[10]}●%F{$v[6]}●%F{$v[7]}●%f %B%F{$v[5]}you%f%b %F{$v[4]}»%f %F{$v[6]}~/code%f %F{$v[4]}»%f %F{$v[7]}⎇ main%f %F{$v[8]}✦%f %k  %F{${_dotcom_color[dim]}}$desc%f"
+    desc=${${_dotcom_theme_desc[$theme]//\%/%%}//\\/\\\\}
+    _dotcom_theme_preview $theme
+    print -P -- "  $marker %B${(r:12:)theme}%b %K{$v[1]} ${REPLY} %k  %F{${_dotcom_color[dim]}}$desc%f"
   done
 
   print

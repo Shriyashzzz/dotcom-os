@@ -17,7 +17,10 @@
 # between DOTCOM_THEME_DAY and DOTCOM_THEME_NIGHT by the clock.
 
 typeset -ga _dotcom_theme_keys=(bg fg text dim user dir branch spark arrow error)
-typeset -ga _dotcom_builtin_themes=(soft-silver aqua-night tangerine ice lime sunset bondi)
+typeset -ga _dotcom_builtin_themes=(
+  soft-silver aqua-night tangerine ice lime sunset bondi
+  geocities irc dos ticker matrix pager
+)
 
 typeset -gA _dotcom_theme_desc=(
   soft-silver 'quiet pastels on late-night navy'
@@ -27,6 +30,12 @@ typeset -gA _dotcom_theme_desc=(
   lime        'lime green on neutral graphite'
   sunset      'Y2K hot pink, peach and cyan on purple'
   bondi       'light: frosty white and teal'
+  geocities   'your 1997 homepage: rainbow name, UNDER CONSTRUCTION'
+  irc         'the prompt is a chat line; errors are server notices'
+  dos         'C:\USERS\YOU> on a beige office PC, Bad command or file name'
+  ticker      'you are a stock: up when commands work, down when they fail'
+  matrix      'wake up, you…  failed commands are déjà vu'
+  pager       'a 1997 beeper LCD: ALL CAPS, PAGE FAILED 911'
 )
 
 typeset -gA _dotcom_theme_data=(
@@ -38,7 +47,58 @@ typeset -gA _dotcom_theme_data=(
   lime        '#14171b #aeb6bf #eef2f5 #59626d #a6e22e #eef2f5 #3fa9ff #ff9a2e #a6e22e #ff5f57'
   sunset      '#1a1030 #cfc6e6 #ffffff #6e6390 #ff7bd5 #ffb86b #7fe7ff #ffe66d #ff7bd5 #ff5f87'
   bondi       '#eef6f8 #2e4a55 #10262e #8aa3ab #00788a #c45f0c #3b7f14 #8a4fd0 #0095a8 #c8322a'
+  geocities   '#000000 #c0c0c0 #ffffff #808080 #ff00ff #00ffff #00ff00 #ffff00 #ff00ff #ff3333'
+  irc         '#000000 #c0c0c0 #ffffff #6a6a6a #55ffff #ffff55 #55ff55 #ff55ff #c0c0c0 #ff5555'
+  dos         '#c0c0c0 #000000 #000080 #5a5a5a #000080 #000000 #800000 #006e6e #000000 #a00000'
+  ticker      '#000000 #c8c8c8 #ffffff #6a6a6a #ffb000 #4fc3ff #3ddc84 #ffb000 #ffb000 #ff4040'
+  matrix      '#020a02 #8fd18f #d8ffd8 #3d7a3d #b6ff9e #5cff5c #2fd12f #b6ff9e #5cff5c #ff6b6b'
+  pager       '#9aa77c #1d2614 #0c1208 #4f5b37 #0c1208 #1d2614 #26331a #0c1208 #0c1208 #4a1010'
 )
+
+# Flavors: what a theme does besides its colors. Keys (all optional):
+#   layout     twoline (default), chat, dos, quote or pager
+#   dots       three characters before the name (twoline)
+#   sep        the separator between parts (twoline)
+#   spark      the closing sparkle (twoline)
+#   arrow      where you type (twoline)
+#   greet      replaces the dots and name; {name} is your name (twoline)
+#   rainbow    1 = your name in rainbow letters
+#   err        failed-command text; {code} and {text}
+#   timer      slow-command text; {t}
+#   typo       unknown-command text; {cmd}
+#   tidy       what old prompts shrink to
+typeset -gA _dotcom_theme_flavor=(
+  geocities 'dots=~*~|sep=~|spark=☆|arrow=☞|rainbow=1|err=✖ {code} UNDER CONSTRUCTION|timer=☆ page loaded in {t}! please sign my guestbook ☆|typo=✖ {cmd}.html is UNDER CONSTRUCTION (404)|tidy=☞'
+  irc       'layout=chat|err=-!- {code} {text}|timer=-!- netsplit over, that took {t}|typo=-!- {cmd}: No such nick/channel (404)|tidy=>'
+  dos       'layout=dos|err=Bad command or file name ({code})|timer={t} elapsed.        1 file(s) copied.|typo=Bad command or file name: {cmd}|tidy=C:\>'
+  ticker    'layout=quote|err=▼ TRADING HALTED: {code} {text}|timer=trade settled in {t} (T+0)|typo=▼ UNKNOWN SYMBOL: {cmd}|tidy=»'
+  matrix    'greet=wake up, {name}…|sep=▸|spark=|arrow=▸|err=déjà vu: {code} {text}|timer=that took {t}. it was always going to.|typo=there is no {cmd}.|tidy=▸'
+  pager     'layout=pager|err=PAGE FAILED 911 ({code})|timer=MSG RCVD AFTER {t}|typo=PAGE FAILED: {cmd} NOT FOUND|tidy=>'
+)
+
+# The active flavor, defaults filled in, in _dotcom_fl.
+_dotcom_apply_flavor() {
+  typeset -gA _dotcom_fl=(
+    layout twoline dots ●●● sep » spark ✦ arrow ➜ greet '' rainbow 0
+    err '✖ {code} {text}' timer '⏱ downloaded in {t} @ 56k'
+    typo '✖ 404 page {cmd} not found' tidy ➜
+  )
+  local pair
+  for pair in "${(@s:|:)_dotcom_theme_flavor[$_dotcom_active_theme]}"; do
+    [[ $pair == *=* ]] && _dotcom_fl[${pair%%=*}]=${pair#*=}
+  done
+}
+
+# Fills a {placeholder} template: _dotcom_fill <template> key value ... → REPLY
+_dotcom_fill() {
+  local out=$1
+  shift
+  while (( $# >= 2 )); do
+    out=${out//\{$1\}/$2}
+    shift 2
+  done
+  REPLY=$out
+}
 
 typeset -g _dotcom_user_theme_dir=${XDG_CONFIG_HOME:-$HOME/.config}/dotcom-os/themes
 
@@ -126,6 +186,7 @@ _dotcom_apply_colors() {
     var="DOTCOM_COLOR_${(U)role}"
     [[ -n ${(P)var} ]] && _dotcom_color[$role]=${(P)var}
   done
+  _dotcom_apply_flavor
 }
 
 # Called before every prompt: with DOTCOM_THEME=auto, switch over when the
