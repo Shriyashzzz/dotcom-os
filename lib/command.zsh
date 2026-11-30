@@ -335,8 +335,20 @@ _dotcom_theme_preview() {
 }
 
 _dotcom_list_themes() {
-  local theme marker desc
+  setopt localoptions extended_glob
+  local theme marker desc shown
+  local -i room widest=0
   local -a v
+  local -A width
+
+  # how wide each preview is, so the descriptions can line up after them
+  for theme in $_dotcom_theme_names; do
+    _dotcom_theme_preview $theme
+    print -v shown -P -- "$REPLY"
+    shown=${shown//$'\e'\[[0-9;]#m/}
+    width[$theme]=${(m)#shown}
+    (( width[$theme] > widest )) && widest=${width[$theme]}
+  done
 
   print
   print -P -- "  %B%F{${_dotcom_color[dir]}}THEMES%f%b"
@@ -350,9 +362,17 @@ _dotcom_list_themes() {
     else
       marker=" "
     fi
-    desc=${${_dotcom_theme_desc[$theme]//\%/%%}//\\/\\\\}
     _dotcom_theme_preview $theme
-    print -P -- "  $marker %B${(r:12:)theme}%b %K{$v[1]} ${REPLY} %k  %F{${_dotcom_color[dim]}}$desc%f"
+    # the description gets what's left of the line, never wrapping
+    desc=${_dotcom_theme_desc[$theme]}
+    room=$(( ${COLUMNS:-80} - 22 - widest ))
+    if (( room < 12 )); then
+      desc=''
+    elif (( ${(m)#desc} > room )); then
+      desc="${desc[1,room-1]}…"
+    fi
+    desc=${${desc//\%/%%}//\\/\\\\}
+    print -P -- "  $marker %B${(r:12:)theme}%b %K{$v[1]} ${REPLY} %k${(l:widest - width[$theme]:: :)}  %F{${_dotcom_color[dim]}}$desc%f"
   done
 
   print

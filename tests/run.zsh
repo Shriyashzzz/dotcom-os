@@ -67,6 +67,7 @@ check "the dotcom command exists" "yes" '(( $+functions[dotcom] )) && print yes'
 check "/help works" "PICK YOUR LOOK" '/help'
 check "/help says how to pick a screensaver" "dotcom screensaver style <name>" '/help'
 check "dotcom banner lists the styles" "big pixel letters" 'dotcom banner'
+check "the theme list fits an 80-column window" "fits" 'setopt extended_glob; out=$(COLUMNS=80 dotcom theme); out=${out//$'"'"'\e'"'"'\[[0-9;]#m/}; for l in ${(f)out}; do (( ${(m)#l} <= 80 )) || { print -r -- "too wide: $l"; exit; }; done; print fits'
 
 print "\nthemes"
 check "every built-in theme has ten hex colors" "all good" '
