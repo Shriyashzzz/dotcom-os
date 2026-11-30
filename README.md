@@ -244,7 +244,7 @@ uses Bondi from 7:00 and Sunset from 18:00. Change the hours with `DOTCOM_DAY_ST
 
 ## Banner styles
 
-![The four banner styles](assets/banners.png)
+![The banner through the bubble: the ticker at the March 2000 peak and in the 2001 crash, the logo in late 1999, and matrix at the 2002 bottom](assets/banners.png)
 
 ```sh
 dotcom banner style logo
