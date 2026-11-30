@@ -109,7 +109,10 @@
             <figure class="tile tint-mint">
               <div class="window">
                 <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh</span></div>
-                <img src="img/git.png" width="700" height="75" loading="lazy" alt="The prompt in a git repository: branch main, an asterisk for uncommitted changes, up arrow 2, down arrow 1, and a node 26.3 badge.">
+                <picture>
+                  <source media="(max-width: 760px)" srcset="img/git-mobile.png" width="530" height="75">
+                  <img src="img/git.png" width="700" height="75" loading="lazy" alt="The prompt in a git repository: branch main, an asterisk for uncommitted changes, up arrow 2, down arrow 1, and a node 26.3 badge.">
+                </picture>
               </div>
               <figcaption class="stickers" aria-hidden="true"><span>↑2 uploads</span><span>pending</span></figcaption>
             </figure>
@@ -150,11 +153,12 @@
 
           <article class="entry entry-wide">
             <figure class="tile tint-pink">
-              <div class="window">
+              <div class="window window-scroll" tabindex="0" aria-label="Nasdaq chart, scrolls sideways on small screens">
                 <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh</span></div>
                 <img src="img/crash.png" width="870" height="400" loading="lazy" alt="A bar chart in the terminal titled Nasdaq Composite 1995 to 2002: green bars rise to a record of 5,048 in March 2000, then red bars fall to a bottom of 1,114 in October 2002, down 78 percent.">
               </div>
               <figcaption class="stickers" aria-hidden="true"><span>−78%</span><span>oops</span></figcaption>
+              <p class="swipe-hint">That's the crash. Swipe back for the boom.</p>
             </figure>
             <div class="entry-text">
               <h3><a href="https://github.com/shriyashzzz/dotcom-os#just-for-fun">Easter eggs, including the crash</a></h3>

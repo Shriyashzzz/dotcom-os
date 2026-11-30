@@ -136,6 +136,16 @@ document.addEventListener("click", async (event) => {
   btn._stampTimer = setTimeout(() => btn.removeAttribute("data-stamped"), 1800);
 });
 
+/* ── the crash chart: on phones it opens on the crash itself ──────── */
+
+function showTheCrash() {
+  document.querySelectorAll(".window-scroll").forEach((w) => {
+    w.scrollLeft = w.scrollWidth;
+  });
+}
+window.addEventListener("load", showTheCrash);
+window.matchMedia("(max-width: 760px)").addEventListener("change", showTheCrash);
+
 /* ── theme picker: the prompt, drawn in each theme's real colors ──── */
 
 const picker = $("#theme-picker");

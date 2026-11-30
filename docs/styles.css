@@ -484,6 +484,7 @@ code {
 .entry-text p { margin: 0 0 10px; max-width: 62ch; }
 .entry-wide .entry-text h3 { font-size: 28px; }
 .try { font-size: 13px; color: var(--ink-soft); }
+.swipe-hint { display: none; }
 
 /* ── themes ─────────────────────────────────────────────────────────── */
 
@@ -819,6 +820,11 @@ code {
   .entry-wide .entry-text h3 { font-size: 24px; }
   .install, .investors { margin: 0 16px; }
   .leaderboard { margin: 28px 16px 0; }
+  /* the crash chart stays readable on phones: it scrolls sideways */
+  .window-scroll { overflow-x: auto; scrollbar-width: thin; scrollbar-color: #3a4870 var(--term); }
+  .window-scroll .window-bar { position: sticky; left: 0; width: 100%; }
+  .window-scroll img { width: 640px; max-width: none; }
+  .swipe-hint { display: block; margin: 8px 0 0; font: 700 12px var(--mono); color: var(--navy); }
   .leader { max-width: 320px; min-height: 50px; grid-template-columns: 1fr; grid-template-areas: "big" "small" "cta"; }
   .leader-cta { justify-self: start; margin-top: 6px; }
   .investors { grid-template-columns: minmax(0, 1fr); }
