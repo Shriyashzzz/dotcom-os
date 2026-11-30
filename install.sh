@@ -14,6 +14,8 @@ INSTALL_DIR="${DOTCOM_INSTALL_DIR:-$HOME/.dotcom-os}"
 ZSHRC="${ZDOTDIR:-$HOME}/.zshrc"
 MARK_START="# >>> dotcom-os >>>"
 MARK_END="# <<< dotcom-os <<<"
+# Terminal names an imported profile after its file: dotcom-os.terminal → "dotcom-os"
+PROFILE="dotcom-os"
 
 blue=$'\033[38;5;111m'
 green=$'\033[38;5;151m'
@@ -64,56 +66,78 @@ fi
 # 3. Terminal.app profile (macOS only, and only if we can ask)
 
 terminal_has_profile() {
-  [[ "$(osascript -e 'tell application "Terminal" to exists settings set "dotcom.os"' 2>/dev/null)" == "true" ]]
+  [[ "$(osascript - "$PROFILE" 2>/dev/null <<'APPLESCRIPT'
+on run argv
+  tell application "Terminal" to return exists settings set (item 1 of argv)
+end run
+APPLESCRIPT
+)" == "true" ]]
 }
 
-# Makes dotcom.os the profile for new windows, remembering the old default
+# Makes the profile the default for new windows, remembering the old default
 # so uninstall.sh can put it back.
 make_profile_default() {
   local previous
   previous="$(osascript -e 'tell application "Terminal" to get name of default settings' 2>/dev/null)" || return 1
 
-  if [[ -n "$previous" && "$previous" != "dotcom.os" && ! -f "$INSTALL_DIR/previous-terminal-profile" ]]; then
+  if [[ -n "$previous" && "$previous" != "$PROFILE" && ! -f "$INSTALL_DIR/previous-terminal-profile" ]]; then
     printf '%s\n' "$previous" > "$INSTALL_DIR/previous-terminal-profile"
   fi
 
-  osascript >/dev/null 2>&1 <<'APPLESCRIPT'
-tell application "Terminal"
-  set default settings to settings set "dotcom.os"
-  set startup settings to settings set "dotcom.os"
-end tell
+  osascript - "$PROFILE" >/dev/null 2>&1 <<'APPLESCRIPT'
+on run argv
+  set profileName to item 1 of argv
+  tell application "Terminal"
+    set default settings to settings set profileName
+    set startup settings to settings set profileName
+  end tell
+end run
 APPLESCRIPT
+}
+
+manual_default_steps() {
+  note "make it the default by hand:"
+  note "Terminal → Settings → Profiles → $PROFILE → Default"
 }
 
 if [[ "$(uname)" == "Darwin" && -t 0 ]]; then
   printf '\n'
 
+  wants_profile=1
   if terminal_has_profile; then
-    ok "the dotcom.os profile is already in Terminal.app"
+    ok "the $PROFILE profile is already in Terminal.app"
   else
     read -r -p "  Import the dotcom.os colors into Terminal.app? [Y/n] " answer
-    if [[ ! "$answer" =~ ^[Nn] ]]; then
+    if [[ "$answer" =~ ^[Nn] ]]; then
+      wants_profile=0
+    else
       open "$REPO_DIR/dotcom-os.terminal"
       # give Terminal a moment to finish importing
       for _ in 1 2 3 4 5 6 7 8 9 10; do
         terminal_has_profile && break
         sleep 0.5
       done
-      ok "imported the dotcom.os profile"
+      ok "imported the $PROFILE profile (it opened a window to show you)"
     fi
   fi
 
-  if terminal_has_profile; then
-    read -r -p "  Make dotcom.os the default for new Terminal windows? [Y/n] " answer
-    if [[ ! "$answer" =~ ^[Nn] ]]; then
-      if make_profile_default; then
-        ok "dotcom.os is now Terminal's default profile"
-        if [[ -f "$INSTALL_DIR/previous-terminal-profile" ]]; then
-          note "your old default ($(cat "$INSTALL_DIR/previous-terminal-profile")) comes back if you run uninstall.sh"
+  if (( wants_profile )); then
+    if ! terminal_has_profile; then
+      note "couldn't find the $PROFILE profile in Terminal to make it the default."
+      manual_default_steps
+    else
+      read -r -p "  Make $PROFILE the default for new Terminal windows? [Y/n] " answer
+      if [[ ! "$answer" =~ ^[Nn] ]]; then
+        if make_profile_default &&
+           [[ "$(osascript -e 'tell application "Terminal" to get name of default settings' 2>/dev/null)" == "$PROFILE" ]]; then
+          ok "$PROFILE is now Terminal's default profile"
+          if [[ -f "$INSTALL_DIR/previous-terminal-profile" ]]; then
+            note "your old default ($(cat "$INSTALL_DIR/previous-terminal-profile")) comes back if you run uninstall.sh"
+          fi
+        else
+          note "couldn't change it automatically."
+          manual_default_steps
         fi
-      else
-        note "couldn't change it automatically. Do it by hand:"
-        note "Terminal → Settings → Profiles → dotcom.os → Default"
       fi
     fi
   fi

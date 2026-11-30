@@ -58,7 +58,7 @@ ZSH_THEME=""
 
 Terminal.app doesn't announce truecolor support, so dotcom.os uses ANSI colors there, and the included profile sets those to the right shades. The installer offers to import it and make it the default for new windows. It remembers your previous default so `uninstall.sh` can switch back.
 
-Prefer to do it by hand? Double-click `dotcom-os.terminal`, then go to **Terminal → Settings → Profiles → dotcom.os → Default**. Windows that are already open keep their old profile; open a new one with ⌘N.
+Prefer to do it by hand? Double-click `dotcom-os.terminal`, then go to **Terminal → Settings → Profiles → dotcom-os → Default**. Windows that are already open keep their old profile; open a new one with ⌘N.
 
 The profile uses Monaco 13, the Mac's coding font of the era.
 
@@ -97,7 +97,7 @@ source "$HOME/.dotcom-os/dotcom-os.zsh"
 ./uninstall.sh
 ```
 
-This removes the `source` line from `~/.zshrc` (keeping a backup), switches Terminal.app back to your previous default profile if the installer changed it, and deletes `~/.dotcom-os`. The dotcom.os profile itself stays in the list until you remove it in **Terminal → Settings → Profiles**.
+This removes the `source` line from `~/.zshrc` (keeping a backup), switches Terminal.app back to your previous default profile if the installer changed it, and deletes `~/.dotcom-os`. The dotcom-os profile itself stays in the list until you remove it in **Terminal → Settings → Profiles**.
 
 ## FAQ
 
@@ -105,7 +105,7 @@ This removes the `source` line from `~/.zshrc` (keeping a backup), switches Term
 Your font is missing them. Monaco, Menlo, SF Mono and most modern coding fonts have them all.
 
 **The colors look nothing like the GIF in Terminal.app.**
-The window is still using another profile, probably Basic. Run `./install.sh` again and say yes to making dotcom.os the default, then open a new window. Without the profile, Terminal.app fills in the colors from its own palette.
+The window is still using another profile, probably Basic. Run `./install.sh` again and say yes to making dotcom-os the default, then open a new window. Without the profile, Terminal.app fills in the colors from its own palette.
 
 **The banner is in my way.**
 `DOTCOM_ANIMATION=off` makes it instant, `DOTCOM_BANNER=off` removes it. In narrow windows it shrinks to a single line on its own.

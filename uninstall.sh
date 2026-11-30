@@ -2,7 +2,7 @@
 #
 # Removes dotcom.os: the block in ~/.zshrc and the ~/.dotcom-os folder.
 # The Terminal.app profile stays until you delete it yourself
-# (Terminal → Settings → Profiles → dotcom.os → the − button).
+# (Terminal → Settings → Profiles → dotcom-os → the − button).
 
 set -euo pipefail
 
