@@ -43,7 +43,13 @@ fi
 
 # 1. files
 mkdir -p "$INSTALL_DIR"
+# files from versions before lib/ existed, so nothing stale gets loaded
+for old in themes banner command notfound extras alerts screensaver claude mods; do
+  rm -f "$INSTALL_DIR/$old.zsh"
+done
 cp "$REPO_DIR"/*.zsh "$REPO_DIR/uninstall.sh" "$INSTALL_DIR/"
+rm -rf "${INSTALL_DIR:?}/lib"
+cp -R "$REPO_DIR/lib" "$INSTALL_DIR/lib"
 mkdir -p "$INSTALL_DIR/tools"
 cp "$REPO_DIR"/tools/*.py "$INSTALL_DIR/tools/"
 mkdir -p "$INSTALL_DIR/sounds"
@@ -140,7 +146,7 @@ if [[ "$(uname)" == "Darwin" && -t 0 ]]; then
     if [[ "$answer" =~ ^[Nn] ]]; then
       wants_profile=0
     else
-      open "$REPO_DIR/dotcom-os.terminal"
+      open "$REPO_DIR/terminal/dotcom-os.terminal"
       # give Terminal a moment to finish importing
       for _ in 1 2 3 4 5 6 7 8 9 10; do
         terminal_has_profile && break

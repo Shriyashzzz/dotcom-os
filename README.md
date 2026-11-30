@@ -315,7 +315,7 @@ or say yes when `./install.sh` offers it.
 
 The included profile gives Terminal.app the theme's background, the Monaco font and a matching set of ANSI colors for tools like `ls`. The installer offers to import it and make it the default for new windows. It remembers your previous default so the uninstaller can switch back.
 
-Prefer to do it by hand? Double-click `dotcom-os.terminal`, then go to **Terminal → Settings → Profiles → dotcom-os → Default**. Windows that are already open keep their old profile; open a new one with ⌘N.
+Prefer to do it by hand? Double-click `terminal/dotcom-os.terminal`, then go to **Terminal → Settings → Profiles → dotcom-os → Default**. Windows that are already open keep their old profile; open a new one with ⌘N.
 
 ## Customize
 
@@ -393,6 +393,48 @@ How long your computer has been on since it last restarted. "3 commits today" co
 
 **Is the Nasdaq number live?**
 No. It always lands on 5,048, the March 10, 2000 close. It never goes down here (until you run `dotcom crash`).
+
+## Project layout
+
+```
+dotcom-os/
+├── dotcom-os.zsh          the loader: settings and colors, then loads lib/
+├── dotcom-os.plugin.zsh   entry point for zsh plugin managers
+├── install.sh             installs into ~/.dotcom-os
+├── uninstall.sh           removes it again
+├── get.sh                 the one-line installer
+├── lib/                   one file per feature
+│   ├── prompt.zsh         the prompt: git, badges, timer, the five layouts, your stock
+│   ├── themes.zsh         the 13 themes, flavors, theme files, day/night
+│   ├── banner.zsh         the dial-up intro, banner styles, headlines, stats
+│   ├── command.zsh        the dotcom command, /help, switches, tab completion
+│   ├── notfound.zsh       404 + "did you mean"
+│   ├── extras.zsh         dotcom ipo, y2k, crash
+│   ├── alerts.zsh         sounds and notifications
+│   ├── claude.zsh         dotcom claude and the limits badge
+│   ├── mods.zsh           achievements, Dial, stock chart, holidays, webring
+│   ├── screensaver.zsh    the screensaver runner and its drawing helpers
+│   └── screensavers/      one file per screensaver
+├── tools/                 claude-usage.py, which counts Claude Code's tokens
+├── sounds/                dialup.wav and done.wav
+├── terminal/              the Terminal.app color profile
+├── claude-code/           the dotcom.os mod for Claude Code
+├── tests/run.zsh          the test suite
+├── docs/                  the website (GitHub Pages)
+└── assets/                images for this README
+```
+
+Where to change what:
+
+| To change | Look in |
+| --- | --- |
+| how the prompt looks | `lib/prompt.zsh` |
+| a theme's colors or wording | `lib/themes.zsh` |
+| the banner or its headlines | `lib/banner.zsh` |
+| a `dotcom` command or `/help` | `lib/command.zsh` |
+| a screensaver | `lib/screensavers/<name>.zsh` |
+
+To add a screensaver, copy a file in `lib/screensavers/`, rename it, and change its name, description and its `_init` and `_frame` functions. It's picked up automatically.
 
 ## Contributing
 

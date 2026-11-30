@@ -20,7 +20,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y zsh
 
       - name: Check zsh syntax
-        run: for f in *.zsh tests/*.zsh; do zsh -n "$f"; done
+        run: for f in *.zsh lib/*.zsh lib/screensavers/*.zsh tests/*.zsh; do zsh -n "$f"; done
 
       - name: Run tests
         run: zsh tests/run.zsh
