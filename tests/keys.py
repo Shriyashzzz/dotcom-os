@@ -29,7 +29,9 @@ os.chmod(pbcopy, 0o755)
 # your own environment stays out: settings, SSH, virtualenvs
 BASE = {k: v for k, v in os.environ.items()
         if not k.startswith(("DOTCOM_", "SSH_", "XDG_")) and k not in ("ZDOTDIR", "VIRTUAL_ENV", "CONDA_DEFAULT_ENV")}
-ENV = dict(BASE, HOME=f"{TMP}/home", ZDOTDIR=f"{TMP}/zdot",
+# skip_global_compinit: Ubuntu's /etc/zsh/zshrc would start completion and
+# may ask about insecure folders, eating the first key
+ENV = dict(BASE, skip_global_compinit="1", HOME=f"{TMP}/home", ZDOTDIR=f"{TMP}/zdot",
            XDG_CONFIG_HOME=f"{TMP}/config", PATH=f"{TMP}/bin:" + os.environ["PATH"],
            TERM="xterm-256color", DOTCOM_BANNER="off", DOTCOM_SCREENSAVER="off",
            DOTCOM_GIT_ASYNC="off")
@@ -46,6 +48,18 @@ def wait_for_prompt(fd, seconds=20):
                 seen += os.read(fd, 65536)
             except OSError:
                 return
+    # then make sure the line editor is really reading: type a probe key,
+    # wait to see it echoed, and wipe it with Ctrl+U
+    os.write(fd, b"%")
+    seen, end = b"", time.time() + 10
+    while time.time() < end and b"%" not in seen:
+        ready, _, _ = select.select([fd], [], [], 0.05)
+        if ready:
+            try:
+                seen += os.read(fd, 65536)
+            except OSError:
+                return
+    os.write(fd, b"\x15")
     drain(fd, 0.3)
 
 
