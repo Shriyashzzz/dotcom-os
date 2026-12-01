@@ -951,7 +951,7 @@ _dotcom_complete() {
         fi
       done
       compadd -J commands -X '%Bcommands%b' -a core
-      compadd -J mods -X '%Bmods%b  (dotcom mods says what each does)' -a mods
+      compadd -J mods -X '%Bmods%b' -a mods
       compadd -J switches -X '%Bswitches%b  (each one: on or off)' -a switches
     fi
   else
