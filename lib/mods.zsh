@@ -66,7 +66,7 @@ _dotcom_unlock() {
   local today
   strftime -s today '%Y-%m-%d' $EPOCHSECONDS
   _dotcom_unlocked[$1]=$today
-  mkdir -p ${_dotcom_trophy_file:h}
+  command mkdir -p ${_dotcom_trophy_file:h}
   print -r -- "$1 $today" >>| $_dotcom_trophy_file
 
   local -A c=("${(@kv)_dotcom_color}")
@@ -121,11 +121,29 @@ _dotcom_mascot() {
 
   local -A c=("${(@kv)_dotcom_color}")
   local say=${_dotcom_mascot_lines[RANDOM % ${#_dotcom_mascot_lines} + 1]}
-  local -i w=$(( ${#say} + 2 ))
-  print -P -- "%F{${c[dim]}}  ╭────╮   ╭${(l:w::─:)}╮%f"
-  print -P -- "%F{${c[dim]}}  │%f%F{${c[branch]}}◉ ◉%f %F{${c[dim]}}│ ──│%f %F{${c[text]}}${say//\%/%%}%f %F{${c[dim]}}│%f"
-  print -P -- "%F{${c[dim]}}  │%f%F{${c[error]}}▂▂▂▂%f%F{${c[dim]}}│   ╰${(l:w::─:)}╯%f"
-  print -P -- "%F{${c[dim]}}  ╰────╯   Hi, I am Dial, your helpful modem · dotcom mascot off to dismiss me%f"
+  # the bubble wraps to fit the window: the modem takes 12 columns
+  _dotcom_wrap "$say" $(( ${COLUMNS:-80} - 17 ))
+  local -a said=("${(@)reply2#  }")
+  local -i w=0 i
+  local line
+  for line in $said; do (( ${(m)#line} > w )) && w=${(m)#line}; done
+  local -a robot=(
+    "%F{${c[dim]}}  ╭────╮   %f"
+    "%F{${c[dim]}}  │%f%F{${c[branch]}}◉ ◉%f %F{${c[dim]}}│ ──%f"
+    "%F{${c[dim]}}  │%f%F{${c[error]}}▂▂▂▂%f%F{${c[dim]}}│   %f"
+    "%F{${c[dim]}}  ╰────╯   %f"
+  )
+  local -a bubble=("%F{${c[dim]}}╭${(l:w+2::─:)}╮%f")
+  for line in $said; do
+    bubble+=("%F{${c[dim]}}│%f %F{${c[text]}}${(r:w:)line//\%/%%}%f %F{${c[dim]}}│%f")
+  done
+  bubble+=("%F{${c[dim]}}╰${(l:w+2::─:)}╯%f")
+  local blank="           "
+  for (( i = 1; i <= ${#bubble}; i++ )); do
+    print -P -- "${robot[i]:-$blank}${bubble[i]}"
+  done
+  (( ${#bubble} < ${#robot} )) && print -P -- "${robot[-1]}"
+  print -P -- "%F{${c[dim]}}  Dial, your helpful modem · dotcom mascot off%f"
 }
 
 # ---------------------------------------------------------------------------
@@ -165,7 +183,7 @@ _dotcom_cmd_stock() {
   local lo_text hi_text
   printf -v lo_text '%.2f' $lo
   printf -v hi_text '%.2f' $hi
-  print -P -- "  %F{${c[dim]}}high $hi_text · low $lo_text · ${_dotcom_session_cmds} trades · ${_dotcom_session_fails} halts%f"
+  print -P -- "  %F{${c[dim]}}high $hi_text · low $lo_text · ${_dotcom_session_cmds} trade${${${_dotcom_session_cmds}:#1}:+s} · ${_dotcom_session_fails} halt${${${_dotcom_session_fails}:#1}:+s}%f"
   print -P -- "  %F{${c[fg]}}Analysts rate \$$sym ${verdict}.%f"
   print
 }
@@ -227,7 +245,7 @@ _dotcom_webring_sites() {
   done
   reply=(${(ou)reply})
   (( ${#reply} )) || return 0   # nothing found: don't keep an empty list
-  mkdir -p ${_dotcom_webring_cache:h}
+  command mkdir -p ${_dotcom_webring_cache:h}
   print -rl -- $key $reply >| $_dotcom_webring_cache
 }
 
@@ -245,7 +263,7 @@ _dotcom_cmd_webring() {
     return 1
   fi
 
-  local here=$(git rev-parse --show-toplevel 2>/dev/null)
+  local here=$(_dotcom_git rev-parse --show-toplevel 2>/dev/null)
   [[ -n $here ]] && here=${here:A}
   local -i at=${sites[(Ie)$here]} n=${#sites} to
   case $action in
@@ -253,7 +271,7 @@ _dotcom_cmd_webring() {
       print
       local ring_name=${(U)${${DOTCOM_NAME:-$USERNAME}//\%/%%}}
       local -i width=${#n}
-      print -P -- "  %B%F{${c[dir]}}THE ${ring_name} WEBRING%f%b  %F{${c[dim]}}$n members%f"
+      print -P -- "  %B%F{${c[dir]}}THE ${ring_name} WEBRING%f%b  %F{${c[dim]}}$n member${${n:#1}:+s}%f"
       local s
       local -i i=0
       for s in $sites; do
@@ -289,7 +307,8 @@ _dotcom_mods_after() {
   emulate -L zsh
   setopt no_prompt_subst
   local -i exit_status=$1
-  local cmd=${${(z)_dotcom_last_cmd}[1]} hour
+  local -a words=(${(z)_dotcom_last_cmd})
+  local cmd=${words[1]} hour
   _dotcom_session_cmds+=1
   if (( exit_status == 0 )); then
     _dotcom_fail_streak=0

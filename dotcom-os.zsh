@@ -34,10 +34,11 @@ typeset -ga _dotcom_config_keys=(
   DOTCOM_BANNER_STYLE DOTCOM_HEADLINES DOTCOM_STATS
   DOTCOM_SOUND DOTCOM_NOTIFY DOTCOM_SCREENSAVER DOTCOM_THEME_DAY DOTCOM_THEME_NIGHT
   DOTCOM_SCREENSAVER_STYLE DOTCOM_CLAUDE DOTCOM_ACHIEVEMENTS DOTCOM_MASCOT
-  DOTCOM_BUBBLE_YEAR
+  DOTCOM_BUBBLE_YEAR DOTCOM_KEYS DOTCOM_AUTOCOPY DOTCOM_USERNAME DOTCOM_GIT_ASYNC
 )
 
 _dotcom_read_config() {
+  emulate -L zsh
   # remember which settings ~/.zshrc already chose
   typeset -ga _dotcom_preset=()
   local key
@@ -53,6 +54,14 @@ _dotcom_read_config() {
     [[ $line == DOTCOM_*=* ]] || continue
     key=${line%%=*}
     value=${line#*=}
+    if [[ $key =~ '^DOTCOM_MOD_[A-Z_]+$' ]]; then
+      # a mod's on/off: ~/.zshrc still wins
+      [[ -n ${(P)key} && -z ${_dotcom_mod_from_file[$key]} ]] && continue
+      typeset -gA _dotcom_mod_from_file
+      _dotcom_mod_from_file[$key]=1
+      typeset -g "$key=$value"
+      continue
+    fi
     (( ${_dotcom_config_keys[(Ie)$key]} )) || continue
     (( ${_dotcom_preset[(Ie)$key]} )) && continue
     typeset -g "$key=$value"
@@ -61,9 +70,10 @@ _dotcom_read_config() {
 
 # Saves KEY=value to the settings file; an empty value removes the key.
 _dotcom_config_set() {
+  emulate -L zsh
   local key=$1 value=${2//$'\n'/}
   local -a lines=()
-  mkdir -p ${_dotcom_config_file:h}
+  [[ -d ${_dotcom_config_file:h} ]] || command mkdir -p -m 700 ${_dotcom_config_file:h}
   [[ -r $_dotcom_config_file ]] && lines=("${(@f)$(<$_dotcom_config_file)}")
   lines=(${lines:#$key=*})
   [[ -n $value ]] && lines+=("$key=$value")
@@ -83,6 +93,7 @@ _dotcom_read_config
 # ---------------------------------------------------------------------------
 
 _dotcom_has_truecolor() {
+  emulate -L zsh
   if [[ -n $DOTCOM_TRUECOLOR ]]; then
     [[ $DOTCOM_TRUECOLOR == (1|on|yes|true) ]]
     return
@@ -101,7 +112,20 @@ else
   zmodload zsh/nearcolor 2>/dev/null
 fi
 
-source "$_dotcom_dir/lib/themes.zsh"
+# how long each part takes to load, for `dotcom speed`
+typeset -gA _dotcom_load_ms=()
+typeset -gF _dotcom_load_start=$EPOCHREALTIME
+_dotcom_source() {
+  # each file loads with zsh's own options: yours (nounset, ksharrays,
+  # globsubst…) and your aliases (mkdir -pv, rm -i…) stay out of it
+  emulate -L zsh
+  setopt no_aliases
+  local -F t=$EPOCHREALTIME
+  source "$_dotcom_dir/lib/$1.zsh"
+  _dotcom_load_ms[$1]=$(( (EPOCHREALTIME - t) * 1000 ))
+}
+
+_dotcom_source themes
 _dotcom_apply_colors
 _dotcom_sync_terminal_profile
 
@@ -109,19 +133,31 @@ _dotcom_sync_terminal_profile
 # Everything else lives in lib/, one file per feature
 # ---------------------------------------------------------------------------
 
-source "$_dotcom_dir/lib/prompt.zsh"       # the prompt and its layouts
-source "$_dotcom_dir/lib/bubble.zsh"       # the bubble's timeline, a quarter a day
-source "$_dotcom_dir/lib/banner.zsh"       # the startup banner
-source "$_dotcom_dir/lib/command.zsh"      # the dotcom command and /help
-source "$_dotcom_dir/lib/claude.zsh"       # dotcom claude and the limits badge
-source "$_dotcom_dir/lib/mods.zsh"         # achievements, Dial, stock, holidays, webring
-source "$_dotcom_dir/lib/notfound.zsh"     # 404 + "did you mean"
-source "$_dotcom_dir/lib/extras.zsh"       # dotcom ipo, y2k, crash
-source "$_dotcom_dir/lib/alerts.zsh"       # sounds and notifications
-source "$_dotcom_dir/lib/screensaver.zsh"  # the screensavers (lib/screensavers/)
+_dotcom_source prompt       # the prompt and its layouts
+_dotcom_source bubble       # the bubble's timeline, a quarter a day
+_dotcom_source banner       # the startup banner
+_dotcom_source command      # the dotcom command and /help
+_dotcom_source claude       # dotcom claude and the limits badge
+_dotcom_source mods         # achievements, Dial, stock, holidays, webring
+_dotcom_source notfound     # 404 + "did you mean"
+_dotcom_source extras       # dotcom ipo, y2k, crash
+_dotcom_source alerts       # sounds and notifications
+_dotcom_source screensaver  # the screensavers (lib/screensavers/)
+_dotcom_source keys         # Shift+arrow selection, Ctrl+A, copy
+_dotcom_source modkit       # dotcom mods, and every mod in lib/mods/
 
-# Only once per shell, so `dotcom reload` doesn't replay the intro.
-if [[ -z $_dotcom_loaded ]]; then
-  typeset -g _dotcom_loaded=1
+typeset -gF _dotcom_load_total=$(( (EPOCHREALTIME - _dotcom_load_start) * 1000 ))
+
+# The intro plays once per shell (`dotcom reload` doesn't replay it), just
+# before the first prompt: after the rest of your .zshrc has loaded, so
+# pressing Ctrl+C to skip it can't cut your .zshrc short.
+_dotcom_banner_once() {
+  add-zsh-hook -d precmd _dotcom_banner_once
+  setopt localoptions localtraps
+  trap 'return 0' INT     # Ctrl+C skips the rest of the intro
   _dotcom_banner
+}
+if [[ -z ${_dotcom_loaded:-} ]]; then
+  typeset -g _dotcom_loaded=1
+  add-zsh-hook precmd _dotcom_banner_once
 fi
