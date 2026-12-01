@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Documentation · dotcom.os</title>
+  <meta name="description" content="Technical documentation for dotcom.os, a zsh theme for macOS and Linux: install, the prompt, every command, switch and setting, themes, text selection, screensavers, Claude support, troubleshooting and credits.">
+  <meta name="theme-color" content="#0b1630">
+  <link rel="canonical" href="https://shriyashzzz.github.io/dotcom-os/docs.html">
+  <meta property="og:site_name" content="dotcom.os">
+  <meta property="og:title" content="dotcom.os documentation">
+  <meta property="og:description" content="Every command, switch and setting of the dotcom.os zsh theme.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://shriyashzzz.github.io/dotcom-os/docs.html">
+  <meta property="og:image" content="https://shriyashzzz.github.io/dotcom-os/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The dotcom.os homepage: a 2000-style corporate site with an IPO announcement, a market ticker, the headline Your terminal, now worth $400 million, and a one-line install command.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://shriyashzzz.github.io/dotcom-os/img/og.png">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.add("js")</script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="desk">
+    <div class="page" id="top">
+
+      <header class="masthead">
+        <a class="logo" href="index.html" aria-label="dotcom.os home">
+          <span class="logo-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="logo-word">dotcom<span class="logo-dot">.</span>os</span>
+        </a>
+        <nav class="nav" aria-label="Main">
+          <a href="index.html#features">Features</a>
+          <a href="index.html#themes">Themes</a>
+          <a href="docs.html" aria-current="page">Docs</a>
+          <a href="index.html#install">Install</a>
+          <a href="https://github.com/shriyashzzz/dotcom-os">GitHub</a>
+        </nav>
+      </header>
+
+      <main id="main">
+
+        <section class="lead doc-lead" aria-labelledby="doc-title">
+          <h1 id="doc-title" class="doc-title">Technical documentation</h1>
+          <p class="lead-truth">Everything dotcom.os can do, and how to set it up the way you like. Version 2.2, for zsh on macOS and Linux.</p>
+          <ul class="doc-map">
+            <li><a href="#quick-start"><strong>New here?</strong></a> The quick start takes five minutes.</li>
+            <li><a href="#make-it-yours"><strong>Want to change something?</strong></a> The guides are sorted by what you want to do.</li>
+            <li><a href="#commands"><strong>Looking something up?</strong></a> The reference lists every command, switch and setting, with its default.</li>
+            <li><a href="#troubleshooting"><strong>Something's off?</strong></a> Troubleshooting has the usual fixes.</li>
+          </ul>
+
+        </section>
+
+        <div class="docs">
+          <nav class="toc" id="contents" aria-label="Contents">
+            <p class="toc-title">Contents</p>
+            <p class="toc-group">Start here</p>
+            <ol>
+              <li><a href="#quick-start">Quick start</a></li>
+              <li><a href="#getting-started">Install and update</a></li>
+            </ol>
+            <p class="toc-group">Guides</p>
+            <ol>
+              <li><a href="#make-it-yours">Make it yours</a></li>
+              <li><a href="#keys">Selecting text</a></li>
+            </ol>
+            <p class="toc-group">Reference</p>
+            <ol>
+              <li><a href="#prompt">The prompt</a></li>
+              <li><a href="#themes">Themes</a></li>
+              <li><a href="#banner">The banner</a></li>
+              <li><a href="#screensavers">Screensavers</a></li>
+              <li><a href="#mods">Mods</a></li>
+              <li><a href="#claude">Claude</a></li>
+              <li><a href="#extras">Extras</a></li>
+              <li><a href="#commands">Commands</a></li>
+              <li><a href="#switches">Switches</a></li>
+              <li><a href="#configuration">Configuration</a></li>
+            </ol>
+            <p class="toc-group">Background</p>
+            <ol>
+              <li><a href="#how-it-works">How it works</a></li>
+            </ol>
+            <p class="toc-group">Help</p>
+            <ol>
+              <li><a href="#troubleshooting">Troubleshooting</a></li>
+              <li><a href="#credits">Credits</a></li>
+            </ol>
+          </nav>
+
+          <div class="doc">
+
+            <!-- ── quick start ─────────────────────────────────────────── -->
+            <section id="quick-start" aria-labelledby="h-quick-start">
+              <h2 class="bar" id="h-quick-start">Quick start</h2>
+              <p>Five minutes from nothing to your own prompt. You need a Mac or a Linux computer and a terminal.</p>
+              <ol class="steps steps-big">
+                <li>
+                  <p><strong>Install it.</strong> Paste this into your terminal and press Enter:</p>
+                  <div class="cmd-row">
+                    <code id="c-quick">curl -fsSL https://raw.githubusercontent.com/shriyashzzz/dotcom-os/main/get.sh | bash</code>
+                    <button class="btn copy" type="button" data-copy="#c-quick">Copy</button>
+                  </div>
+                  <p>It asks a few yes-or-no questions (make zsh your shell, use the Terminal.app colors) and ends with <code>dotcom.os done.</code></p>
+                </li>
+                <li>
+                  <p><strong>Open a new terminal window.</strong> It dials up for a couple of seconds, then shows the banner: the company, the Nasdaq and today's headline. Below it is your prompt:</p>
+                  <pre class="code code-show" role="img" aria-label="The prompt in your home folder: three dots, a tilde, and an arrow on the next line"><span class="t-r">●</span><span class="t-b">●</span><span class="t-g">●</span> <span class="t-dir">~</span>
+<span class="t-b"><b>➜</b></span></pre>
+                </li>
+                <li>
+                  <p><strong>Go into a project.</strong> <code>cd</code> into any git repository. The prompt now shows the folder, the branch, and a <code>✱</code> if there are changes you haven't committed. <a href="#prompt">Reading the prompt</a> explains every part.</p>
+                </li>
+                <li>
+                  <p><strong>Make a typo.</strong> Type <code>gti status</code>. Instead of an error you get <code>✖ 404 page gti not found</code> and <code>did you mean git status ?</code>, plus your first achievement.</p>
+                </li>
+                <li>
+                  <p><strong>Pick your colors.</strong> <code>dotcom theme</code> lists all thirteen themes with a preview; <code>dotcom theme ice</code> switches to one. The window you're in changes at once, and every new window opens with it.</p>
+                </li>
+                <li>
+                  <p><strong>Find everything else.</strong> Type <code>/help</code>. It lists every command and shows how yours is set up right now.</p>
+                </li>
+              </ol>
+              <h3 id="next">Next steps</h3>
+              <ul class="plain">
+                <li><a href="#make-it-yours">Make it yours</a>: change anything, by what you want to change.</li>
+                <li><a href="#mods">Mods</a>: eighteen add-ons, from Back and Forward for folders to a pocket pet.</li>
+                <li><a href="#keys">Selecting text</a>: Shift+arrows and Delete on the command line, and Ctrl+A then Delete to clear it.</li>
+                <li><a href="#troubleshooting">Troubleshooting</a>, if something doesn't look right.</li>
+              </ul>
+              <p class="back"><a href="#contents">Back to contents</a></p>
+            </section>
+
+            <!-- ── getting started ─────────────────────────────────────── -->
+            <section id="getting-started" aria-labelledby="h-getting-started">
+              <h2 class="bar" id="h-getting-started">Install and update</h2>
+              <p>The <a href="#quick-start">quick start</a> covers the usual install. This section has the details: what the installer changes, other ways to install, and how to update or remove it.</p>
+
+              <h3 id="requirements">Requirements</h3>
+              <table class="ref">
+                <thead><tr><th scope="col">What</th><th scope="col">Notes</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">macOS or Linux</th><td>Windows isn't supported.</td></tr>
+                  <tr><th scope="row">zsh 5.7 or newer</th><td>already the default shell on macOS</td></tr>
+                  <tr><th scope="row">git</th><td>for installing and updating</td></tr>
+                </tbody>
+              </table>
+              <p>If either is missing, the one-line installer offers to install it: with your package manager on Linux (apt, dnf, yum, pacman, zypper or apk), and through Apple's installer for git on a Mac.</p>
+
+              <h3 id="install">Install</h3>
+              <p>The one-line installer is all most people need:</p>
+              <div class="cmd-row">
+                <code id="c-get">curl -fsSL https://raw.githubusercontent.com/shriyashzzz/dotcom-os/main/get.sh | bash</code>
+                <button class="btn copy" type="button" data-copy="#c-get">Copy</button>
+              </div>
+              <p>It downloads dotcom.os to <code>~/.local/share/dotcom-os</code> and runs <code>install.sh</code> from there, which:</p>
+              <ol class="steps">
+                <li>copies the theme to <code>~/.dotcom-os</code>;</li>
+                <li>backs up <code>~/.zshrc</code> to <code>~/.zshrc.dotcom-os.bak</code> and adds one <code>source</code> line at the end;</li>
+                <li>offers to make zsh your login shell, if it isn't;</li>
+                <li>on macOS, offers to import the Terminal.app profile and make it the default;</li>
+                <li>offers to add the dotcom.os plugin to Claude Code, if Claude Code is installed.</li>
+              </ol>
+              <p>Running it again updates the theme without adding a second line. If you keep <code>.zshrc</code> somewhere else with <code>ZDOTDIR</code>, the installer finds it, and a symlinked <code>.zshrc</code> stays a symlink.</p>
+
+              <h4 id="unattended">Unattended</h4>
+              <p>For a new machine, a container or a dotfiles script: <code>--yes</code> answers every question with its default without asking (yes to installing a missing zsh or git, switching your shell and the Terminal.app colors; no to the Claude Code plugin). <code>DOTCOM_<wbr>YES=1</code> does the same.</p>
+              <div class="cmd-row">
+                <code id="c-yes">curl -fsSL https://raw.githubusercontent.com/shriyashzzz/dotcom-os/main/get.sh | bash -s -- --yes</code>
+                <button class="btn copy" type="button" data-copy="#c-yes">Copy</button>
+              </div>
+              <p>With no terminal (CI, Docker), nothing waits: without <code>--yes</code> a missing zsh or git isn't installed (the installer stops and says so), and with or without it, switching your shell and the Terminal.app colors are skipped, since both need a terminal (<code>chsh</code> asks for your password). On Alpine, <code>apk add bash</code> first: the installer is a bash script.</p>
+              <p>Other settings for the installers: <code>DOTCOM_<wbr>INSTALL_DIR</code> (where the theme goes, <code>~/.dotcom-os</code> by default; it must be new, empty or an earlier install), <code>DOTCOM_<wbr>SRC_DIR</code> (where the one-liner downloads to, <code>~/.local/share/dotcom-os</code>) and <code>DOTCOM_<wbr>REPO</code> (what it downloads). <code>install.sh --help</code> and <code>uninstall.sh --help</code> list their options.</p>
+
+              <h4>From a git clone</h4>
+              <pre class="code" id="c-clone">git clone https://github.com/shriyashzzz/dotcom-os.git
+cd dotcom-os
+./install.sh</pre>
+              <button class="btn copy copy-under" type="button" data-copy="#c-clone">Copy</button>
+
+              <h4>With a plugin manager</h4>
+              <p>The repo ships a <code>dotcom-os.plugin.zsh</code>, so plugin managers load it like any other plugin.</p>
+              <table class="ref">
+                <thead><tr><th scope="col">Manager</th><th scope="col">How</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">oh-my-zsh</th><td>Clone into <code>${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/dotcom-os</code>, add <code>dotcom-os</code> to <code>plugins=(…)</code>, and set <code>ZSH_THEME=""</code> so your old theme stops loading.</td></tr>
+                  <tr><th scope="row">antidote</th><td>Add <code>shriyashzzz/dotcom-os</code> to <code>.zsh_plugins.txt</code>.</td></tr>
+                  <tr><th scope="row">zinit</th><td><code>zinit light shriyashzzz/dotcom-os</code></td></tr>
+                  <tr><th scope="row">by hand</th><td>Add <code>source /path/to/dotcom-os/dotcom-os.zsh</code> to the end of <code>~/.zshrc</code>.</td></tr>
+                </tbody>
+              </table>
+
+              <h3 id="update">Update</h3>
+              <div class="cmd-row">
+                <code id="c-update">dotcom update</code>
+                <button class="btn copy" type="button" data-copy="#c-update">Copy</button>
+              </div>
+              <p>Pulls the newest version from GitHub into the folder you installed from, installs it, and reloads. The <a href="https://github.com/shriyashzzz/dotcom-os/blob/main/CHANGELOG.md">changelog</a> lists what changed.</p>
+
+              <h3 id="uninstall">Uninstall</h3>
+              <div class="cmd-row">
+                <code id="c-uninstall">dotcom uninstall</code>
+                <button class="btn copy" type="button" data-copy="#c-uninstall">Copy</button>
+              </div>
+              <p>It asks before doing anything. Or run <code>./uninstall.sh</code> from the repo, which doesn't ask. It removes the <code>source</code> line from <code>~/.zshrc</code> (backup in <code>~/.zshrc.dotcom-os-uninstall.bak</code>), switches Terminal.app back to your previous default profile if the installer changed it, removes the theme's files from <code>~/.dotcom-os</code> (anything else you put there stays), and deletes the cache in <code>~/.cache/dotcom-os</code>.</p>
+              <p>It leaves alone, and tells you about: the downloaded copy in <code>~/.local/share/dotcom-os</code>, your <code>.zshrc</code> from before dotcom.os in <code>~/.zshrc.dotcom-os.bak</code>, the Claude Code plugin (<code>claude plugin uninstall dotcom-os</code> removes it), and the dotcom-os profile in Terminal's list (Terminal → Settings → Profiles). If a plugin manager loads dotcom.os, take it out of the manager's list instead.</p>
+              <p>Your settings, your own themes and mods, and everything the mods keep (notes, favorites, your pet, the recap log) stay in <code>~/.config/dotcom-os</code>, in case you come back. To remove those too:</p>
+              <div class="cmd-row">
+                <code id="c-purge">dotcom uninstall --purge</code>
+                <button class="btn copy" type="button" data-copy="#c-purge">Copy</button>
+              </div>
+              <p class="back"><a href="#contents">Back to contents</a></p>
+            </section>
+
+            <!-- ── make it yours ───────────────────────────────────────── -->
+            <section id="make-it-yours" aria-labelledby="h-make-it-yours">
+              <h2 class="bar" id="h-make-it-yours">Make it yours</h2>
+              <p>Everything you can change, by what you want. A command changes the window you're in at once and is saved for every new window; the banner's settings show in your next window, since the banner is how a window starts.</p>
+
+              <h3 id="yours-look">The look</h3>
+              <table class="ref">
+                <thead><tr><th scope="col">I want to…</th><th scope="col">Do this</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">change the colors</th><td><code>dotcom theme</code> lists all thirteen; <code>dotcom theme ice</code> switches</td></tr>
+                  <tr><th scope="row">make my own theme</th><td><code>dotcom theme create &lt;name&gt;</code>; see <a href="#own-theme">Make your own</a></td></tr>
+                  <tr><th scope="row">change one color</th><td><code>DOTCOM_<wbr>COLOR_DIR='#ffb86b'</code> in <code>~/.zshrc</code>; all eight are under <a href="#colors">Colors</a></td></tr>
+                  <tr><th scope="row">use a light theme by day</th><td><code>dotcom theme auto bondi sunset</code></td></tr>
+                  <tr><th scope="row">change the hours it switches</th><td><code>DOTCOM_<wbr>DAY_STARTS=8</code>, <code>DOTCOM_<wbr>NIGHT_STARTS=20</code></td></tr>
+                  <tr><th scope="row">get the window colors in Terminal.app</th><td>import <code>terminal/dotcom-os.terminal</code> and make it the default</td></tr>
+                </tbody>
+              </table>
+
+              <h3 id="yours-prompt">The prompt</h3>
+              <table class="ref">
+                <thead><tr><th scope="col">I want to…</th><th scope="col">Do this</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">show my name</th><td><code>dotcom username on</code>, or pick one: <code>dotcom name Neo</code></td></tr>
+                  <tr><th scope="row">see the full path</th><td><code>DOTCOM_<wbr>DIR_STYLE=full</code></td></tr>
+                  <tr><th scope="row">keep more folders of a long path</th><td><code>DOTCOM_<wbr>DIR_DEPTH=5</code></td></tr>
+                  <tr><th scope="row">hide the clock</th><td><code>dotcom clock off</code></td></tr>
+                  <tr><th scope="row">hide the Python and Node badges</th><td><code>dotcom badges off</code></td></tr>
+                  <tr><th scope="row">keep every full prompt in scrollback</th><td><code>dotcom tidy off</code></td></tr>
+                  <tr><th scope="row">show only the branch, no <code>✱ ↑ ↓</code></th><td><code>dotcom gitstatus off</code></td></tr>
+                  <tr><th scope="row">see the real exit code</th><td><code>DOTCOM_<wbr>SHOW_EXIT_CODE=1</code></td></tr>
+                  <tr><th scope="row">change when the timer shows</th><td><code>DOTCOM_<wbr>TIMER_MIN=10</code>, or <code>dotcom timer off</code></td></tr>
+                  <tr><th scope="row">turn off 404 and "did you mean"</th><td><code>dotcom typos off</code></td></tr>
+                  <tr><th scope="row">show my Claude limits</th><td><code>dotcom claude on</code></td></tr>
+                </tbody>
+              </table>
+
+              <h3 id="yours-window">New windows</h3>
+              <table class="ref">
+                <thead><tr><th scope="col">I want to…</th><th scope="col">Do this</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">change the banner</th><td><code>dotcom banner style logo</code> (or <code>ticker</code>, <code>matrix</code>, <code>minimal</code>)</td></tr>
+                  <tr><th scope="row">skip the dial-up animation</th><td><code>dotcom animation off</code></td></tr>
+                  <tr><th scope="row">no banner at all</th><td><code>dotcom banner off</code></td></tr>
+                  <tr><th scope="row">stay in my favorite year</th><td><code>dotcom banner year 1999</code></td></tr>
+                  <tr><th scope="row">drop the headline or the stats</th><td><code>dotcom headlines off</code>, <code>dotcom stats off</code></td></tr>
+                </tbody>
+              </table>
+
+              <h3 id="yours-behavior">Behavior</h3>
+              <table class="ref">
+                <thead><tr><th scope="col">I want to…</th><th scope="col">Do this</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">pick a screensaver</th><td><code>dotcom screensaver style clock</code> (or any of the <a href="#screensavers">nine</a>)</td></tr>
+                  <tr><th scope="row">change when it starts</th><td><code>dotcom screensaver 5</code> for five idle minutes, or <code>off</code></td></tr>
+                  <tr><th scope="row">hear the modem</th><td><code>dotcom sound on</code></td></tr>
+                  <tr><th scope="row">change when I get notified</th><td><code>DOTCOM_<wbr>NOTIFY_MIN=60</code>, or <code>dotcom notify off</code></td></tr>
+                  <tr><th scope="row">keep my clipboard to myself</th><td><code>dotcom autocopy off</code></td></tr>
+                  <tr><th scope="row">turn the selection keys off</th><td><code>dotcom keys off</code></td></tr>
+                  <tr><th scope="row">no achievements or Dial</th><td><code>dotcom achievements off</code>, <code>dotcom mascot off</code></td></tr>
+                  <tr><th scope="row">add more features</th><td><code>dotcom mods</code>, then <code>dotcom mods on &lt;name&gt;</code>; see <a href="#mods">Mods</a></td></tr>
+                  <tr><th scope="row">choose my webring</th><td><code>DOTCOM_<wbr>WEBRING_DIRS="$HOME/code $HOME/work"</code></td></tr>
+                </tbody>
+              </table>
+              <p class="callout"><strong>Note:</strong> lines with a <code>=</code> go in <code>~/.zshrc</code>, <em>before</em> the <code>source</code> line. Then open a new window, or run <code>dotcom reload</code>.</p>
+
+              <h3 id="yours-code">Going further</h3>
+              <p>The theme is plain zsh, one file per feature, so the rest is yours to change too.</p>
+              <p class="callout callout-warn"><strong>Warning:</strong> don't edit <code>~/.dotcom-os</code>; the next update replaces it. Your own themes and mods go in <code>~/.config/dotcom-os</code>, which updates never touch.</p>
+              <p>To change the theme's own code, fork the repo on GitHub, clone your fork, make your changes there and run <code>./install.sh</code>. To get new versions, pull them into your fork with git and run <code>./install.sh</code> again.</p>
+              <table class="ref">
+                <thead><tr><th scope="col">To change</th><th scope="col">Look in</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">a theme, shared as a file</th><td><code>~/.config/dotcom-os/themes/&lt;name&gt;.theme</code> (survives updates)</td></tr>
+                  <tr><th scope="row">a mod of your own</th><td><code>~/.config/dotcom-os/mods/&lt;name&gt;.zsh</code> (survives updates); see <a href="#mods-write">Write your own</a></td></tr>
+                  <tr><th scope="row">a theme's wording: errors, timer, typos</th><td>the flavors in <code>lib/themes.zsh</code></td></tr>
+                  <tr><th scope="row">how the prompt looks</th><td><code>lib/prompt.zsh</code></td></tr>
+                  <tr><th scope="row">the banner's headlines</th><td><code>lib/banner.zsh</code>, and by era in <code>lib/bubble.zsh</code></td></tr>
+                  <tr><th scope="row">a screensaver, or a new one</th><td>in your fork, copy a file in <code>lib/screensavers/</code>; it's picked up by itself</td></tr>
+                  <tr><th scope="row">a <code>dotcom</code> command</th><td><code>lib/command.zsh</code></td></tr>
+                  <tr><th scope="row">the selection keys</th><td><code>lib/keys.zsh</code></td></tr>
+                </tbody>
+              </table>
+              <p>After installing, <code>dotcom reload</code> loads your changes in the current window.</p>
+              <p class="back"><a href="#contents">Back to contents</a></p>
+            </section>
+
+            <!-- ── keys ────────────────────────────────────────────────── -->
+            <section id="keys" aria-labelledby="h-keys">
+              <h2 class="bar" id="h-keys">Selecting text</h2>
+              <p>Edit what you've typed the way you would in any text field.</p>
+              <table class="ref">
+                <thead><tr><th scope="col">Keys</th><th scope="col">Does</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Shift+← / →</th><td>select a character at a time</td></tr>
+                  <tr><th scope="row">Option+Shift+← / →</th><td>select a word at a time (Ctrl+Shift too, in terminals that send it)</td></tr>
+                  <tr><th scope="row">Shift+↑ / ↓</th><td>select to the start / end of the line</td></tr>
+                  <tr><th scope="row">Shift+Home / End</th><td>the same</td></tr>
+                  <tr><th scope="row">Ctrl+A</th><td>to the start of the line, as always, with the whole line selected: Delete deletes it, and any other key (typing, arrows, Ctrl+K) works as it always did</td></tr>
+                  <tr><th scope="row">Backspace or Delete</th><td>delete the selection</td></tr>
+                  <tr><th scope="row">typing or pasting</th><td>replaces a Shift+arrow selection</td></tr>
+                  <tr><th scope="row">Cmd+C</th><td>nothing to do: the selection is already on the clipboard (see Copying, below)</td></tr>
+                  <tr><th scope="row">Ctrl+Z</th><td>undo; at the prompt only, so a running program still pauses with it</td></tr>
+                </tbody>
+              </table>
+              <p><strong>Copying:</strong> Terminal.app keeps Cmd+C for itself and never passes it to the shell, so a selection goes to the clipboard once you stop selecting for half a second. Cmd+C then has nothing left to do, and Cmd+V pastes your selection. A selection you delete or type over before then is never copied, and a clipboard manager sees one copy, not every step of the selection. <code>dotcom autocopy off</code> leaves the clipboard alone. It uses <code>pbcopy</code> on macOS; on Linux, <code>wl-copy</code> under Wayland or <code>xclip</code> or <code>xsel</code> under X11 when installed, and otherwise the terminal's own clipboard (OSC 52; over SSH too, in terminals that allow it).</p>
+              <p>The selection is drawn in your theme's colors, unless your <code>zle_highlight</code> already styles it. <code>dotcom keys off</code> puts every key back the way it was.</p>
+
+              <h3 id="keys-terminal">In Terminal.app</h3>
+              <p>The dotcom-os profile sends all of these keys to the shell, except Ctrl+Shift+← / → (macOS keeps Ctrl+arrows for switching Spaces). Terminal can't remap ⌘ keys, so Cmd+← / → can't jump to the start or end of a line, and Home and End scroll the window instead. Use Ctrl+E for the end of the line, and Shift+↑ then ← for the start. If you imported the profile before version 2.2, add the missing keys in Terminal → Settings → Profiles → dotcom-os → Keyboard with <strong>+</strong> and <em>Send Text</em>:</p>
+              <table class="ref">
+                <thead><tr><th scope="col">Key</th><th scope="col">Send text</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">⇧↑</th><td><code>\033[1;2A</code></td></tr>
+                  <tr><th scope="row">⇧↓</th><td><code>\033[1;2B</code></td></tr>
+                  <tr><th scope="row">⌥⇧←</th><td><code>\033[1;4D</code></td></tr>
+                  <tr><th scope="row">⌥⇧→</th><td><code>\033[1;4C</code></td></tr>
+                  <tr><th scope="row">⇧ Home</th><td><code>\033[1;2H</code></td></tr>
+                  <tr><th scope="row">⇧ End</th><td><code>\033[1;2F</code></td></tr>
+                </tbody>
+              </table>
+              <p class="back"><a href="#contents">Back to contents</a></p>
+            </section>
+
+            <!-- ── the prompt ──────────────────────────────────────────── -->
+            <section id="prompt" aria-labelledby="h-prompt">
+              <h2 class="bar" id="h-prompt">The prompt</h2>
+
+              <pre class="code code-show" role="img" aria-label="An example prompt: three dots, app/src, branch main with changes, 2 commits to push and 1 to pull, the py app and node 22.11 badges, the error 404 not found, and the time on the right"><span class="t-r">●</span><span class="t-b">●</span><span class="t-g">●</span> <span class="t-fg">app/</span><span class="t-dir">src</span>  <span class="t-g">⎇ main</span> <span class="t-p">✱</span> <span class="t-g">↑2</span> <span class="t-r">↓1</span>  <span class="t-dim">py app  node 22.11</span>  <span class="t-r"><b>✖ 404 not found</b></span>
+<span class="t-b"><b>➜</b></span>                                                     <span class="t-dim">2:05pm</span></pre>
+
+              <h3 id="anatomy">Reading it</h3>
+              <table class="ref">
+                <thead><tr><th scope="col">Part</th><th scope="col">Meaning</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><code>app/src</code></th><td>where you are: the <code>src</code> folder of the <code>app</code> repo. The folder you're in is bold in the theme's folder color.</td></tr>
+                  <tr><th scope="row"><code>⎇ main</code></th><td>the git branch</td></tr>
+                  <tr><th scope="row"><code>✱</code></th><td>changes you haven't committed</td></tr>
+                  <tr><th scope="row"><code>↑2</code> / <code>↓1</code></th><td>2 commits to push / 1 to pull</td></tr>
+                  <tr><th scope="row"><code>py app</code></th><td>the active Python environment (venv or conda)</td></tr>
+                  <tr><th scope="row"><code>node 22.11</code></th><td>the Node version, in folders with a <code>package.json</code></td></tr>
+                  <tr><th scope="row"><code>✖ 404 not found</code></th><td>the last command failed; see <a href="#errors">error codes</a></td></tr>
+                  <tr><th scope="row"><code>2:05pm</code></th><td>the clock, on the right</td></tr>
+                </tbody>
+              </table>
+
+              <h3 id="paths">How the path is shortened</h3>
+              <p>Like Starship and Powerlevel10k, the path is cut down to what helps you find yourself:</p>
+              <ul class="plain">
+                <li>Inside a git repo, it starts at the repo: <code>app/src</code>, not <code>~/code/app/src</code>.</li>
+                <li>Anywhere else, a long path keeps its last three folders: <code>…/b/c/d</code>.</li>
+                <li><code>DOTCOM_<wbr>DIR_STYLE=full</code> always shows the whole path, and <code>DOTCOM_<wbr>DIR_DEPTH</code> sets how many folders a long one keeps, inside a repo too (<code>0</code> keeps them all).</li>
+              </ul>
+
+              <h3 id="name">Your name</h3>
+              <p>On your own computer your name stays out of the way, as in Pure and Starship. It shows over SSH, as root, once you pick one with <code>dotcom name &lt;name&gt;</code>, or always with <code>dotcom username on</code>. The themes built around a name (<code>irc</code>, <code>dos</code>, <code>ticker</code>, <code>pager</code> and <code>matrix</code>) always show it.</p>
+
+              <h3 id="errors">Error codes</h3>
+              <p>When a command fails, the next prompt says so the way a web server would:</p>
+              <table class="ref">
+                <thead><tr><th scope="col">Code</th><th scope="col">When</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><code>404 not found</code></th><td>the command doesn't exist (exit 127), or a <code>cd</code>, <code>ls</code>, <code>cat</code>, <code>less</code>, <code>open</code> or <code>source</code> target doesn't</td></tr>
+                  <tr><th scope="row"><code>403 forbidden</code></th><td>not allowed to run it (exit 126)</td></tr>
+                  <tr><th scope="row"><code>408 timeout</code></th><td>you stopped it with Ctrl+C (exit 130)</td></tr>
+                  <tr><th scope="row"><code>500 server error</code></th><td>any other failure</td></tr>
+                  <tr><th scope="row"><code>418 I'm a teapot</code></th><td>every error, on April 1</td></tr>
+                </tbody>
+              </table>
+              <p>Mistype a command and it answers <code>✖ 404 page gti not found</code> with <code>did you mean git status ?</code>. Set <code>DOTCOM_<wbr>SHOW_EXIT_CODE=1</code> to add the real exit code.</p>
+
+              <h3 id="timer">Download timer and tidy history</h3>
+              <p>A command that takes 3 seconds or more (<code>DOTCOM_<wbr>TIMER_MIN</code>) prints <code>⏱ downloaded in 42.0s @ 56k</code>. Once you press Enter, the two-line prompt shrinks to <code>➜ command</code>, so scrolling back stays clean (<code>dotcom tidy off</code> keeps every full prompt).</p>
+
+              <h3 id="layouts">Layouts</h3>
+              <p>Most themes only change colors. Four change the whole layout (<code>irc</code>, <code>dos</code>, <code>ticker</code>, <code>pager</code>), and two change its symbols and words (<code>geocities</code>, <code>matrix</code>):</p>
+              <table class="ref">
+                <thead><tr><th scope="col">Theme</th><th scope="col">Looks like</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><code>irc</code></th><td><code>[14:05] &lt;you@app(main)&gt;</code>; errors are server notices</td></tr>
+                  <tr><th scope="row"><code>dos</code></th><td><code>C:\USERS\YOU\APP [MAIN]&gt;</code> and <code>Bad command or file name</code></td></tr>
+                  <tr><th scope="row"><code>ticker</code></th><td><code>$YOU 104.20 ▲ +4.20%</code>: up when commands work, down when they fail</td></tr>
+                  <tr><th scope="row"><code>pager</code></th><td><code>▣ 2:05P YOU ~/APP [MAIN]</code>, all caps, <code>PAGE FAILED 911</code></td></tr>
+                  <tr><th scope="row"><code>geocities</code></th><td><code>~*~</code> and <code>~</code> separators, your name in rainbow letters when it shows, errors are <code>UNDER CONSTRUCTION</code></td></tr>
+                  <tr><th scope="row"><code>matrix</code></th><td><code>wake up, you…</code>; failures are <code>déjà vu</code></td></tr>
+                </tbody>
+              </table>
+              <p class="back"><a href="#contents">Back to contents</a></p>
+            </section>
+
+            <!-- ── themes ──────────────────────────────────────────────── -->
+            <section id="themes" aria-labelledby="h-themes">
+              <h2 class="bar" id="h-themes">Themes</h2>
+              <p>Thirteen built in. Switch with <code>dotcom theme &lt;name&gt;</code>, or try them all on the <a href="index.html#themes">homepage</a>.</p>
+              <table class="ref">
+                <thead><tr><th scope="col">Theme</th><th scope="col">Look</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><code>soft-silver</code></th><td>quiet pastels on late-night navy (the default)</td></tr>
+                  <tr><th scope="row"><code>aqua-night</code></th><td>bright aqua, tangerine and lime on deep navy</td></tr>
+                  <tr><th scope="row"><code>tangerine</code></th><td>warm orange and gold on dark brown</td></tr>
+                  <tr><th scope="row"><code>ice</code></th><td>icy cyan and lavender</td></tr>
+                  <tr><th scope="row"><code>lime</code></th><td>lime green on graphite</td></tr>
+                  <tr><th scope="row"><code>sunset</code></th><td>hot pink, peach and cyan on purple</td></tr>
+                  <tr><th scope="row"><code>bondi</code></th><td>light: frosty white and teal</td></tr>
+                  <tr><th scope="row"><code>geocities</code> · <code>irc</code> · <code>dos</code> · <code>ticker</code> · <code>matrix</code> · <code>pager</code></th><td>their own words, and most a <a href="#layouts">layout</a> of their own</td></tr>
+                </tbody>
+              </table>
+
+              <h3 id="own-theme">Make your own</h3>
+              <div class="cmd-row">
+                <code id="c-create">dotcom theme create retro-wave</code>
+                <button class="btn copy" type="button" data-copy="#c-create">Copy</button>
+              </div>
+              <p>It asks for seven colors (background, text, your name, the folder, the branch, the accent and errors) and works out the rest. Themes live in <code>~/.config/dotcom-os/themes/&lt;name&gt;.theme</code> as <code>key=#hex</code> lines, so you can write or share them by hand. A theme needs all ten keys (a file missing one is skipped): <code>bg</code>, <code>fg</code>, <code>text</code>, <code>dim</code>, <code>user</code>, <code>dir</code>, <code>branch</code>, <code>spark</code>, <code>arrow</code> and <code>error</code>. Names are lowercase letters, numbers and dashes, up to 24 characters.</p>
+
+              <h3 id="day-night">Day and night</h3>
+              <p><code>dotcom theme auto bondi sunset</code> uses Bondi from 7:00 and Sunset from 18:00, switching at the next prompt after the hour. Change the hours with <code>DOTCOM_<wbr>DAY_STARTS</code> and <code>DOTCOM_<wbr>NIGHT_STARTS</code>.</p>
+
+              <h3 id="terminal-app">Terminal.app profile</h3>
+              <p>On macOS the repo includes <code>terminal/dotcom-os.terminal</code>: the theme's background, the Monaco font, matching ANSI colors for tools like <code>ls</code>, and the <a href="#keys">selection keys</a>. Switching themes also repaints this profile, so every window using it changes at once. Other terminals keep their own background.</p>
+              <p class="back"><a href="#contents">Back to contents</a></p>
+            </section>
+
+            <!-- ── banner ──────────────────────────────────────────────── -->
+            <section id="banner" aria-labelledby="h-banner">
+              <h2 class="bar" id="h-banner">The banner</h2>
+              <p>Every new window dials up and shows a banner (about two seconds in all) in one of four styles: <code>ticker</code>, <code>logo</code>, <code>matrix</code> or <code>minimal</code>. <code>dotcom animation off</code> makes it instant; <code>dotcom banner off</code> removes it.</p>
+              <p>Its stats line shows how long the computer has been on, your commits today (when the window opens in a git repo), and a hit counter: every command you run today is a visitor, <code>visitor #000042 today</code>.</p>
+
+              <h3 id="bubble">The bubble, a quarter a day</h3>
+              <p>Each day since you installed is the next quarter from Q1 1995. The Nasdaq, the valuation, the status and the (made-up) headlines follow along; revenue stays $0.</p>
+              <table class="ref">
+                <thead><tr><th scope="col">When</th><th scope="col">Nasdaq</th><th scope="col">Status</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">1995–1996</th><td>800–1,300 ▲</td><td>ONLINE</td></tr>
+                  <tr><th scope="row">1997–1999</th><td>climbing ▲</td><td>ONLINE</td></tr>
+                  <tr><th scope="row">Q1 2000</th><td>5,048 ▲, the peak</td><td>ONLINE</td></tr>
+                  <tr><th scope="row">2000–2001</th><td>falling ▼</td><td>BUSY SIGNAL</td></tr>
+                  <tr><th scope="row">2002</th><td>1,172 ▼</td><td>OFFLINE</td></tr>
+                  <tr><th scope="row">2003</th><td>climbing ▲</td><td>REBOOTING</td></tr>
+                </tbody>
+              </table>
+              <p>After 2003 it starts over: 36 days a lap. <code>dotcom banner year 1999</code> pins it; <code>dotcom banner year auto</code> lets it move again.</p>
+              <p class="back"><a href="#contents">Back to contents</a></p>
+            </section>
+
+            <!-- ── screensavers ────────────────────────────────────────── -->
+            <section id="screensavers" aria-labelledby="h-screensavers">
+              <h2 class="bar" id="h-screensavers">Screensavers</h2>
+              <p>After 10 idle minutes at an empty prompt, one takes over; any key brings everything back. A half-typed line counts as busy, so it waits.</p>
+              <table class="ref">
+                <thead><tr><th scope="col">Name</th><th scope="col">What happens</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><code>stars</code></th><td>fly through a starfield</td></tr>
+                  <tr><th scope="row"><code>bounce</code></th><td>the logo bounces; every corner adds a billion to your valuation</td></tr>
+                  <tr><th scope="row"><code>burn</code></th><td>dollar bills fall into an ASCII fire, with a running total</td></tr>
+                  <tr><th scope="row"><code>rain</code></th><td>it rains IPO, SYNERGY, EYEBALLS, VAPORWARE</td></tr>
+                  <tr><th scope="row"><code>tank</code></th><td>a startup aquarium that crashes and IPOs again</td></tr>
+                  <tr><th scope="row"><code>popups</code></th><td>pop-up ads pile up until memory runs out</td></tr>
+                  <tr><th scope="row"><code>y2k</code></th><td>a clock counts down to midnight, 1999, and rolls over to 1900</td></tr>
+                  <tr><th scope="row"><code>modem</code></th><td>a 56k modem dials, downloads forever, and drops the line</td></tr>
+                  <tr><th scope="row"><code>clock</code></th><td>just the time and date in big digits, moving once a minute so nothing burns in</td></tr>
+                </tbody>
+              </table>
+              <p>It doesn't start over SSH, and after 30 minutes (<code>DOTCOM_<wbr>SCREENSAVER_MAX</code>, in seconds) it rests until you use that window again, so a forgotten tab doesn't keep your computer busy all night. It runs on zsh's <code>TMOUT</code>; if you already use <code>TMOUT</code> or <code>TRAPALRM</code>, it stays out of the way. To add your own, in your fork, copy a file in <code>lib/screensavers/</code> and change its name, description and its <code>_init</code> and <code>_frame</code> functions.</p>
+              <p class="back"><a href="#contents">Back to contents</a></p>
+            </section>
+
+            <!-- ── mods ────────────────────────────────────────────────── -->
+            <section id="mods" aria-labelledby="h-mods">
+              <h2 class="bar" id="h-mods">Mods</h2>
+              <p>Eighteen add-ons, each one file in <code>lib/mods/</code>. Fifteen start on; <code>servers</code>, <code>pet</code> and <code>nowplaying</code> wait until you turn them on. A mod that's off does nothing.</p>
+              <div class="cmd-row">
+                <code id="c-mods">dotcom mods</code>
+                <button class="btn copy" type="button" data-copy="#c-mods">Copy</button>
+              </div>
+              <p>lists every mod with what it does and how to use it. <code>dotcom mods on pet</code> and <code>dotcom mods off tip</code> switch one, here and in every new window.</p>
+
+              <h3 id="mods-useful">Useful</h3>
+              <table class="ref ref-mods">
+                <thead><tr><th scope="col">Mod</th><th scope="col">What it does</th><th scope="col">Try</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><code>eta</code></th><td>Slow commands say how long they usually take, before they run: <code>⏱ estimated download time: ~2m 10s @ 56k · done around 3:42pm</code>. Learned from how long the same command took before.</td><td><code>dotcom eta</code></td></tr>
+                  <tr><th scope="row"><code>back</code></th><td>Back and Forward buttons for folders, like a browser.</td><td><code>back</code> · <code>forward</code> · <code>back -l</code></td></tr>
+                  <tr><th scope="row"><code>fav</code></th><td>Favorites for folders: save one, jump back by number or name.</td><td><code>dotcom fav add</code> · <code>dotcom fav</code> · <code>dotcom fav &lt;name&gt;</code> · <code>dotcom fav rm &lt;name&gt;</code></td></tr>
+                  <tr><th scope="row"><code>notes</code></th><td>Sticky notes on folders. They show up when you come back: <code>✎ under construction here: fix the login bug</code>.</td><td><code>dotcom note "…"</code> · <code>dotcom notes</code> · <code>dotcom note done 1</code></td></tr>
+                  <tr><th scope="row"><code>ask</code></th><td><code>?? tar</code> shows examples: your own first, then tldr if installed, then the manual's EXAMPLES. Nothing is looked up online.</td><td><code>?? tar</code> · <code>?? add 'cmd' note</code></td></tr>
+                  <tr><th scope="row"><code>hint</code></th><td>Dial points out when you typed out a command you have an alias for, once per alias.</td><td>automatic</td></tr>
+                  <tr><th scope="row"><code>please</code></th><td>Runs your last command again with <code>sudo</code>.</td><td><code>please</code></td></tr>
+                  <tr><th scope="row"><code>copy</code></th><td>The last command, this folder's path, or a file, to the clipboard.</td><td><code>dotcom copy</code> · <code>dotcom copy path</code></td></tr>
+                  <tr><th scope="row"><code>servers</code></th><td>Your running dev servers and databases in the prompt (<code>serving :3000 :5432</code>), checked in the background. Off until you turn it on: it shows every server on your computer, not only this project's. The list shows the folder behind each.</td><td><code>dotcom servers</code> · <code>dotcom servers stop 3000</code></td></tr>
+                  <tr><th scope="row"><code>speed</code></th><td>How long dotcom.os takes to load, part by part.</td><td><code>dotcom speed</code></td></tr>
+                </tbody>
+              </table>
+
+              <h3 id="mods-safety">Safety and focus</h3>
+              <table class="ref ref-mods">
+                <thead><tr><th scope="col">Mod</th><th scope="col">What it does</th><th scope="col">Try</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><code>guard</code></th><td>Asks before a risky command runs: <code>rm -r</code> on <code>/</code>, <code>~</code>, <code>*</code>, <code>.</code> or <code>..</code>; a force-push to main or master; <code>git reset --hard</code> or <code>git clean -f</code> with uncommitted changes; recursive chmod/chown on <code>/</code> or <code>~</code>; <code>dd</code> onto a disk; formatting a disk with <code>mkfs</code>. Press Enter again to run it anyway.</td><td>automatic</td></tr>
+                  <tr><th scope="row"><code>privacy</code></th><td>Keeps commands holding API keys or passwords out of your history and the logs below. The command still runs.</td><td>automatic</td></tr>
+                  <tr><th scope="row"><code>focus</code></th><td>A focus timer in the prompt (<code>◷ 18m left · docs</code>) and a notification at break time.</td><td><code>dotcom focus 25 docs</code> · <code>dotcom focus stop</code></td></tr>
+                  <tr><th scope="row"><code>recap</code></th><td>Today's newsletter: commands, projects, top commands, the longest wait, commits.</td><td><code>dotcom recap</code> · <code>dotcom recap yesterday</code></td></tr>
+                </tbody>
+              </table>
+
+              <h3 id="mods-fun">Just for fun</h3>
+              <table class="ref ref-mods">
+                <thead><tr><th scope="col">Mod</th><th scope="col">What it does</th><th scope="col">Try</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><code>pet</code></th><td>A pocket pet in your prompt. Commits feed it, errors upset it, it sleeps at night, and it never dies. Off until you turn it on.</td><td><code>dotcom pet</code> · <code>dotcom pet feed</code></td></tr>
+                  <tr><th scope="row"><code>away</code></th><td>An away message in every window. Your next command says how long you were gone and what finished in other windows.</td><td><code>dotcom away "lunch"</code></td></tr>
+                  <tr><th scope="row"><code>nowplaying</code></th><td>The song playing in Music or Spotify (or anything <code>playerctl</code> knows, on Linux) under the banner. Off until you turn it on; macOS asks once.</td><td><code>dotcom np</code></td></tr>
+                  <tr><th scope="row"><code>tip</code></th><td>Tip of the day under the banner: one of 91 useful shell and git tricks.</td><td><code>dotcom tip</code> · <code>dotcom tip next</code></td></tr>
+                </tbody>
+              </table>
+
+              <h3 id="mods-data">What they keep</h3>
+              <p>Everything stays on your computer, in <code>~/.config/dotcom-os/</code>, readable only by you: estimates, favorites, notes, saved examples, your pet, and, for <code>recap</code>, a log of the commands you run (when, how long, where) kept for 14 days. Lines you keep out of your history (a leading space with <code>hist_ignore_space</code>, <code>HISTORY_IGNORE</code>, or a key or password the <code>privacy</code> mod spots) are kept out of the log and the estimates too. The theme itself keeps a few small files there too: your settings, the day you installed (for the bubble), today's hit counter and the colors last applied to Terminal. Caches, like the list of dev servers, go in <code>~/.cache/dotcom-os/</code>. <code>dotcom uninstall --purge</code> removes it all.</p>
+
+              <h3 id="mods-write">Write your own</h3>
+              <p>A mod is one zsh file. Yours go in <code>~/.config/dotcom-os/mods/</code>, where updates leave them alone.</p>
+              <ol class="steps">
+                <li>Make the folder: <code>mkdir -p ~/.config/dotcom-os/mods</code></li>
+                <li>Save the example below as <code>~/.config/dotcom-os/mods/hello.zsh</code>. It registers the mod (its name; its group, <code>useful</code>, <code>safety</code>, <code>fun</code> or a word of your own for a new heading; <code>on</code> or <code>off</code> by default; what it does), then defines the hooks it needs.</li>
+                <li>Run <code>dotcom reload</code>. <code>dotcom mods</code> now lists <code>hello</code> under <strong>JUST FOR FUN</strong>, and <code>dotcom hello</code> prints <code>hi!</code>.</li>
+              </ol>
+              <pre class="code" id="c-modfile">_dotcom_mod hello fun on 'says hi after slow commands'
+_dotcom_mod_cmd hello hello      # dotcom hello runs _dotcom_mod_hello_cmd
+_dotcom_mod_example hello 'dotcom hello'   # the "try:" line in dotcom mods
+
+_dotcom_mod_hello_after() {      # status, seconds, the command
+  (( $2 &gt; 30 )) &amp;&amp; print "that was a long one"
+}
+_dotcom_mod_hello_cmd() { print "hi!" }</pre>
+              <button class="btn copy copy-under" type="button" data-copy="#c-modfile">Copy</button>
+              <table class="ref">
+                <thead><tr><th scope="col">Hook</th><th scope="col">Runs</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><code>_dotcom_mod_&lt;name&gt;_preexec</code></th><td>before a command, with the command line</td></tr>
+                  <tr><th scope="row"><code>_dotcom_mod_&lt;name&gt;_after</code></th><td>after it: exit status, seconds, the command</td></tr>
+                  <tr><th scope="row"><code>_dotcom_mod_&lt;name&gt;_chpwd</code></th><td>after you change folder</td></tr>
+                  <tr><th scope="row"><code>_dotcom_mod_&lt;name&gt;_badge</code></th><td>sets <code>$REPLY</code> to a badge for the prompt</td></tr>
+                  <tr><th scope="row"><code>_dotcom_mod_&lt;name&gt;_banner</code></th><td>sets <code>$REPLY</code> to a line under the banner</td></tr>
+                  <tr><th scope="row"><code>_dotcom_mod_&lt;name&gt;_cmd</code></th><td>for <code>dotcom &lt;word&gt;</code>, registered with <code>_dotcom_mod_cmd</code></td></tr>
+                  <tr><th scope="row"><code>_dotcom_mod_&lt;name&gt;_complete</code></th><td>tab completion for that command</td></tr>
+                  <tr><th scope="row"><code>_dotcom_mod_&lt;name&gt;_toggle</code></th><td>when it's switched on or off</td></tr>
+                </tbody>
+              </table>
+              <p>A mod with the same name as a built-in one replaces it. The eighteen that ship, in <code>lib/mods/</code>, are short; copying one is a good start.</p>
+              <p class="back"><a href="#contents">Back to contents</a></p>
+            </section>
+
+            <!-- ── claude ──────────────────────────────────────────────── -->
+            <section id="claude" aria-labelledby="h-claude">
+              <h2 class="bar" id="h-claude">Claude</h2>
+              <p><code>dotcom claude</code> prints your Claude account statement:</p>
+              <ul class="plain">
+                <li><strong>Limits:</strong> how much of your 5-hour and weekly limits you've used, and when they reset, reported by the Claude Code plugin below.</li>
+                <li><strong>Tokens:</strong> every token Claude Code has used on this computer (last 5 hours, today, the last 7 days, all time), counted from its own session logs by <code>tools/claude-usage.py</code>, which needs <code>python3</code>. Nothing leaves your computer.</li>
+              </ul>
+              <p><code>dotcom claude on</code> adds a <code>claude 34%·12%</code> badge to the prompt and the 5-hour limit to the banner.</p>
+
+              <h3 id="claude-mod">The plugin for Claude Code</h3>
+              <p>The repo is also a Claude Code plugin. It turns Claude Code's status line into a stock ticker: <code>$CLAUDE 5h 34%</code>, then your weekly limit, how full the context is, what the session cost, and <code>MARKET OPEN</code>, which becomes MARGIN CALL at 80% of a limit and TRADING HALTED at 100%. It swaps the spinner for words like "Raising a Series B", adds a welcome banner and a <code>/dotcom</code> command, and matches your theme. To install it, say yes when the installer offers it, or run this in your terminal:</p>
+              <div class="cmd-row">
+                <code id="c-plugin">claude plugin install dotcom-os --marketplace shriyashzzz/dotcom-os</code>
+                <button class="btn copy" type="button" data-copy="#c-plugin">Copy</button>
+              </div>
+              <p>Inside Claude Code, <code>/plugin marketplace add shriyashzzz/dotcom-os</code> and then <code>/plugin install dotcom-os@dotcom-os</code> do the same.</p>
+              <p class="back"><a href="#contents">Back to contents</a></p>
+            </section>
+
+            <!-- ── extras ──────────────────────────────────────────────── -->
+            <section id="extras" aria-labelledby="h-extras">
+              <h2 class="bar" id="h-extras">Extras</h2>
+              <table class="ref">
+                <thead><tr><th scope="col">Feature</th><th scope="col">What it does</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Achievements</th><td>fourteen, from <em>First 404</em> to <em>Bagholder</em>. <code>dotcom achievements</code> shows the trophy case.</td></tr>
+                  <tr><th scope="row">Dial, the helpful modem</th><td>three failed commands in a row and an ASCII modem offers advice. <code>dotcom mascot off</code> dismisses it.</td></tr>
+                  <tr><th scope="row">Your stock</th><td>commands that work nudge it up, failures knock it down. <code>dotcom stock</code> charts the session.</td></tr>
+                  <tr><th scope="row">Holidays</th><td>Y2K on Dec 31, the Nasdaq peak on March 10, its bottom on October 9, and <code>418 I'm a teapot</code> on April 1.</td></tr>
+                  <tr><th scope="row">Webring</th><td><code>dotcom webring</code> hops between your git projects. Set <code>DOTCOM_<wbr>WEBRING_DIRS</code> to choose where it looks.</td></tr>
+                  <tr><th scope="row">Easter eggs</th><td><code>dotcom ipo</code> takes your terminal public, <code>dotcom y2k</code> relives the millennium, <code>dotcom crash</code> charts 1995–2002.</td></tr>
+                  <tr><th scope="row">Sounds</th><td>off until <code>dotcom sound on</code>: a dial-up handshake for new windows, and a chime when a long command finishes while you're in another app (on Linux: after any long command). Both are original.</td></tr>
+                  <tr><th scope="row">Notifications</th><td>a command of 30 seconds or more that finishes while you're in another app says <em>You've got mail!</em> (or its error code, if it failed). On Linux, every command that long notifies.</td></tr>
+                </tbody>
+              </table>
+              <p class="back"><a href="#contents">Back to contents</a></p>
+            </section>
+
+            <!-- ── commands ────────────────────────────────────────────── -->
+            <section id="commands" aria-labelledby="h-commands">
+              <h2 class="bar" id="h-commands">Commands</h2>
+              <p>Everything goes through one command, <code>dotcom</code>. Type <code>/help</code> any time for this list and your current settings; tab completion knows every subcommand.</p>
+              <table class="ref ref-cmd">
+                <thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><code>dotcom theme</code></th><td>list the themes, each with a preview</td></tr>
+                  <tr><th scope="row"><code>dotcom theme &lt;name&gt;</code></th><td>switch theme</td></tr>
+                  <tr><th scope="row"><code>dotcom theme auto [day] [night]</code></th><td>one theme by day, another by night</td></tr>
+                  <tr><th scope="row"><code>dotcom theme create &lt;name&gt;</code></th><td>make your own theme</td></tr>
+                  <tr><th scope="row"><code>dotcom theme delete &lt;name&gt;</code></th><td>delete one you made</td></tr>
+                  <tr><th scope="row"><code>dotcom banner</code></th><td>show whether the banner is on, its style and year</td></tr>
+                  <tr><th scope="row"><code>dotcom banner style &lt;name&gt;</code></th><td><code>ticker</code>, <code>logo</code>, <code>matrix</code> or <code>minimal</code></td></tr>
+                  <tr><th scope="row"><code>dotcom banner year &lt;year&gt;</code></th><td>pin the bubble to <code>1999</code> or a quarter like <code>2000q1</code>; <code>auto</code> lets it move</td></tr>
+                  <tr><th scope="row"><code>dotcom preview</code></th><td>replay the startup intro</td></tr>
+                  <tr><th scope="row"><code>dotcom screensaver</code></th><td>start the screensaver now</td></tr>
+                  <tr><th scope="row"><code>dotcom screensaver list</code></th><td>all nine, and which one is picked</td></tr>
+                  <tr><th scope="row"><code>dotcom screensaver try &lt;name&gt;</code></th><td>preview one</td></tr>
+                  <tr><th scope="row"><code>dotcom screensaver style &lt;name&gt;</code></th><td>pick one, or <code>random</code></td></tr>
+                  <tr><th scope="row"><code>dotcom screensaver &lt;minutes&gt;</code></th><td>idle minutes before it starts; <code>off</code>, or <code>on</code> for the usual 10</td></tr>
+                  <tr><th scope="row"><code>dotcom claude</code></th><td>your Claude limits and token usage</td></tr>
+                  <tr><th scope="row"><code>dotcom stock</code></th><td>this session as a stock chart</td></tr>
+                  <tr><th scope="row"><code>dotcom achievements</code></th><td>your trophy case</td></tr>
+                  <tr><th scope="row"><code>dotcom webring [next|prev|random|list]</code></th><td>hop between your git projects; <code>refresh</code> looks for new ones</td></tr>
+                  <tr><th scope="row"><code>dotcom name &lt;name&gt;</code></th><td>the name in the prompt; <code>--reset</code> undoes it</td></tr>
+                  <tr><th scope="row"><code>dotcom ipo</code> · <code>y2k</code> · <code>crash</code></th><td>easter eggs</td></tr>
+                  <tr><th scope="row"><code>dotcom mods</code></th><td>every mod; <code>dotcom mods on|off &lt;name&gt;</code> switches one</td></tr>
+                  <tr><th scope="row"><code>dotcom &lt;switch&gt; on|off</code></th><td>turn a feature on or off; see <a href="#switches">switches</a></td></tr>
+                  <tr><th scope="row"><code>dotcom reload</code></th><td>reload after editing the theme's files</td></tr>
+                  <tr><th scope="row"><code>dotcom update</code></th><td>get the newest version</td></tr>
+                  <tr><th scope="row"><code>dotcom uninstall [--purge]</code></th><td>remove dotcom.os; <code>--purge</code> deletes your settings and mod data too</td></tr>
+                  <tr><th scope="row"><code>dotcom version</code></th><td>print the version</td></tr>
+                  <tr><th scope="row"><code>dotcom help</code>, <code>/help</code></th><td>the help screen</td></tr>
+                </tbody>
+              </table>
+              <p>Mods add commands of their own (<code>dotcom eta</code>, <code>fav</code>, <code>note</code>, <code>notes</code>, <code>copy</code>, <code>servers</code>, <code>speed</code>, <code>focus</code>, <code>recap</code>, <code>pet</code>, <code>away</code>, <code>np</code>, <code>tip</code>, <code>ask</code>, plus <code>??</code>, <code>back</code>, <code>forward</code> and <code>please</code>); the <a href="#mods">Mods</a> tables list them with their options. Some commands have a second name: <code>themes</code> for <code>theme</code>, <code>theme new</code> and <code>theme rm</code> for <code>create</code> and <code>delete</code>, <code>replay</code> for <code>preview</code>, <code>trophies</code> for <code>achievements</code>, <code>upgrade</code> for <code>update</code>, and <code>intro on|off</code> for the <code>animation</code> switch.</p>
+              <p class="back"><a href="#contents">Back to contents</a></p>
+            </section>
+
+            <!-- ── switches ────────────────────────────────────────────── -->
+            <section id="switches" aria-labelledby="h-switches">
+              <h2 class="bar" id="h-switches">Switches</h2>
+              <p>Every feature turns on or off with <code>dotcom &lt;switch&gt; on|off</code>. It changes the window you're in at once and is saved for every new window. <code>dotcom &lt;switch&gt;</code> on its own says how it's set, except <code>claude</code> and <code>achievements</code>, which are also commands of their own.</p>
+              <table class="ref ref-switch">
+                <thead><tr><th scope="col">Switch</th><th scope="col">Variable</th><th scope="col">Default</th><th scope="col">Controls</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><code>banner</code><span class="var-inline"><code>DOTCOM_<wbr>BANNER</code></span></th><td><code>DOTCOM_<wbr>BANNER</code></td><td>on</td><td>the startup banner</td></tr>
+                  <tr><th scope="row"><code>animation</code><span class="var-inline"><code>DOTCOM_<wbr>ANIMATION</code></span></th><td><code>DOTCOM_<wbr>ANIMATION</code></td><td>on</td><td>the dial-up intro, ticker and rain</td></tr>
+                  <tr><th scope="row"><code>headlines</code><span class="var-inline"><code>DOTCOM_<wbr>HEADLINES</code></span></th><td><code>DOTCOM_<wbr>HEADLINES</code></td><td>on</td><td>a made-up headline in the banner</td></tr>
+                  <tr><th scope="row"><code>stats</code><span class="var-inline"><code>DOTCOM_<wbr>STATS</code></span></th><td><code>DOTCOM_<wbr>STATS</code></td><td>on</td><td>uptime, commits and visitors today in the banner</td></tr>
+                  <tr><th scope="row"><code>timer</code><span class="var-inline"><code>DOTCOM_<wbr>TIMER</code></span></th><td><code>DOTCOM_<wbr>TIMER</code></td><td>on</td><td>the download timer after slow commands</td></tr>
+                  <tr><th scope="row"><code>clock</code><span class="var-inline"><code>DOTCOM_<wbr>CLOCK</code></span></th><td><code>DOTCOM_<wbr>CLOCK</code></td><td>on</td><td>the time on the right</td></tr>
+                  <tr><th scope="row"><code>username</code><span class="var-inline"><code>DOTCOM_<wbr>USERNAME</code></span></th><td><code>DOTCOM_<wbr>USERNAME</code></td><td>off</td><td>your name in the prompt (it always shows over SSH)</td></tr>
+                  <tr><th scope="row"><code>tidy</code><span class="var-inline"><code>DOTCOM_<wbr>TRANSIENT</code></span></th><td><code>DOTCOM_<wbr>TRANSIENT</code></td><td>on</td><td>old prompts shrink to <code>➜ command</code></td></tr>
+                  <tr><th scope="row"><code>gitstatus</code><span class="var-inline"><code>DOTCOM_<wbr>GIT_STATUS</code></span></th><td><code>DOTCOM_<wbr>GIT_STATUS</code></td><td>on</td><td><code>✱</code>, <code>↑</code> and <code>↓</code> next to the branch</td></tr>
+                  <tr><th scope="row"><code>badges</code><span class="var-inline"><code>DOTCOM_<wbr>BADGES</code></span></th><td><code>DOTCOM_<wbr>BADGES</code></td><td>on</td><td>Python environment and Node version</td></tr>
+                  <tr><th scope="row"><code>claude</code><span class="var-inline"><code>DOTCOM_<wbr>CLAUDE</code></span></th><td><code>DOTCOM_<wbr>CLAUDE</code></td><td>off</td><td>Claude's limits in the prompt and banner</td></tr>
+                  <tr><th scope="row"><code>typos</code><span class="var-inline"><code>DOTCOM_<wbr>NOT_FOUND</code></span></th><td><code>DOTCOM_<wbr>NOT_FOUND</code></td><td>on</td><td>404 and "did you mean" for unknown commands</td></tr>
+                  <tr><th scope="row"><code>achievements</code><span class="var-inline"><code>DOTCOM_<wbr>ACHIEVEMENTS</code></span></th><td><code>DOTCOM_<wbr>ACHIEVEMENTS</code></td><td>on</td><td>achievement banners</td></tr>
+                  <tr><th scope="row"><code>mascot</code><span class="var-inline"><code>DOTCOM_<wbr>MASCOT</code></span></th><td><code>DOTCOM_<wbr>MASCOT</code></td><td>on</td><td>Dial, the helpful modem, after three errors</td></tr>
+                  <tr><th scope="row"><code>keys</code><span class="var-inline"><code>DOTCOM_<wbr>KEYS</code></span></th><td><code>DOTCOM_<wbr>KEYS</code></td><td>on</td><td>text selection keys, Ctrl+A and Ctrl+Z</td></tr>
+                  <tr><th scope="row"><code>autocopy</code><span class="var-inline"><code>DOTCOM_<wbr>AUTOCOPY</code></span></th><td><code>DOTCOM_<wbr>AUTOCOPY</code></td><td>on</td><td>what you select goes to the clipboard</td></tr>
+                  <tr><th scope="row"><code>sound</code><span class="var-inline"><code>DOTCOM_<wbr>SOUND</code></span></th><td><code>DOTCOM_<wbr>SOUND</code></td><td>off</td><td>dial-up sound and a "done" chime</td></tr>
+                  <tr><th scope="row"><code>notify</code><span class="var-inline"><code>DOTCOM_<wbr>NOTIFY</code></span></th><td><code>DOTCOM_<wbr>NOTIFY</code></td><td>on</td><td>a notification when a long command finishes</td></tr>
+                </tbody>
+              </table>
+              <p class="back"><a href="#contents">Back to contents</a></p>
+            </section>
+
+            <!-- ── configuration ───────────────────────────────────────── -->
+            <section id="configuration" aria-labelledby="h-configuration">
+              <h2 class="bar" id="h-configuration">Configuration</h2>
+              <p>The <code>dotcom</code> commands save your choices in <code>~/.config/dotcom-os/config</code> (or under <code>$XDG_CONFIG_HOME</code>) as plain <code>KEY=value</code> lines. The file is read, never run as code.</p>
+              <p>For more control, set any variable below in <code>~/.zshrc</code> <strong>before</strong> the <code>source</code> line. A value set in <code>~/.zshrc</code> wins over a saved one, and <code>dotcom</code> warns you when that's why a change didn't stick.</p>
+
+              <h3 id="variables">Variables</h3>
+              <table class="ref">
+                <thead><tr><th scope="col">Variable</th><th scope="col">Default</th><th scope="col">What it does</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><code>DOTCOM_<wbr>THEME</code></th><td><code>soft-silver</code></td><td>color theme, or <code>auto</code></td></tr>
+                  <tr><th scope="row"><code>DOTCOM_<wbr>THEME_DAY</code></th><td><code>soft-silver</code></td><td>the day theme for <code>auto</code></td></tr>
+                  <tr><th scope="row"><code>DOTCOM_<wbr>THEME_NIGHT</code></th><td><code>sunset</code></td><td>the night theme for <code>auto</code></td></tr>
+                  <tr><th scope="row"><code>DOTCOM_<wbr>DAY_STARTS</code></th><td><code>7</code></td><td>hour the day theme starts</td></tr>
+                  <tr><th scope="row"><code>DOTCOM_<wbr>NIGHT_STARTS</code></th><td><code>18</code></td><td>hour the night theme starts</td></tr>
+                  <tr><th scope="row"><code>DOTCOM_<wbr>BANNER_STYLE</code></th><td><code>ticker</code></td><td><code>ticker</code>, <code>logo</code>, <code>matrix</code> or <code>minimal</code></td></tr>
+                  <tr><th scope="row"><code>DOTCOM_<wbr>BUBBLE_YEAR</code></th><td><code>auto</code></td><td>a quarter a day, or a pinned year or quarter</td></tr>
+                  <tr><th scope="row"><code>DOTCOM_<wbr>NAME</code></th><td>unset</td><td>a name for the prompt; setting one also shows it</td></tr>
+                  <tr><th scope="row"><code>DOTCOM_<wbr>DIR_STYLE</code></th><td><code>short</code></td><td><code>full</code> always shows the whole path</td></tr>
+                  <tr><th scope="row"><code>DOTCOM_<wbr>DIR_DEPTH</code></th><td><code>3</code></td><td>folders a long path keeps</td></tr>
+                  <tr><th scope="row"><code>DOTCOM_<wbr>GIT_ASYNC</code></th><td><code>on</code></td><td><code>off</code> waits for git before showing the prompt</td></tr>
+                  <tr><th scope="row"><code>DOTCOM_<wbr>TIMER_MIN</code></th><td><code>3</code></td><td>seconds before the download timer shows</td></tr>
+                  <tr><th scope="row"><code>DOTCOM_<wbr>NOTIFY_MIN</code></th><td><code>30</code></td><td>seconds before a finished command notifies you</td></tr>
+                  <tr><th scope="row"><code>DOTCOM_<wbr>SCREENSAVER</code></th><td><code>10</code></td><td>idle minutes before the screensaver, or <code>off</code></td></tr>
+                  <tr><th scope="row"><code>DOTCOM_<wbr>SCREENSAVER_STYLE</code></th><td><code>random</code></td><td>which screensaver</td></tr>
+                  <tr><th scope="row"><code>DOTCOM_<wbr>WEBRING_DIRS</code></th><td>usual project folders</td><td>where <code>dotcom webring</code> looks for git projects</td></tr>
+                  <tr><th scope="row"><code>DOTCOM_<wbr>SHOW_EXIT_CODE</code></th><td>unset</td><td>any value (like <code>1</code>) adds the real exit code next to an error</td></tr>
+                  <tr><th scope="row"><code>DOTCOM_<wbr>ETA_MIN</code></th><td><code>10</code></td><td>seconds a command usually takes before the <code>eta</code> mod predicts it</td></tr>
+                  <tr><th scope="row"><code>DOTCOM_<wbr>MOD_&lt;NAME&gt;</code></th><td>each mod's own</td><td><code>on</code> or <code>off</code> for one mod, like <code>DOTCOM_<wbr>MOD_<wbr>PET=on</code>; what <code>dotcom mods on|off</code> saves</td></tr>
+                  <tr><th scope="row"><code>DOTCOM_<wbr>TRUECOLOR</code></th><td>detected</td><td><code>on</code> or <code>off</code> forces exact or closest-match colors</td></tr>
+                </tbody>
+              </table>
+              <p>Every <a href="#switches">switch</a> is a variable too, set to <code>on</code> or <code>off</code>.</p>
+
+              <h3 id="colors">Colors</h3>
+              <p>Override single colors of the current theme with any hex value:</p>
+              <table class="ref">
+                <thead><tr><th scope="col">Variable</th><th scope="col">Colors</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><code>DOTCOM_<wbr>COLOR_DIR</code></th><td>the folder you're in</td></tr>
+                  <tr><th scope="row"><code>DOTCOM_<wbr>COLOR_BRANCH</code></th><td>the git branch</td></tr>
+                  <tr><th scope="row"><code>DOTCOM_<wbr>COLOR_USER</code></th><td>your name</td></tr>
+                  <tr><th scope="row"><code>DOTCOM_<wbr>COLOR_ARROW</code></th><td>the <code>➜</code></td></tr>
+                  <tr><th scope="row"><code>DOTCOM_<wbr>COLOR_SPARK</code></th><td>the <code>✱</code> and accents</td></tr>
+                  <tr><th scope="row"><code>DOTCOM_<wbr>COLOR_DIM</code></th><td>badges, separators, the clock</td></tr>
+                  <tr><th scope="row"><code>DOTCOM_<wbr>COLOR_ERROR</code></th><td>errors</td></tr>
+                  <tr><th scope="row"><code>DOTCOM_<wbr>COLOR_TEXT</code></th><td>bright banner text</td></tr>
+                </tbody>
+              </table>
+
+              <h3 id="example">Example</h3>
+              <pre class="code" id="c-example">DOTCOM_THEME=aqua-night
+DOTCOM_COLOR_DIR='#ffb86b'
+DOTCOM_SCREENSAVER=off
+DOTCOM_DIR_STYLE=full
+source "$HOME/.dotcom-os/dotcom-os.zsh"</pre>
+              <button class="btn copy copy-under" type="button" data-copy="#c-example">Copy</button>
+              <p class="back"><a href="#contents">Back to contents</a></p>
+            </section>
+
+            <!-- ── how it works ────────────────────────────────────────── -->
+            <section id="how-it-works" aria-labelledby="h-how-it-works">
+              <h2 class="bar" id="h-how-it-works">How it works</h2>
+              <p>Plain zsh, one file per feature. <code>dotcom-os.zsh</code> reads your settings, picks the colors, and loads <code>lib/</code>:</p>
+              <table class="ref">
+                <thead><tr><th scope="col">File</th><th scope="col">Holds</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><code>lib/prompt.zsh</code></th><td>the prompt, git, path, badges, timer, layouts, your stock</td></tr>
+                  <tr><th scope="row"><code>lib/themes.zsh</code></th><td>the themes, their flavors, theme files, day and night</td></tr>
+                  <tr><th scope="row"><code>lib/keys.zsh</code></th><td>text selection, Ctrl+A, Ctrl+Z, copy</td></tr>
+                  <tr><th scope="row"><code>lib/banner.zsh</code> · <code>bubble.zsh</code></th><td>the intro, banner styles, stats, the bubble's timeline</td></tr>
+                  <tr><th scope="row"><code>lib/command.zsh</code></th><td>the <code>dotcom</code> command, <code>/help</code>, switches, tab completion</td></tr>
+                  <tr><th scope="row"><code>lib/notfound.zsh</code></th><td>404 and "did you mean"</td></tr>
+                  <tr><th scope="row"><code>lib/alerts.zsh</code></th><td>sounds and notifications</td></tr>
+                  <tr><th scope="row"><code>lib/claude.zsh</code></th><td><code>dotcom claude</code> and its badge</td></tr>
+                  <tr><th scope="row"><code>lib/mods.zsh</code> · <code>extras.zsh</code></th><td>achievements, Dial, holidays, webring, easter eggs</td></tr>
+                  <tr><th scope="row"><code>lib/modkit.zsh</code></th><td><code>dotcom mods</code>; loads each mod in <code>lib/mods/</code></td></tr>
+                  <tr><th scope="row"><code>lib/screensaver.zsh</code></th><td>the screensaver runner; each one in <code>lib/screensavers/</code></td></tr>
+                </tbody>
+              </table>
+
+              <h3 id="performance">Speed</h3>
+              <p>The repo is found by walking up from the current folder in zsh itself, and the branch is read straight from <code>.git/HEAD</code>, so the prompt draws without starting git. One <code>git status</code> then runs in the background through <code>zle -F</code>, the way Pure does it, and redraws the prompt only if something changed.</p>
+
+              <h3 id="safety">Safety</h3>
+              <p>Branch and folder names reach the prompt through variables, never pasted into it, so a branch called <code>$(something)</code> is shown, not run, and control characters in them show as <code>^[</code> instead of reaching your terminal. Every hook and key runs with zsh's default options (<code>emulate -L zsh</code>), so your own options can't break it, and the background <code>git status</code> never takes git's index lock or runs programs a repo's own settings ask for (<code>core.fsmonitor</code>, hooks), so a repo you download and <code>cd</code> into can't run code through your prompt. Only one runs at a time per repo. What mods keep is readable only by you. The settings file is parsed line by line and never executed.</p>
+
+              <h3 id="contributing">Contributing</h3>
+              <p>Issues and pull requests are welcome on <a href="https://github.com/shriyashzzz/dotcom-os">GitHub</a>; the <a href="https://github.com/shriyashzzz/dotcom-os/blob/main/CONTRIBUTING.md">contributing guide</a> has the details, and security problems go through the <a href="https://github.com/shriyashzzz/dotcom-os/blob/main/SECURITY.md">security policy</a>, privately. Run the tests before sending changes:</p>
+              <div class="cmd-row">
+                <code id="c-tests">zsh tests/run.zsh</code>
+                <button class="btn copy" type="button" data-copy="#c-tests">Copy</button>
+              </div>
+              <p>Each test runs in a fresh shell in a throwaway home folder, so nothing on your machine is touched; the key tests type into a live shell. CI runs them on macOS and Linux, with ShellCheck on the install scripts.</p>
+              <p class="back"><a href="#contents">Back to contents</a></p>
+            </section>
+
+            <!-- ── troubleshooting ─────────────────────────────────────── -->
+            <section id="troubleshooting" aria-labelledby="h-troubleshooting">
+              <h2 class="bar" id="h-troubleshooting">Troubleshooting</h2>
+              <dl class="faq">
+                <dt>Some symbols show up as boxes.</dt>
+                <dd>Your font is missing them. Monaco, Menlo, SF Mono and most modern coding fonts have them all.</dd>
+                <dt>The colors look wrong in Terminal.app.</dt>
+                <dd>The window is still on another profile, probably Basic. Run the one-line install again, say yes to making dotcom-os the default, and open a new window.</dd>
+                <dt>The colors look garbled in an older terminal.</dt>
+                <dd>It claims 24-bit color it doesn't have. Add <code>DOTCOM_<wbr>TRUECOLOR=off</code> before the <code>source</code> line.</dd>
+                <dt>Ctrl+A highlights the whole line.</dt>
+                <dd>It still jumps to the start, as always; the highlight only means Delete would delete the line. Type, or press any arrow, and it works exactly as before. <code>dotcom keys off</code> turns the selection keys off.</dd>
+                <dt>Shift+↑ or Option+Shift+← does nothing.</dt>
+                <dd>Your terminal isn't sending those keys. In Terminal.app, add them to the profile as described in <a href="#keys-terminal">Selecting text</a>.</dd>
+                <dt>The prompt is slow in a huge repo.</dt>
+                <dd>Git already runs in the background, so the prompt shouldn't wait. If <code>✱ ↑ ↓</code> still take too long to appear, <code>dotcom gitstatus off</code> keeps only the branch.</dd>
+                <dt>zsh asks "correct 'gti' to 'git' [nyae]?" before the 404.</dt>
+                <dd>That's zsh's own <code>correct</code> option, which runs first. Answer <code>n</code> to see the 404, or turn it off with <code>unsetopt correct</code> if one suggestion is enough.</dd>
+                <dt><code>dotcom update</code> says the copy has changes of its own.</dt>
+                <dd>Updates come from the copy you installed from (<code>~/.local/share/dotcom-os</code> for the one-line install, or your own clone). If you edited it, <code>git stash</code> there keeps your changes aside; if you deleted it, run the one-line install again.</dd>
+                <dt>Typing a wrong command doesn't say 404.</dt>
+                <dd>Something else already handles unknown commands (a <code>command_not_found_handler</code>, often from your distribution or a package manager), and dotcom.os stays out of its way. Remove that one to get the 404s back.</dd>
+                <dt>A setting won't change.</dt>
+                <dd>It's probably set in <code>~/.zshrc</code>, which wins over saved settings. Remove it there.</dd>
+                <dt>I pressed Enter and my command didn't run.</dt>
+                <dd>The <code>guard</code> mod thought it looked risky and said why under the line. Press Enter again to run it anyway, or <code>dotcom mods off guard</code>.</dd>
+                <dt>What's <code>serving :5432</code> in my prompt?</dt>
+                <dd>The <code>servers</code> mod, which you turned on: something you run is serving on that port. <code>dotcom servers</code> shows what and where; <code>dotcom mods off servers</code> hides it.</dd>
+                <dt>The banner is in my way.</dt>
+                <dd><code>dotcom animation off</code> makes it instant, <code>dotcom banner style minimal</code> makes it a couple of quiet lines, <code>dotcom banner off</code> removes it.</dd>
+                <dt>My banner says OFFLINE and the valuation is $3.</dt>
+                <dd>That's 2002, the bottom of the crash. Give it a few days, or <code>dotcom banner year 1999</code>.</dd>
+              </dl>
+              <h3 id="help">Still stuck?</h3>
+              <p><a href="https://github.com/shriyashzzz/dotcom-os/issues">Open an issue on GitHub</a> with what you did, what you expected and what happened instead, plus the output of:</p>
+              <div class="cmd-row">
+                <code id="c-report">dotcom version; echo $ZSH_VERSION $TERM_PROGRAM; uname -sr</code>
+                <button class="btn copy" type="button" data-copy="#c-report">Copy</button>
+              </div>
+              <p class="back"><a href="#contents">Back to contents</a></p>
+            </section>
+
+            <!-- ── credits ─────────────────────────────────────────────── -->
+            <section id="credits" aria-labelledby="h-credits">
+              <h2 class="bar" id="h-credits">Credits</h2>
+              <p>dotcom.os is released under the <a href="https://github.com/shriyashzzz/dotcom-os/blob/main/LICENSE">MIT license</a>. It depends on:</p>
+              <table class="ref">
+                <thead><tr><th scope="col">Project</th><th scope="col">Used for</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><a href="https://www.zsh.org">zsh</a></th><td>the shell the theme runs in</td></tr>
+                  <tr><th scope="row"><a href="https://git-scm.com">Git</a></th><td>installing, updating, and the branch in the prompt</td></tr>
+                  <tr><th scope="row"><a href="https://www.python.org">Python</a></th><td>the token counts in <code>dotcom claude</code> (optional)</td></tr>
+                </tbody>
+              </table>
+              <p>This website uses <a href="https://github.com/Omnibus-Type/Archivo">Archivo</a> and <a href="https://github.com/JetBrains/JetBrainsMono">JetBrains Mono</a>, both under the SIL Open Font License 1.1 (<a href="fonts/Archivo-OFL.txt">Archivo license</a>, <a href="fonts/JetBrainsMono-OFL.txt">JetBrains Mono license</a>).</p>
+              <p class="back"><a href="#contents">Back to contents</a></p>
+            </section>
+
+            <p class="doc-edit">These docs are for version 2.2.0 (<a href="https://github.com/shriyashzzz/dotcom-os/blob/main/CHANGELOG.md">what changed</a>). Found a mistake? <a href="https://github.com/shriyashzzz/dotcom-os/edit/main/docs/docs.html">Edit this page on GitHub</a>.</p>
+
+          </div>
+        </div>
+      </main>
+
+      <footer class="footer">
+        <nav aria-label="Footer">
+          <a href="index.html">Home</a>
+          <a href="index.html#features">Features</a>
+          <a href="index.html#themes">Themes</a>
+          <a href="docs.html" aria-current="page">Docs</a>
+          <a href="index.html#install">Install</a>
+          <a href="https://github.com/shriyashzzz/dotcom-os">GitHub</a>
+          <a href="https://github.com/shriyashzzz/dotcom-os/blob/main/CHANGELOG.md">Changelog</a>
+        </nav>
+        <p>© 2000–2026 dotcom.os, Inc. (not a real company) · MIT License · Version 2.2</p>
+        <p class="footer-small">Best viewed at any resolution, with any browser, on any&nbsp;modem.</p>
+      </footer>
+    </div>
+  </div>
+
+  <p class="sr" id="copy-status" aria-live="polite"></p>
+</body>
+</html>

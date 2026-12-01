@@ -97,19 +97,34 @@ const THEMES = {
   "pager": ["#9aa77c", "#1d2614", "#0c1208", "#4f5b37", "#0c1208", "#1d2614", "#26331a", "#0c1208", "#0c1208", "#4a1010", "a 1997 beeper LCD"],
 };
 
-// the six with their own layout and words; the rest only change colors
+// the six with their own words: four change the layout too, geocities and
+// matrix keep it and change the symbols; the rest only change colors
 const PERSONALITY = ["geocities", "irc", "dos", "ticker", "matrix", "pager"];
 
 const $ = (sel, root = document) => root.querySelector(sel);
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+// the page knows scripts run: copy buttons and the like show up (see styles.css)
+document.documentElement.classList.add("js");
+
+// saved settings; a browser that blocks storage just forgets them
+const store = {
+  get(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+  },
+  set(key, value) {
+    try { localStorage.setItem(key, value); } catch { /* storage blocked */ }
+  },
+};
 
 /* ── announcement bar ─────────────────────────────────────────────── */
 
 const announce = $("#announce");
 if (announce) {
-  if (localStorage.getItem("dotcom-announce") === "closed") announce.hidden = true;
+  if (store.get("dotcom-announce") === "closed") announce.hidden = true;
   $(".announce-close", announce).addEventListener("click", () => {
     announce.hidden = true;
-    localStorage.setItem("dotcom-announce", "closed");
+    store.set("dotcom-announce", "closed");
   });
 }
 
@@ -131,11 +146,13 @@ if (track) {
   const run = `<div class="ticker-run">${items.join("")}</div>`;
   const copy = `<div class="ticker-run" aria-hidden="true">${items.join("")}</div>`;
   track.innerHTML = `<div class="ticker-belt">${run}${copy}</div>`;
+  // with reduced motion it stands still and scrolls by hand (see scroll stops below)
+  track.dataset.scrollLabel = "Market ticker, scrolls sideways";
 
   const toggle = $("#ticker-toggle");
+  // the label says what a click does: Pause, then Play
   toggle.addEventListener("click", () => {
     const paused = track.parentElement.classList.toggle("paused");
-    toggle.setAttribute("aria-pressed", String(paused));
     toggle.textContent = paused ? "Play" : "Pause";
   });
 }
@@ -146,6 +163,7 @@ const press = $("#press-list");
 if (press) {
   const picks = [...HEADLINES].sort(() => Math.random() - 0.5).slice(0, 5);
   const wires = ["Dot-Com Daily", "The Bubble Gazette", "Valuation Weekly", "Burn Rate Report", "The Synergy Times"];
+  press.replaceChildren(); // the page ships five fixed headlines for no-script visitors
   picks.forEach((h, i) => {
     const li = document.createElement("li");
     li.textContent = h;
@@ -159,6 +177,30 @@ if (press) {
 /* ── copy buttons: used things get stamped ────────────────────────── */
 
 const status = $("#copy-status");
+
+// a chip shows the command and is named for what it does; it wraps only
+// between words, never inside "--marketplace" or "soft-silver"
+function chipText(btn, text) {
+  btn.replaceChildren();
+  text.split(" ").forEach((word, i) => {
+    if (i) btn.append(" ");
+    const w = document.createElement("span");
+    w.textContent = word;
+    btn.append(w);
+  });
+  btn.setAttribute("aria-label", `Copy: ${text}`);
+}
+
+// commands to try ship as plain code; with a script running they become buttons
+document.querySelectorAll("code.chip").forEach((code) => {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = code.className;
+  if (code.id) btn.id = code.id;
+  btn.dataset.copyText = code.dataset.copyText || code.textContent;
+  chipText(btn, code.textContent);
+  code.replaceWith(btn);
+});
 
 async function copyText(text) {
   try {
@@ -195,15 +237,75 @@ document.addEventListener("click", async (event) => {
   btn._stampTimer = setTimeout(() => btn.removeAttribute("data-stamped"), 1800);
 });
 
+/* ── scroll stops: a box that scrolls sideways gets a tab stop ─────── */
+
+// only while it really scrolls (wide screenshots on phones, the ticker with
+// reduced motion); on a desktop the same box is not an empty tab stop
+const scrollers = [...document.querySelectorAll("[data-scroll-label]")];
+function scrollStops() {
+  scrollers.forEach((el) => {
+    const scrolls = /auto|scroll/.test(getComputedStyle(el).overflowX) && el.scrollWidth > el.clientWidth + 1;
+    if (scrolls) {
+      el.tabIndex = 0;
+      el.setAttribute("role", "region");
+      el.setAttribute("aria-label", el.dataset.scrollLabel);
+    } else if (el.hasAttribute("tabindex")) {
+      if (document.activeElement === el) el.blur();
+      el.removeAttribute("tabindex");
+      el.removeAttribute("role");
+      el.removeAttribute("aria-label");
+    }
+  });
+}
+if (scrollers.length) {
+  scrollStops();
+  window.addEventListener("load", scrollStops); // images are in, sizes are final
+  if ("ResizeObserver" in window) new ResizeObserver(scrollStops).observe(document.documentElement);
+  else window.addEventListener("resize", scrollStops);
+  reduceMotion.addEventListener("change", scrollStops);
+}
+
 /* ── the crash chart: on phones it opens on the crash itself ──────── */
 
 function showTheCrash() {
-  document.querySelectorAll(".window-scroll").forEach((w) => {
+  document.querySelectorAll(".window-scroll[data-scroll-end]").forEach((w) => {
     w.scrollLeft = w.scrollWidth;
   });
 }
 window.addEventListener("load", showTheCrash);
 window.matchMedia("(max-width: 760px)").addEventListener("change", showTheCrash);
+
+/* ── the demo recording: Pause shows its last frame, Play runs it again ── */
+
+const demo = $("#demo");
+const demoToggle = $("#demo-toggle");
+if (demo && demoToggle) {
+  const img = $("img", demo);
+  const altPlaying = img.alt;
+  // the script decides from here on: drop the reduced-motion stills, keep one source per size
+  demo.querySelectorAll(".demo-reduced").forEach((s) => s.remove());
+  const frames = [...demo.querySelectorAll("source[data-still]"), img].map((el) => ({
+    el,
+    attr: el.tagName === "IMG" ? "src" : "srcset",
+    gif: el.getAttribute(el.tagName === "IMG" ? "src" : "srcset"),
+    still: el.dataset.still,
+  }));
+  let chosen = false; // once someone presses the button, a settings change won't override it
+  const setDemo = (playing) => {
+    frames.forEach((f) => f.el.setAttribute(f.attr, playing ? f.gif : f.still));
+    img.alt = playing ? altPlaying : img.dataset.altStill;
+    // the label says what a click does, like the ticker's
+    $(".demo-glyph", demoToggle).textContent = playing ? "❚❚" : "▶";
+    $(".demo-word", demoToggle).textContent = playing ? "Pause" : "Play";
+    demoToggle.dataset.playing = String(playing);
+  };
+  setDemo(!reduceMotion.matches);
+  reduceMotion.addEventListener("change", () => { if (!chosen) setDemo(!reduceMotion.matches); });
+  demoToggle.addEventListener("click", () => {
+    chosen = true;
+    setDemo(demoToggle.dataset.playing !== "true");
+  });
+}
 
 /* ── theme picker: the prompt, drawn in each theme's real colors ──── */
 
@@ -251,10 +353,11 @@ function renderTheme(name) {
   win.style.backgroundColor = bg;
   term.style.color = fg;
   title.textContent = `${name} — zsh`;
-  cmd.textContent = `dotcom theme ${name}`;
+  if (cmd.tagName === "BUTTON") chipText(cmd, `dotcom theme ${name}`);
+  else cmd.textContent = `dotcom theme ${name}`;
   cmd.dataset.copyText = `dotcom theme ${name}`;
 
-  // each theme has its own layout and its own words, as in the terminal
+  // each personality theme has its own words (and most their own layout), as in the terminal
   const rainbow = (word) => word.split("").map((ch, i) => span([user, dir, branch, spark, error, arrow][i % 6], ch, true));
   const looks = {
     geocities: {
@@ -299,9 +402,9 @@ function renderTheme(name) {
     timer: [span(dim, "⏱ downloaded in "), span(text, "42.0s"), span(dim, " @ 56k")],
     prompt: [
       span(error, "●"), span(dir, "●"), span(branch, "●"), span(fg, " "),
-      span(user, "shriyash", true), span(dim, " » "), span(dir, "~/startup"),
-      span(dim, " » "), span(branch, "⎇ main"), span(spark, " ✱"), span(branch, " ↑2"),
-      span(dim, " » "), span(text, "node 22.11"), span(spark, " ✦"),
+      span(dir, "startup", true),
+      span(fg, "  "), span(branch, "⎇ main"), span(spark, " ✱"), span(branch, " ↑2"),
+      span(fg, "  "), span(dim, "node 22.11"),
     ],
     arrow: "➜ ",
   };
@@ -324,6 +427,7 @@ function renderTheme(name) {
     if (i < lines.length - 1) term.append("\n");
   });
 
+  // one tab stop for the whole picker: the checked theme
   picker.querySelectorAll(".theme-option").forEach((opt) => {
     const on = opt.dataset.theme === name;
     opt.setAttribute("aria-checked", String(on));
@@ -331,38 +435,44 @@ function renderTheme(name) {
   });
   const status = $("#theme-status");
   if (status) status.textContent = `Previewing ${name}: ${THEMES[name][10]}`;
-  localStorage.setItem("dotcom-theme", name);
+  store.set("dotcom-theme", name);
 }
 
 if (picker) {
+  // one choice, so one radio group of all thirteen; the two category headings
+  // are drawn for the eye, and each radio carries its category as a description
   picker.setAttribute("role", "radiogroup");
-  picker.setAttribute("aria-label", "Theme");
+  picker.setAttribute("aria-label", "Themes");
   const groups = [
-    ["With a personality", "Each has its own layout and words.", PERSONALITY],
+    ["With a personality", "Their own words; most change the layout too.", PERSONALITY],
     ["Color schemes", "The classic layout in new colors.", Object.keys(THEMES).filter((n) => !PERSONALITY.includes(n))],
   ];
   groups.forEach(([heading, note, names], gi) => {
     const group = document.createElement("div");
     group.className = "theme-group";
-    group.setAttribute("role", "group");
+    group.setAttribute("role", "none");
     const h = document.createElement("p");
     h.className = "theme-group-title";
     h.id = `theme-group-${gi}`;
+    h.setAttribute("aria-hidden", "true");
     h.append(heading);
     const n = document.createElement("span");
     n.textContent = note;
     h.append(n);
-    group.setAttribute("aria-labelledby", h.id);
-    group.append(h);
+    const radios = document.createElement("div");
+    radios.className = "theme-radios";
+    radios.setAttribute("role", "none");
+    group.append(h, radios);
     picker.append(group);
-    names.forEach((name) => addOption(group, name, THEMES[name]));
+    names.forEach((name) => addOption(radios, name, THEMES[name], h.id));
   });
 
-  function addOption(group, name, t) {
+  function addOption(group, name, t, describedBy) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "theme-option";
     btn.setAttribute("role", "radio");
+    btn.setAttribute("aria-describedby", describedBy);
     btn.dataset.theme = name;
 
     const sw = document.createElement("span");
@@ -386,18 +496,51 @@ if (picker) {
     group.append(btn);
   }
 
-  // arrow keys move between themes, like any radio group
+  // arrow keys, Home and End move through all thirteen, like any radio group
   picker.addEventListener("keydown", (event) => {
-    const keys = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
-    if (!(event.key in keys)) return;
+    const from = event.target.closest(".theme-option");
+    if (!from) return;
+    const options = [...picker.querySelectorAll(".theme-option")];
+    const here = options.indexOf(from);
+    const steps = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
+    let next;
+    if (event.key in steps) next = options[(here + steps[event.key] + options.length) % options.length];
+    else if (event.key === "Home") next = options[0];
+    else if (event.key === "End") next = options[options.length - 1];
+    else return;
     event.preventDefault();
-    const names = [...picker.querySelectorAll(".theme-option")].map((o) => o.dataset.theme);
-    const current = names.indexOf(localStorage.getItem("dotcom-theme") || "soft-silver");
-    const next = names[(current + keys[event.key] + names.length) % names.length];
-    renderTheme(next);
-    picker.querySelector(`[data-theme="${next}"]`).focus();
+    renderTheme(next.dataset.theme);
+    next.focus();
   });
 
-  const saved = localStorage.getItem("dotcom-theme");
+  const saved = store.get("dotcom-theme");
   renderTheme(THEMES[saved] ? saved : "soft-silver");
+}
+
+/* ── docs: the contents column marks the section you're reading ──── */
+
+const toc = $(".toc");
+if (toc && "IntersectionObserver" in window) {
+  const links = new Map(
+    [...toc.querySelectorAll('a[href^="#"]')].map((a) => [a.getAttribute("href").slice(1), a]),
+  );
+  const visible = new Set();
+  const mark = () => {
+    // the first section, in page order, that is on screen; before any is, the first
+    const id = [...links.keys()].find((key) => visible.has(key)) || (scrollY < 200 ? [...links.keys()][0] : null);
+    if (!id) return;
+    links.forEach((a, key) => {
+      if (key === id) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    });
+  };
+  const watch = new IntersectionObserver((entries) => {
+    entries.forEach((e) => (e.isIntersecting ? visible.add(e.target.id) : visible.delete(e.target.id)));
+    mark();
+  }, { rootMargin: "-10% 0px -70% 0px" });
+  links.forEach((_, id) => {
+    const section = document.getElementById(id);
+    if (section) watch.observe(section);
+  });
+  mark();
 }
