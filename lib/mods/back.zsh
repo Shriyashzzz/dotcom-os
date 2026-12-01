@@ -108,11 +108,11 @@ _dotcom_back_free() {
 }
 _dotcom_back_free back && back() {
   setopt localoptions no_prompt_subst
-  _dotcom_mod_on back || { _dotcom_fail "the back mod is off: dotcom mods on back"; return 1 }
+  _dotcom_mod_on back || { _dotcom_fail "back is off. Turn it on: dotcom back on"; return 1 }
   _dotcom_back_step back "$@"
 }
 _dotcom_back_free forward && forward() {
   setopt localoptions no_prompt_subst
-  _dotcom_mod_on back || { _dotcom_fail "the back mod is off: dotcom mods on back"; return 1 }
+  _dotcom_mod_on back || { _dotcom_fail "back is off. Turn it on: dotcom back on"; return 1 }
   _dotcom_back_step forward "$@"
 }

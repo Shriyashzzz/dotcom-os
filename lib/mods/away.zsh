@@ -63,7 +63,7 @@ _dotcom_mod_away_preexec() {
 }
 
 _dotcom_mod_away_cmd() {
-  if [[ $1 == (off|back|clear) ]]; then
+  if [[ $1 == (back|clear) ]]; then
     command rm -f $_dotcom_away_file
     _dotcom_ok "welcome back"
     return
@@ -71,7 +71,7 @@ _dotcom_mod_away_cmd() {
   # already away and no new message: say so, rather than resetting the clock
   if (( ! $# )) && _dotcom_away_read; then
     _dotcom_format_duration $(( EPOCHSECONDS - reply[1] ))
-    _dotcom_note "you've been away ${REPLY}${reply[2]:+: ${reply[2]}}. dotcom away off ends it; any command does too."
+    _dotcom_note "you've been away ${REPLY}${reply[2]:+: ${reply[2]}}. dotcom away back ends it; any command does too."
     return
   fi
   local msg="$*"
@@ -85,7 +85,8 @@ _dotcom_mod_away_cmd() {
 
 _dotcom_mod_away_complete() {
   (( CURRENT == 3 )) || { _message 'the rest of your away message'; return }
-  local -a opts=('off:end the away message now' 'back:the same: you are back')
+  local -a opts=('back:end the away message now')
   _describe -t commands 'away' opts
-  _message 'or type a message, like: lunch, back at 1'
+  compadd -x 'or type a message, like: lunch, back at 1'
+  _dotcom_menu_only
 }

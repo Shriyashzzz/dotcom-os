@@ -120,6 +120,18 @@ dotcom() {
         _dotcom_cmd_toggle $cmd "$@"
         return
       fi
+      # a mod by name (guard, hint, privacy have no command of their own):
+      # on, off, or how it's set
+      if (( ${_dotcom_mods[(Ie)$cmd]} )); then
+        if [[ $1 == (on|off) ]]; then
+          _dotcom_cmd_mods $1 $cmd
+        elif _dotcom_mod_on $cmd; then
+          _dotcom_note "$cmd is on: ${_dotcom_mod_desc[$cmd]}. Turn it off: dotcom $cmd off"
+        else
+          _dotcom_note "$cmd is off: ${_dotcom_mod_desc[$cmd]}. Turn it on: dotcom $cmd on"
+        fi
+        return
+      fi
       _dotcom_fail "unknown command: $cmd"
       # a typo of one of dotcom's own words? (them → theme)
       local word best=''
@@ -909,7 +921,13 @@ _dotcom_menu_only() {
 }
 
 _dotcom_complete() {
-  local -a commands=(help theme name preview reload update uninstall version ipo y2k crash screensaver stock webring mods ${(k)_dotcom_mod_cmds} $_dotcom_switch_order)
+  # mods with no command of their own (guard, hint, privacy) still switch:
+  # dotcom guard off
+  local -a nocmd=() m
+  for m in $_dotcom_mods; do
+    (( ${${(v)_dotcom_mod_cmds}[(Ie)$m]} )) || nocmd+=($m)
+  done
+  local -a commands=(help theme name preview reload update uninstall version ipo y2k crash screensaver stock webring mods ${(k)_dotcom_mod_cmds} $nocmd $_dotcom_switch_order)
   if (( CURRENT == 2 )); then
     # each with what it does, so Tab is a menu, not just a list of words
     local -A what=(
@@ -930,6 +948,8 @@ _dotcom_complete() {
         desc=${what[$word]}
       elif mod=${_dotcom_mod_cmds[$word]} && [[ -n $mod ]]; then
         desc=${_dotcom_mod_desc[$mod]}
+      elif (( ${nocmd[(Ie)$word]} )); then
+        desc="on|off: ${_dotcom_mod_desc[$word]}"
       elif [[ -n ${_dotcom_switch_desc[$word]} ]]; then
         desc="on|off: ${_dotcom_switch_desc[$word]}"
       fi
@@ -945,11 +965,13 @@ _dotcom_complete() {
     else
       local -a core=() mods=() switches=()
       for word in ${menu%%:*}; do
-        if [[ -n ${_dotcom_mod_cmds[$word]} ]]; then mods+=($word)
+        [[ $word == nowplaying ]] && continue      # np is the same, and shorter
+        if [[ -n ${_dotcom_mod_cmds[$word]} ]] || (( ${nocmd[(Ie)$word]} )); then mods+=($word)
         elif (( ${_dotcom_switch_order[(Ie)$word]} )); then switches+=($word)
         else core+=($word)
         fi
       done
+      mods=(${(ou)mods})
       compadd -J commands -X '%Bcommands%b' -a core
       compadd -J mods -X '%Bmods%b' -a mods
       compadd -J switches -X '%Bswitches%b  (each one: on or off)' -a switches
@@ -1037,8 +1059,20 @@ _dotcom_complete() {
       # every other switch: on or off (this has to stay last: case stops at
       # the first pattern that matches)
       *)
-        if [[ -n ${_dotcom_mod_cmds[$words[2]]} ]] && (( $+functions[_dotcom_mod_${_dotcom_mod_cmds[$words[2]]}_complete] )); then
-          _dotcom_mod_${_dotcom_mod_cmds[$words[2]]}_complete
+        local modname=${_dotcom_mod_cmds[$words[2]]}
+        (( ${_dotcom_mods[(Ie)$words[2]]} )) && [[ -z $modname ]] && modname=$words[2]
+        if [[ -n $modname ]] && (( CURRENT == 3 )); then
+          # switching it is always one of the choices: the one that changes something
+          local -a flip
+          if _dotcom_mod_on $modname; then flip=("off:turn $modname off")
+          else flip=("on:turn $modname on")
+          fi
+          _describe -t switch 'switch' flip
+        fi
+        if [[ -n $modname ]] && (( ! $+functions[_dotcom_mod_${modname}_complete] )) && (( CURRENT == 3 )); then
+          _dotcom_menu_only          # only on or off: show it, don't type it in
+        elif [[ -n $modname ]] && (( $+functions[_dotcom_mod_${modname}_complete] )); then
+          _dotcom_mod_${modname}_complete
         elif (( ${_dotcom_switch_order[(Ie)$words[2]]} )); then
           local -a picks=("on:turn on ${${_dotcom_switch_desc[$words[2]]}//:/\\:}" 'off:turn it off')
           _describe -t switch "$words[2]" picks

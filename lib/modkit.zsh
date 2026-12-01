@@ -1,8 +1,9 @@
 # Mods: small add-ons, one file each in lib/mods/, listed by `dotcom mods`.
 #
 #   dotcom mods                 every mod, on or off, and what it does
-#   dotcom mods on <name…>      turn mods on (saved for every window)
-#   dotcom mods off <name…>     turn them off
+#   dotcom <mod> on|off         turn one on or off (saved for every window),
+#                               like any other switch: dotcom pet on
+#   dotcom mods on|off <name…>  the same, for several at once
 #
 # Writing a mod: make lib/mods/<name>.zsh. Register it, then define any of
 # these, all optional (<name> is the mod's name):
@@ -170,7 +171,7 @@ _dotcom_cmd_mods() {
   case $action in
     ''|list)
       print
-      print -P -- "  %B%F{${c[dir]}}MODS%f%b   %F{${c[dim]}}dotcom mods on|off <name>%f"
+      print -P -- "  %B%F{${c[dir]}}MODS%f%b   %F{${c[dim]}}turn one on or off: dotcom <name> on|off%f"
       local group name state cmds w part shown st
       for group in $_dotcom_mod_groups; do
         print
@@ -221,9 +222,10 @@ _dotcom_cmd_mods() {
         _dotcom_ok "$name $action"
         (( $+functions[_dotcom_mod_${name}_toggle] )) && _dotcom_mod_${name}_toggle $action
       done
+      return 0     # it worked (the line above is false for mods without a toggle hook)
       ;;
     *)
-      _dotcom_fail "use: dotcom mods, dotcom mods on <name>, dotcom mods off <name>"
+      _dotcom_fail "use: dotcom <name> on, dotcom <name> off, or dotcom mods for the list"
       return 1
       ;;
   esac
@@ -233,8 +235,13 @@ _dotcom_cmd_mods() {
 _dotcom_mod_dispatch() {
   local word=$1 name=${_dotcom_mod_cmds[$1]}
   shift
+  # dotcom np on, dotcom pet off: a mod switches like any other switch
+  if (( $# == 1 )) && [[ $1 == (on|off) ]]; then
+    _dotcom_cmd_mods $1 $name
+    return
+  fi
   if ! _dotcom_mod_on $name; then
-    _dotcom_fail "the $name mod is off. Turn it on: dotcom mods on $name"
+    _dotcom_fail "$name is off. Turn it on: dotcom $word on"
     return 1
   fi
   # the word you typed, for mods with more than one (back and forward)

@@ -13,7 +13,7 @@
 # It keeps a log of the commands you run (when, how long, where, and the
 # command) in ~/.config/dotcom-os/log/, one file a day, for 14 days. Your
 # shell history already keeps the commands; this adds the rest. Nothing
-# leaves your computer. `dotcom mods off recap` stops the log.
+# leaves your computer. `dotcom recap off` stops the log.
 
 _dotcom_mod recap safety on "today's newsletter: projects, commands, longest wait, commits"
 _dotcom_mod_example recap 'dotcom recap · dotcom recap yesterday'

@@ -299,7 +299,7 @@ print -r -- "_dotcom_mod tip fun on 'my own tip'; _dotcom_mod_cmd tip tip; _dotc
 check "a mod of yours replaces the built-in with its name" "my tip" 'dotcom tip'
 refute "…instead of loading on top of it" "Tip:" 'dotcom tip'
 rm -f $TMP/config/dotcom-os/mods/hello.zsh $TMP/config/dotcom-os/mods/tip.zsh
-check "a mod turns off, and says so" "the fav mod is off" 'dotcom mods off fav >/dev/null; dotcom fav'
+check "a mod turns off, and says so" "fav is off. Turn it on: dotcom fav on" 'dotcom mods off fav >/dev/null; dotcom fav'
 check "…and back on" "fav on" 'dotcom mods on fav'
 check "eta learns how long a command takes" "estimated download time: ~12s" "$mstep; step 'sleep 12' 0 12; _dotcom_mods_preexec 'sleep 12'"
 check "back goes to the last folder" "d1" 'mkdir -p d1 d2; cd d1; cd ../d2; back; print -r -- $PWD:t'
@@ -320,6 +320,12 @@ refute "…nor one HISTORY_IGNORE skips" "hunter2" "$mstep; HISTORY_IGNORE='(mys
 refute "…nor anything while history is off (unset HISTFILE)" "secret-session" "$mstep; unset HISTFILE; step 'echo secret-session' 0 1; cat \$XDG_CONFIG_HOME/dotcom-os/log/*.tsv"
 check "…while other lines are" "mysql -pX" "$mstep; step 'mysql -pX db' 0 1; cat \$XDG_CONFIG_HOME/dotcom-os/log/*.tsv"
 check "what mods keep is readable only by you" "700" "zmodload zsh/stat; zstat -A m +mode \$XDG_CONFIG_HOME/dotcom-os; printf '%o\\n' \$(( m & 8#777 ))"
+check "a mod switches with its own command: dotcom np on" "nowplaying on" 'dotcom np on'
+check "…and reports success (no 500, no Dial)" "status 0" 'dotcom np off >/dev/null; print "status $?"'
+check "…and it sticks for new windows" "DOTCOM_MOD_NOWPLAYING=on" 'dotcom np on >/dev/null; print -r -- "$(<$XDG_CONFIG_HOME/dotcom-os/config)"'
+check "a mod with no command of its own switches by name: dotcom guard off" "guard off" 'dotcom guard off; dotcom guard on >/dev/null'
+check "…and dotcom guard says how it is set" "guard is on" 'dotcom guard'
+check "dotcom away back ends the away message" "welcome back" 'dotcom away lunch >/dev/null; dotcom away back'
 check "dotcom away on its own says how to add a message" 'dotcom away "lunch, back at 1"' 'dotcom away'
 check "…and asked again, says how long you've been away" "you've been away" 'dotcom away >/dev/null; dotcom away'
 check "every mod command has a Tab menu" "all have one" 'local w m; for w in ${(k)_dotcom_mod_cmds}; do m=${_dotcom_mod_cmds[$w]}; (( $+functions[_dotcom_mod_${m}_complete] )) || print -r -- "missing: $m"; done; print all have one'

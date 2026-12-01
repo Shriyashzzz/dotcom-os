@@ -173,7 +173,8 @@ Type `/help` any time to see these, plus your current settings. Press Tab after 
 | `dotcom webring [next \| prev \| random \| list]` | hop between your git projects |
 | `dotcom name <name>` | change the name in the prompt (`--reset` to undo) |
 | `dotcom ipo` · `dotcom y2k` · `dotcom crash` | just for fun |
-| `dotcom mods` | every mod; `dotcom mods on\|off <name>` switches one |
+| `dotcom mods` | every mod, with how to use it |
+| `dotcom <mod> on\|off` | switch one: `dotcom pet on`, `dotcom guard off` |
 | `dotcom reload` | reload after editing the theme files |
 | `dotcom update` | get the newest version |
 | `dotcom uninstall` | remove dotcom.os |
@@ -391,7 +392,7 @@ or say yes when the installer offers it.
 
 ## Mods
 
-Eighteen add-ons, each one file in `lib/mods/`. `dotcom mods` lists them with what each does and how to use it; `dotcom mods on <name>` and `dotcom mods off <name>` switch them, here and in every new window. A mod that's off costs nothing.
+Eighteen add-ons, each one file in `lib/mods/`. `dotcom mods` lists them with what each does and how to use it; each one switches with its own name, like any other setting: `dotcom pet on`, `dotcom tip off`, `dotcom guard off` (here and in every new window). `dotcom guard` on its own says how it's set, and Tab after a mod's name shows what it can do. A mod that's off does nothing.
 
 ### Useful
 
@@ -405,7 +406,7 @@ Eighteen add-ons, each one file in `lib/mods/`. `dotcom mods` lists them with wh
 | `hint` | Dial points out when you typed out a command you already have an alias for. Once per alias, so it teaches without nagging. | automatic |
 | `please` | Forgot sudo? `please` runs your last command again with it. | `please` |
 | `copy` | The last command, this folder's path, or a file, to the clipboard. | `dotcom copy`, `dotcom copy path` |
-| `servers` | Your running dev servers and databases in the prompt (`serving :3000 :5432`; off until you turn it on), and a list with the folder behind each. Checked in the background, so the prompt never waits. | `dotcom servers`, `dotcom servers stop 3000` |
+| `servers` | Your running dev servers and databases in the prompt (`serving :3000 :5432`; off until you turn it on: `dotcom servers on`), and a list with the folder behind each. Checked in the background, so the prompt never waits. | `dotcom servers`, `dotcom servers stop 3000` |
 | `speed` | How long dotcom.os takes to load, part by part. | `dotcom speed` |
 
 ### Safety and focus
@@ -421,9 +422,9 @@ Eighteen add-ons, each one file in `lib/mods/`. `dotcom mods` lists them with wh
 
 | Mod | What it does | Try |
 | --- | --- | --- |
-| `pet` | A pocket pet in your prompt. Commits feed it, errors upset it, it sleeps at night, and it never dies. **Off** until you turn it on. | `dotcom pet`, `dotcom pet feed` |
-| `away` | An away message in every window. The next command you run says how long you were gone and what finished in other windows meanwhile. | `dotcom away "lunch"` |
-| `nowplaying` | The song playing in Music or Spotify (or anything `playerctl` knows, on Linux) under the banner. **Off** until you turn it on; macOS asks once whether your terminal may see it. | `dotcom np` |
+| `pet` | A pocket pet in your prompt. Commits feed it, errors upset it, it sleeps at night, and it never dies. **Off** until you turn it on: `dotcom pet on`. | `dotcom pet`, `dotcom pet feed` |
+| `away` | An away message in every window. The next command you run says how long you were gone and what finished in other windows meanwhile. | `dotcom away "lunch"`, `dotcom away back` |
+| `nowplaying` | The song playing in Music or Spotify (or anything `playerctl` knows, on Linux) under the banner. **Off** until you turn it on (`dotcom np on`); macOS asks once whether your terminal may see it. | `dotcom np` |
 | `tip` | Tip of the day under the banner: one of 91 useful shell and git tricks. | `dotcom tip`, `dotcom tip next` |
 
 What the mods keep, they keep in `~/.config/dotcom-os/`, readable only by you: estimates, favorites, notes, your pet, and for `recap` a log of the commands you run (when, how long, where) for 14 days. Lines you keep out of your history (a leading space with `hist_ignore_space`, `HISTORY_IGNORE`, or a key the `privacy` mod spots) stay out of the log too. Nothing leaves your computer, and `dotcom uninstall --purge` removes it all.
@@ -546,10 +547,10 @@ Your terminal probably doesn't support 24-bit color but says it does. Add `DOTCO
 It shouldn't be: git runs in the background, so the prompt shows up right away and `✱ ↑ ↓` arrive when git is done. If even that's too much, `dotcom gitstatus off` keeps the branch and skips checking for changes.
 
 **I pressed Enter and my command didn't run.**
-The `guard` mod thought it looked risky (`rm -rf ~`, a force-push to main…) and printed why under the line. Press Enter again to run it anyway. `dotcom mods off guard` turns it off.
+The `guard` mod thought it looked risky (`rm -rf ~`, a force-push to main…) and printed why under the line. Press Enter again to run it anyway. `dotcom guard off` turns it off.
 
 **What's `serving :5432` in my prompt?**
-The `servers` mod: something you run is serving on that port, a dev server or a database. `dotcom servers` shows what and where; `dotcom mods off servers` hides it.
+The `servers` mod: something you run is serving on that port, a dev server or a database. `dotcom servers` shows what and where; `dotcom servers off` hides it.
 
 **The banner is in my way.**
 `dotcom animation off` makes it instant, `dotcom banner style minimal` makes it a couple of quiet lines, `dotcom banner off` removes it.
