@@ -19,6 +19,18 @@ typeset -g _dotcom_ask_file=$_dotcom_mod_dir/snippets
 if [[ -z ${aliases[??]} || ${aliases[??]} == 'noglob _dotcom_ask_run' ]]; then
   alias '??'='noglob _dotcom_ask_run'
 fi
+
+_dotcom_mod_ask_complete() {
+  if (( CURRENT == 3 )); then
+    local -a opts=(
+      'add:save an example of your own: add '\''cmd'\'' what it does'
+      'forget:delete one of your examples'
+      'mine:list your own examples'
+    )
+    _describe -t commands 'ask' opts
+    _message 'or a command to look up, like: tar'
+  fi
+}
 # switched off: ?? goes away, and comes back when it's switched on
 _dotcom_mod_ask_toggle() {
   if [[ $1 == off && ${aliases[??]} == 'noglob _dotcom_ask_run' ]]; then

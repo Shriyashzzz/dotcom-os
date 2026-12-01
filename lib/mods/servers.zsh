@@ -145,5 +145,14 @@ _dotcom_mod_servers_cmd() {
 }
 
 _dotcom_mod_servers_complete() {
-  (( CURRENT == 3 )) && compadd stop
+  if (( CURRENT == 3 )); then
+    local -a picks=('stop:stop one by its port: stop 3000')
+    _describe -t servers 'servers' picks
+    _dotcom_menu_only
+    compadd -x 'or nothing: what is serving, and from which folder'
+  elif [[ $words[3] == (stop|kill) ]]; then
+    local -a ports=()
+    [[ -r $_dotcom_servers_cache ]] && ports=(${${(f)"$(<$_dotcom_servers_cache)"}%%$'\t'*})
+    compadd -X 'ports that are serving' -a ports
+  fi
 }

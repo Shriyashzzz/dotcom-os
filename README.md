@@ -150,7 +150,7 @@ source /path/to/dotcom-os/dotcom-os.zsh
 
 ## Commands
 
-Type `/help` any time to see these, plus your current settings. Tab completion works for all of them.
+Type `/help` any time to see these, plus your current settings. Press Tab after `dotcom` (or after any command, like `dotcom pet`) for a menu of what comes next, with what each choice does.
 
 | Command | What it does |
 | --- | --- |

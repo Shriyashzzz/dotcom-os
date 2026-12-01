@@ -46,3 +46,5 @@ _dotcom_mod_speed_cmd() {
   print
   _dotcom_note "modkit includes the mods listed below it. Slow one? dotcom mods off <name>"
 }
+
+_dotcom_mod_speed_complete() { (( CURRENT == 3 )) && compadd -x 'nothing to add: how long each part of dotcom.os takes to load' }

@@ -163,4 +163,10 @@ _dotcom_mod_recap_cmd() {
   print
 }
 
-_dotcom_mod_recap_complete() { (( CURRENT == 3 )) && compadd yesterday }
+_dotcom_mod_recap_complete() {
+  (( CURRENT == 3 )) || return
+  local -a picks=('yesterday:yesterday'\''s edition')
+  _describe -t recap 'recap' picks
+  _dotcom_menu_only
+  compadd -x 'or nothing: today'\''s newsletter'
+}

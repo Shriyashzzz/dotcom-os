@@ -158,11 +158,12 @@ _dotcom_mod_pet_cmd() {
   _dotcom_note "commits feed it · dotcom pet feed for a snack · dotcom pet name <name>"
 }
 
-_dotcom_mod_pet_complete() { (( CURRENT == 3 )) && compadd feed name }
-
-_dotcom_mod_pet_toggle() {
-  [[ $1 == on && ! -r $_dotcom_pet_file ]] || return 0
-  _dotcom_pet_load
-  _dotcom_pet_save
-  _dotcom_note "a new pet hatched: ${_dotcom_pet[name]}. Say hi: dotcom pet"
+_dotcom_mod_pet_complete() {
+  (( CURRENT == 3 )) || { [[ $words[3] == (name|rename) ]] && _message 'a new name, like: Bit'; return }
+  local -a picks=(
+    'feed:a snack (commits are its favorite food)'
+    'name:give it a new name, like: name Bit'
+  )
+  _describe -t pet 'your pet' picks
+  compadd -x 'or nothing: see how it is doing'
 }

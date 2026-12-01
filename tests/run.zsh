@@ -221,7 +221,7 @@ check "the crash chart says where you are" "you are here, Q1 2000" 'strftime -s 
 check "riding it to the bottom is a Bagholder" "Bagholder" 'strftime -s d %Y-%m-%d $(( EPOCHSECONDS - 29 * 86400 )); print -r -- $d >| $XDG_CONFIG_HOME/dotcom-os/founded; _dotcom_bubble_era; _dotcom_bubble_watch'
 refute "a pinned bottom is not a Bagholder" "Bagholder" 'DOTCOM_BUBBLE_YEAR=2002; _dotcom_bubble_era; _dotcom_bubble_watch'
 check "crash headlines in the crash" "BUSY SIGNAL" 'strftime -s d %Y-%m-%d $(( EPOCHSECONDS - 25 * 86400 )); print -r -- $d >| $XDG_CONFIG_HOME/dotcom-os/founded; _dotcom_bubble_era; _dotcom_headline; [[ ${_dotcom_headlines_crash[(Ie)$REPLY]} -gt 0 ]] && print -r -- $_dotcom_era[status]'
-check "completion offers banner years" "auto 1995" 'compadd() { print -r -- "$*"; }; words=(dotcom banner year ""); CURRENT=4; _dotcom_complete'
+check "completion offers banner years" "auto 1995" 'compadd() { print -r -- "$*"; }; _describe() { local n=${@[-1]}; print -r -- ${${(P)n}%%:*}; }; words=(dotcom banner year ""); CURRENT=4; _dotcom_complete'
 rm -f $TMP/config/dotcom-os/founded
 check "the screensaver can be switched off" "screensaver off" 'dotcom screensaver off'
 # TMOUT without TRAPALRM would close the shell instead of starting a screensaver
@@ -273,9 +273,9 @@ mkdir -p $TMP/home/ring/one $TMP/home/ring/two
 git init -q $TMP/home/ring/one && git init -q $TMP/home/ring/two
 check "webring lists your projects" "2 members" "DOTCOM_WEBRING_DIRS=$TMP/home/ring dotcom webring list"
 check "webring hops to the next one" "member 1 of 2" "DOTCOM_WEBRING_DIRS=$TMP/home/ring dotcom webring refresh >/dev/null; DOTCOM_WEBRING_DIRS=$TMP/home/ring dotcom webring next"
-check "completion offers webring actions" "next prev random" 'compadd() { print -r -- "$*"; }; words=(dotcom webring ""); CURRENT=3; _dotcom_complete'
-check "completion offers screensaver styles" "try" 'compadd() { print -r -- "$*"; }; words=(dotcom screensaver ""); CURRENT=3; _dotcom_complete'
-check "completion still offers on/off for switches" "on off" 'compadd() { print -r -- "$*"; }; words=(dotcom timer ""); CURRENT=3; _dotcom_complete'
+check "completion offers webring actions" "next prev random" 'compadd() { print -r -- "$*"; }; _describe() { local n=${@[-1]}; print -r -- ${${(P)n}%%:*}; }; words=(dotcom webring ""); CURRENT=3; _dotcom_complete'
+check "completion offers screensaver styles" "try" 'compadd() { print -r -- "$*"; }; _describe() { local n=${@[-1]}; print -r -- ${${(P)n}%%:*}; }; words=(dotcom screensaver ""); CURRENT=3; _dotcom_complete'
+check "completion still offers on/off for switches" "on off" 'compadd() { print -r -- "$*"; }; _describe() { local n=${@[-1]}; print -r -- ${${(P)n}%%:*}; }; words=(dotcom timer ""); CURRENT=3; _dotcom_complete'
 mkdir -p $TMP/home/ring2/three && git init -q $TMP/home/ring2/three
 check "webring follows a change of folders" "1 member" "DOTCOM_WEBRING_DIRS=$TMP/home/ring dotcom webring list >/dev/null; DOTCOM_WEBRING_DIRS=$TMP/home/ring2 dotcom webring list"
 check "webring moves on from a trailing-slash folder" "member 2 of 2" "cd $TMP/home/ring/one; DOTCOM_WEBRING_DIRS=$TMP/home/ring/ dotcom webring next"
@@ -320,6 +320,10 @@ refute "…nor one HISTORY_IGNORE skips" "hunter2" "$mstep; HISTORY_IGNORE='(mys
 refute "…nor anything while history is off (unset HISTFILE)" "secret-session" "$mstep; unset HISTFILE; step 'echo secret-session' 0 1; cat \$XDG_CONFIG_HOME/dotcom-os/log/*.tsv"
 check "…while other lines are" "mysql -pX" "$mstep; step 'mysql -pX db' 0 1; cat \$XDG_CONFIG_HOME/dotcom-os/log/*.tsv"
 check "what mods keep is readable only by you" "700" "zmodload zsh/stat; zstat -A m +mode \$XDG_CONFIG_HOME/dotcom-os; printf '%o\\n' \$(( m & 8#777 ))"
+check "dotcom away on its own says how to add a message" 'dotcom away "lunch, back at 1"' 'dotcom away'
+check "…and asked again, says how long you've been away" "you've been away" 'dotcom away >/dev/null; dotcom away'
+check "every mod command has a Tab menu" "all have one" 'local w m; for w in ${(k)_dotcom_mod_cmds}; do m=${_dotcom_mod_cmds[$w]}; (( $+functions[_dotcom_mod_${m}_complete] )) || print -r -- "missing: $m"; done; print all have one'
+refute "…none missing" "missing:" 'local w m; for w in ${(k)_dotcom_mod_cmds}; do m=${_dotcom_mod_cmds[$w]}; (( $+functions[_dotcom_mod_${m}_complete] )) || print -r -- "missing: $m"; done'
 check "away shows in the prompt" "away: lunch" 'dotcom away lunch >/dev/null; _dotcom_mods_collect badge; print -rl -- $reply'
 check "…and welcomes you back" "welcome back" 'dotcom away lunch >/dev/null; _dotcom_mods_preexec ls'
 check "the pet lives in the prompt when it's on" "Pixel (" 'dotcom mods on pet >/dev/null; _dotcom_mods_collect badge; print -rl -- $reply'

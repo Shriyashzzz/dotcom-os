@@ -68,10 +68,24 @@ _dotcom_mod_away_cmd() {
     _dotcom_ok "welcome back"
     return
   fi
+  # already away and no new message: say so, rather than resetting the clock
+  if (( ! $# )) && _dotcom_away_read; then
+    _dotcom_format_duration $(( EPOCHSECONDS - reply[1] ))
+    _dotcom_note "you've been away ${REPLY}${reply[2]:+: ${reply[2]}}. dotcom away off ends it; any command does too."
+    return
+  fi
   local msg="$*"
   msg=${msg//$'\t'/ }
   msg=${msg//$'\n'/ }
   [[ -d ${_dotcom_away_file:h} ]] || command mkdir -p ${_dotcom_away_file:h} 2>/dev/null
   print -r -- "$EPOCHSECONDS"$'\t'"$msg" >| $_dotcom_away_file
-  _dotcom_ok "away message set${msg:+: $msg}. The next command you run, in any window, means you're back."
+  _dotcom_ok "away${msg:+: $msg}. The next command you run, in any window, means you're back."
+  [[ -n $msg ]] || _dotcom_note "add a message for every window to show: dotcom away \"lunch, back at 1\""
+}
+
+_dotcom_mod_away_complete() {
+  (( CURRENT == 3 )) || { _message 'the rest of your away message'; return }
+  local -a opts=('off:end the away message now' 'back:the same: you are back')
+  _describe -t commands 'away' opts
+  _message 'or type a message, like: lunch, back at 1'
 }
