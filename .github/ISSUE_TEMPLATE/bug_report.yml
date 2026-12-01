@@ -1,0 +1,24 @@
+name: Bug report
+description: Something doesn't work the way the docs say
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Your setup
+      description: "Paste the output of: dotcom version; echo $ZSH_VERSION $TERM_PROGRAM; uname -sr"
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: plugins
+    attributes:
+      label: Plugin manager and other plugins
+      description: oh-my-zsh, antidote, zinit… and plugins like zsh-autosuggestions or zsh-vi-mode, if any.
