@@ -2,7 +2,17 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
+
+# read-only: nothing here needs to write to the repo
+permissions:
+  contents: read
+
+# a newer push to the same branch replaces a run still going
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
@@ -12,22 +22,51 @@ jobs:
       matrix:
         os: [macos-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install zsh
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y zsh
 
       - name: Check zsh syntax
-        run: for f in *.zsh lib/*.zsh lib/screensavers/*.zsh tests/*.zsh; do zsh -n "$f"; done
+        run: for f in *.zsh lib/*.zsh lib/screensavers/*.zsh lib/mods/*.zsh tests/*.zsh; do zsh -n "$f"; done
+
+      - name: Check the Python
+        run: python3 -m py_compile tools/*.py tests/keys.py
 
       - name: Run tests
         run: zsh tests/run.zsh
 
+      # macOS ships bash 3.2, which is what runs the installer there
+      - name: Install and uninstall with the system bash
+        if: runner.os == 'macOS'
+        run: |
+          home=$(mktemp -d)
+          printf 'alias ll="ls -la"\n' > "$home/.zshrc"
+          cp "$home/.zshrc" "$home/before"
+          env -u ZDOTDIR HOME="$home" /bin/bash ./install.sh < /dev/null
+          grep -q 'dotcom-os.zsh' "$home/.zshrc"
+          env -u ZDOTDIR HOME="$home" /bin/bash ./uninstall.sh
+          test ! -e "$home/.dotcom-os"
+          cmp "$home/before" "$home/.zshrc"
+
+      # the one-liner, piped the way people run it, from this checkout
+      - name: One-line install
+        run: |
+          home=$(mktemp -d)
+          cat get.sh | env -u ZDOTDIR HOME="$home" DOTCOM_REPO="$PWD" bash -s -- --yes
+          test -f "$home/.dotcom-os/dotcom-os.zsh"
+          grep -q 'dotcom-os.zsh' "$home/.zshrc"
+          env -u ZDOTDIR HOME="$home" bash "$home/.dotcom-os/uninstall.sh"
+          test ! -e "$home/.dotcom-os"
+          test ! -e "$home/.zshrc"
+
   shellcheck:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Lint the bash scripts
         run: shellcheck install.sh uninstall.sh get.sh
