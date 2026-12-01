@@ -86,9 +86,12 @@ a {
 a:visited { color: var(--visited); }
 a:hover { color: var(--web-blue-dark); text-decoration-thickness: 2px; }
 
+/* two-tone, so it shows on white, navy and every tinted tile:
+   a white halo against the element, a navy ring outside it */
 :focus-visible {
-  outline: 2px solid var(--web-blue);
+  outline: 2px solid var(--navy);
   outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
 }
 
 code {
@@ -229,6 +232,7 @@ code {
   animation: crawl 150s linear infinite;
 }
 .ticker-run { display: inline-flex; flex: none; }
+html:not(.js) .ticker-track { flex-wrap: wrap; row-gap: 2px; }
 .ticker:hover .ticker-belt,
 .ticker:focus-within .ticker-belt,
 .ticker.paused .ticker-belt { animation-play-state: paused; }
@@ -250,6 +254,8 @@ code {
   cursor: pointer;
 }
 .ticker-toggle:hover { color: #fff; }
+/* the ticker clips its overflow, so the ring goes inside the button */
+.ticker-toggle:focus-visible { outline-color: #fff; outline-offset: -4px; box-shadow: none; }
 
 @keyframes crawl {
   from { transform: translateX(0); }
@@ -288,7 +294,7 @@ code {
   display: block;
   font-weight: bold;
   font-size: 13px;
-  margin-bottom: 6px;
+  margin: 0 0 6px;
   color: var(--navy);
 }
 .install-row {
@@ -347,11 +353,20 @@ code {
   background: #eef2f9;
   border: 1px solid #c3cbd9;
   border-radius: 3px;
-  padding: 2px 8px;
+  padding: 3px 8px;
   cursor: pointer;
   position: relative;
 }
-.chip:hover { background: var(--yellow); border-color: var(--yellow-edge); }
+.chip > span { white-space: nowrap; }
+button.chip:hover { background: var(--yellow); border-color: var(--yellow-edge); }
+/* without a script the commands are plain text to select */
+code.chip.copy { cursor: auto; white-space: normal; }
+
+/* things that only work with a script running */
+html:not(.js) .js-only,
+html:not(.js) .btn.copy { display: none; }
+html:not(.js) .install-cmd,
+html:not(.js) .cmd-row code { border-right: 2px inset #c3cbd9; }
 
 /* the COPIED stamp: used things get stamped, they don't vanish */
 .copy[data-stamped]::after {
@@ -389,9 +404,10 @@ code {
 
 /* ── feature entries ────────────────────────────────────────────────── */
 
+/* the picture gets up to 500px, but the text always keeps 260px of its own */
 .entry {
   display: grid;
-  grid-template-columns: 500px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 500px) minmax(260px, 1fr);
   gap: 22px;
   align-items: start;
   margin: 0 22px;
@@ -427,30 +443,41 @@ code {
   overflow: hidden;
   box-shadow: 0 10px 22px rgba(11, 22, 48, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.45);
 }
+/* a focusable window keeps its shadow under the focus halo */
+.window:focus-visible { box-shadow: 0 0 0 2px #fff, 0 10px 22px rgba(11, 22, 48, 0.35); }
 .window-bar {
   position: relative;
   display: flex;
   align-items: center;
   gap: 6px;
-  height: 22px;
-  padding: 0 9px;
+  box-sizing: border-box;
+  height: 28px;              /* a macOS title bar */
+  padding: 9px 10px;
   background: linear-gradient(#2b3346, #232a3b);
   border-bottom: 1px solid #0b0f19;
+}
+/* Screenshots sit inside the window with room to breathe: their background
+   is the window's, so the padding is invisible except as space. */
+.window > img,
+.window > picture {
+  display: block;
+  padding: 6px 0 12px;
+  background: var(--term);
 }
 .window-bar i { width: 8px; height: 8px; border-radius: 50%; display: block; }
 .window-bar i:nth-child(1) { background: #ff5f57; }
 .window-bar i:nth-child(2) { background: #febc2e; }
 .window-bar i:nth-child(3) { background: #28c840; }
 .window-bar span {
-  position: absolute; left: 0; right: 0;
+  position: absolute; left: 0; right: 0; top: 8px;
   text-align: center;
-  font: 600 10px/22px -apple-system, "Helvetica Neue", Arial, sans-serif;
+  font: 600 10px/12px -apple-system, "Helvetica Neue", Arial, sans-serif;
   color: #9aa6bd;
   pointer-events: none;
 }
-.entry-wide .window-bar { height: 30px; gap: 8px; padding: 0 13px; }
+.entry-wide .window-bar { height: 30px; gap: 8px; padding: 8px 13px; }
 .entry-wide .window-bar i { width: 12px; height: 12px; }
-.entry-wide .window-bar span { font-size: 12px; line-height: 30px; }
+.entry-wide .window-bar span { top: 8px; font-size: 12px; line-height: 14px; }
 
 /* sticker captions, the builder-club way */
 .stickers {
@@ -471,6 +498,25 @@ code {
   box-shadow: 3px 3px 0 var(--navy);
 }
 .entry-wide .stickers span { font-size: 14px; }
+
+/* the demo's Pause / Play: a sticker you can press, top right of the tile */
+.demo-toggle {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  z-index: 1;
+  min-height: 28px;
+  padding: 2px 10px;
+  border: 0;
+  background: #fff;
+  color: var(--navy);
+  font: 700 14px/1.45 var(--mono);
+  box-shadow: 3px 3px 0 var(--navy);
+  cursor: pointer;
+}
+.demo-toggle:hover { background: var(--yellow); }
+.demo-toggle:active { translate: 2px 2px; box-shadow: 1px 1px 0 var(--navy); }
+.demo-glyph { display: inline-block; min-width: 2ch; text-align: center; font-size: 12px; }
 
 .entry-text h3 {
   margin: 0 0 8px;
@@ -498,7 +544,7 @@ code {
 .entry-wide .entry-text h3 { font-size: 28px; }
 .entry-cols {
   display: grid;
-  grid-template-columns: minmax(0, 62ch) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 62ch) minmax(max-content, 1fr);
   gap: 8px 32px;
   align-items: start;
 }
@@ -552,7 +598,7 @@ code {
   padding: 24px 0;
 }
 .theme-picker { display: flex; flex-direction: column; gap: 14px; }
-.theme-group { display: flex; flex-direction: column; gap: 4px; }
+.theme-group, .theme-radios { display: flex; flex-direction: column; gap: 4px; }
 .theme-group-title {
   margin: 0 0 2px;
   font: 700 12px var(--mono);
@@ -570,6 +616,9 @@ code {
   letter-spacing: 0;
   color: var(--ink-soft);
 }
+/* no script, no picker: the preview takes the row */
+html:not(.js) .themes { grid-template-columns: minmax(0, 1fr); }
+html:not(.js) .theme-picker { display: none; }
 .theme-option {
   display: grid;
   grid-template-columns: 54px 1fr;
@@ -694,7 +743,7 @@ code {
   letter-spacing: 0.06em;
 }
 .financials td { font-family: var(--mono); font-size: 13px; }
-.financials .burn { color: var(--coral); }
+.financials .burn { color: var(--stamp); }
 .press-note { margin: 0 0 10px; font-size: 13px; color: var(--ink-soft); }
 .press-list { margin: 0; padding: 0; list-style: none; }
 .press-list li {
@@ -776,7 +825,7 @@ code {
   text-align: center;
 }
 .footer nav { display: flex; flex-wrap: wrap; justify-content: center; margin-bottom: 8px; }
-.footer nav a { padding: 0 9px; }
+.footer nav a { display: inline-block; padding: 3px 9px; }
 .footer nav a + a { border-left: 1px solid #b4bfd2; }
 .footer p { margin: 4px 0 0; }
 
@@ -886,6 +935,225 @@ code {
   .strip-spot { display: none; }
 }
 
+/* ── documentation: the manual that came on the CD ──────────────────── */
+
+.nav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.footer nav a[aria-current="page"] { color: var(--navy); font-weight: bold; text-decoration: none; }
+
+.doc-lead .doc-title { font-size: clamp(34px, 5vw, 48px); }
+
+.docs {
+  display: grid;
+  grid-template-columns: 196px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin: 0 22px 0 12px;
+}
+
+/* a frame-style contents column, like a 2000 help system */
+.toc {
+  position: sticky;
+  top: 12px;
+  margin-top: 28px;
+  border: 1px solid var(--rule);
+  background: #f1f4fa;
+  font-size: 13px;
+}
+.toc-title {
+  margin: 0;
+  padding: 4px 10px;
+  background: var(--navy);
+  color: #fff;
+  font: 700 13px/1.5 var(--mono);
+}
+.toc ol { list-style: none; margin: 0; padding: 6px 0; }
+.toc a {
+  display: block;
+  padding: 4px 12px;
+  color: var(--web-blue-dark);
+  text-decoration: none;
+}
+.toc a:visited { color: var(--web-blue-dark); }
+.toc a:hover { background: #fff; text-decoration: underline; text-underline-offset: 3px; }
+/* the selected entry is an inverted row, the way help frames marked it */
+.toc a[aria-current="true"],
+.toc a[aria-current="true"]:visited {
+  background: var(--web-blue);
+  color: #fff;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.doc { min-width: 0; padding-bottom: 8px; }
+.doc section { scroll-margin-top: 12px; }
+.doc .bar { margin: 28px 0 0; }
+.doc h3 {
+  margin: 30px 0 10px;
+  font-family: var(--display);
+  font-weight: 750;
+  font-stretch: 96%;
+  font-size: 20px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--navy);
+  scroll-margin-top: 12px;
+}
+.doc h4 { margin: 22px 0 8px; font-size: 14px; color: var(--navy); }
+.doc p, .doc li, .doc dd { max-width: 68ch; line-height: 1.65; }
+.doc p { margin: 12px 0 0; }
+.doc .bar + p, .doc .bar + table, .doc .bar + pre { margin-top: 16px; }
+.doc .cmd-row { margin-top: 12px; }
+.doc .cmd-row code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.doc code { white-space: nowrap; }
+.doc td code, .doc th code, .doc .faq code { white-space: normal; overflow-wrap: anywhere; }
+/* the narrowest phones: a long path or command in a sentence may wrap */
+@media (max-width: 420px) {
+  .doc p code, .doc li code { white-space: normal; overflow-wrap: anywhere; }
+}
+/* columns count the same whether the first cell is a th or a td */
+.ref.ref-switch tbody th, .ref.ref-switch td:nth-child(1) { width: 16%; }
+.ref.ref-switch td:nth-child(2) { width: 32%; }
+.ref.ref-switch td:nth-child(3) { width: 10%; white-space: nowrap; }
+.ref.ref-switch td:nth-child(2) code { white-space: nowrap; }
+/* mods: a narrow name column, room for how to try it */
+.ref.ref-mods tbody th, .ref.ref-mods td:nth-child(1) { width: 14%; }
+.ref.ref-mods td:nth-child(3) { width: 30%; }
+/* a terminal shown as text rather than a picture (homepage mods entry) */
+.term-static { color: #a9b3c6; min-height: 0; font-size: 13px; white-space: pre-wrap; }
+.var-inline { display: none; }
+.doc .back { max-width: none; margin: 18px 0 0; font-size: 13px; text-align: right; }
+
+/* contents, grouped by what you came for: start, guides, reference, help */
+.toc-group {
+  margin: 0;
+  padding: 8px 12px 2px;
+  border-top: 1px solid #d3d9e5;
+  color: var(--ink-soft);
+  font: 700 11px/1.4 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.toc-title + .toc-group { border-top: 0; }
+.toc .toc-group + ol { padding-top: 0; }
+
+/* the four ways in, under the title */
+.doc-map { margin: 14px 0 0; padding: 0; list-style: none; max-width: 68ch; }
+.doc-map li { margin-top: 6px; line-height: 1.55; }
+
+/* notes and warnings: a ruled box, the way a 2000 help file set them apart */
+.doc .callout {
+  max-width: 68ch;
+  margin: 16px 0 0;
+  padding: 10px 14px;
+  border: 1px solid #b4c8ea;
+  background: #f1f6ff;
+}
+.doc .callout strong:first-child { color: var(--web-blue-dark); }
+.doc .callout-warn { border-color: #e6c2a0; background: #fff6ec; }
+.doc .callout-warn strong:first-child { color: #9a4508; }
+
+/* the quick start: numbered steps with room for a command and its result */
+.steps-big { padding-left: 24px; }
+.steps-big > li { padding-left: 4px; }
+.steps-big > li + li { margin-top: 14px; }
+.steps-big > li > p:first-child { margin-top: 0; }
+.steps-big .code-show { margin-top: 10px; }
+
+.doc-edit {
+  margin: 36px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid #d3d9e5;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.steps { margin: 10px 0 0; padding-left: 22px; }
+.steps li + li, .plain li + li { margin-top: 4px; }
+.plain { margin: 10px 0 0; padding-left: 20px; }
+
+/* reference tables: the homepage's spec sheet, three or four columns */
+.ref {
+  width: 100%;
+  margin-top: 14px;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.ref th, .ref td {
+  border: 1px solid #b4bfd2;
+  padding: 7px 10px;
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.5;
+}
+.ref thead th {
+  background: var(--navy);
+  color: #fff;
+  font: 700 12px/1.5 var(--mono);
+  letter-spacing: 0.01em;
+}
+/* the first column: a row header (th scope=row), or a td on older tables */
+.ref tbody th,
+.ref tbody td:first-child { background: #eef2f9; color: var(--navy); font-weight: normal; }
+/* the pressed blue keeps links readable on the tinted column */
+.ref tbody th a,
+.ref tbody td:first-child a { color: var(--web-blue-dark); }
+.ref tbody th a:visited,
+.ref tbody td:first-child a:visited { color: var(--visited); }
+.ref tbody tr:nth-child(even) td:not(:first-child) { background: #f8f9fc; }
+.ref tbody th, .ref td:first-child { width: 34%; }
+.ref-cmd tbody th, .ref-cmd td:first-child { width: 46%; }
+.ref td code { background: #fff; }
+.ref tbody th code,
+.ref tbody td:first-child code { background: transparent; border-color: transparent; padding: 0; }
+
+/* multi-line commands: the install field, taller */
+.code {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  background: var(--term);
+  color: var(--mint);
+  border: 2px inset #c3cbd9;
+  font: 13px/1.7 var(--mono);
+  /* long lines wrap, so there is nothing to scroll sideways (and no scroller
+     a keyboard can't reach) */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.copy-under { margin-top: 6px; }
+.code-show { color: #a9b3c6; margin-top: 16px; }
+.t-r { color: #f08a8a; } .t-b { color: #8fb3ff; } .t-g { color: #9fd3a8; }
+.t-p { color: #e8b4d8; } .t-dim { color: #7d89a3; } .t-fg { color: #a9b3c6; }
+.t-dir { color: #8fb3ff; font-weight: 700; }
+
+.faq { margin: 16px 0 0; }
+.faq dt { font-weight: bold; color: var(--navy); }
+.faq dt + dd { margin: 4px 0 0; }
+.faq dd + dt { margin-top: 16px; padding-top: 16px; border-top: 1px dotted #c3cbd9; }
+.faq dd { margin-left: 0; }
+
+@media (max-width: 860px) {
+  .docs { grid-template-columns: minmax(0, 1fr); margin: 0 16px; gap: 0; }
+  .toc { position: static; }
+  .toc ol { columns: 2; column-gap: 8px; }
+  .toc li { break-inside: avoid; }
+}
+@media (max-width: 520px) {
+  .toc ol { columns: 1; }
+  .ref { font-size: 13px; }
+  .ref th, .ref td { padding: 6px 8px; }
+  .ref tbody th, .ref td:first-child, .ref-cmd tbody th, .ref-cmd td:first-child { width: 42%; }
+  .ref.ref-mods tbody th, .ref.ref-mods td:nth-child(1) { width: 24%; }
+  .ref.ref-mods td:nth-child(3) { width: 32%; }
+  /* phones: the variable moves under its switch, three columns instead of four */
+  .ref.ref-switch th:nth-child(2), .ref.ref-switch td:nth-child(2) { display: none; }
+  .ref.ref-switch tbody th, .ref.ref-switch td:nth-child(1) { width: 46%; }
+  .ref.ref-switch td:nth-child(3) { width: auto; }
+  .var-inline { display: block; margin-top: 4px; }
+  .var-inline code { font-size: 11px; color: var(--ink-soft); }
+  .copy-under { width: auto; }
+}
+
 /* ── smaller screens ────────────────────────────────────────────────── */
 
 @media (max-width: 1000px) {
@@ -903,10 +1171,12 @@ code {
   .entry-wide .entry-text h3 { font-size: 24px; }
   .install, .investors { margin: 0 16px; }
   .strip-spot { margin: 28px 16px 0; }
-  /* the crash chart stays readable on phones: it scrolls sideways */
+  /* wide screenshots stay readable on phones: they scroll sideways, at the
+     width each one asks for (--phone-w), and get a tab stop from app.js */
   .window-scroll { overflow-x: auto; scrollbar-width: thin; scrollbar-color: #3a4870 var(--term); }
   .window-scroll .window-bar { position: sticky; left: 0; width: 100%; }
-  .window-scroll img { width: 640px; max-width: none; }
+  .window-scroll img { width: var(--phone-w, 640px); max-width: none; }
+  .window-scroll:focus-visible { outline-offset: -2px; }
   .entry-cols, .entry-cols:has(.saver-list) { grid-template-columns: minmax(0, 1fr); }
   .entry-cols > .try { padding-left: 0; border-left: 0; }
   .saver-list { margin-top: 6px; padding-left: 12px; }
@@ -931,8 +1201,7 @@ code {
     overflow-wrap: anywhere;
   }
   .btn { width: 100%; }
-  .theme-group { display: grid; grid-template-columns: 1fr 1fr; }
-  .theme-group-title { grid-column: 1 / -1; }
+  .theme-radios { display: grid; grid-template-columns: 1fr 1fr; }
   .theme-option { grid-template-columns: 1fr; gap: 4px; }
   .theme-option small { display: none; }
   .swatch { height: 18px; }
@@ -941,10 +1210,24 @@ code {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .ticker-belt { animation: none; }
-  .ticker-track { overflow-x: auto; }
+  .ticker-track { overflow-x: auto; scrollbar-width: thin; scrollbar-color: #3a4870 var(--term); }
+  .ticker-run[aria-hidden="true"] { display: none; }
+  /* the ticker clips its overflow, so the ring goes inside */
+  .ticker-track:focus-visible { outline-color: #fff; outline-offset: -3px; box-shadow: none; }
+  .ticker-toggle { display: none; }
   .copy[data-stamped]::after { animation: none; }
   .window-live, .term { transition: none; }
 }
 
 /* a command in a sentence never breaks in the middle */
 .entry-text p code, .mini-list code, .method p code, .after code, .theme-note code, .section-intro code { white-space: nowrap; }
+/* except a long one, which may wrap between its parts (each part a <span>) */
+.entry-text p code.code-parts { white-space: normal; }
+.code-parts > span { white-space: nowrap; }
+
+/* ── 404: the page that isn't there ─────────────────────────────────── */
+
+.lost-window { margin-top: 22px; max-width: 520px; }
+.lost-window .term { padding: 14px 16px 16px; }
+.lost-links { margin: 18px 0 0; padding: 0; list-style: none; line-height: 1.65; }
+.lost-links li + li { margin-top: 4px; }
