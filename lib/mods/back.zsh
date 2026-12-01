@@ -93,6 +93,13 @@ _dotcom_back_step() {
 
 _dotcom_mod_back_cmd() { _dotcom_back_step ${_dotcom_mod_word:-back} "$@" }
 
+_dotcom_mod_back_complete() {
+  (( CURRENT == 3 )) || return
+  local -a opts=('-l:list where back and forward would take you')
+  _describe -t commands 'back' opts
+  _message 'or how many folders to go, like 2'
+}
+
 # plain `back` and `forward`, unless something else already has the name
 _dotcom_back_free() {
   (( $+commands[$1] || $+aliases[$1] )) && return 1

@@ -121,13 +121,18 @@ _dotcom_mod_fav_cmd() {
 
 _dotcom_mod_fav_complete() {
   _dotcom_fav_read
-  local -a names=()
+  local -a picks=()
   local -i i
-  for (( i = 1; i < ${#reply}; i += 2 )); do names+=(${reply[i]}); done
+  for (( i = 1; i < ${#reply}; i += 2 )); do
+    picks+=("${reply[i]//:/\\:}:go to ${${$(_dotcom_short_path ${reply[i+1]})}//:/\\:}")
+  done
   if (( CURRENT == 3 )); then
-    compadd add rm
-    compadd -a names
+    picks+=('add:save this folder (add work: give it a name)' 'rm:forget a favorite')
+    _describe -t favorites 'favorites' picks
   elif [[ $words[3] == (rm|remove|delete) ]]; then
-    compadd -a names
+    picks=(${picks:#(add|rm):*})
+    _describe -t favorites 'favorite to forget' picks
+  elif [[ $words[3] == add ]]; then
+    _message 'a short name for this folder, like: work'
   fi
 }

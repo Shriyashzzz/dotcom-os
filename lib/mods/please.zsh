@@ -44,3 +44,5 @@ if ! (( $+commands[please] || $+aliases[please] )) && \
     _dotcom_mod_please_cmd "$@"
   }
 fi
+
+_dotcom_mod_please_complete() { (( CURRENT == 3 )) && compadd -x 'nothing to add: it runs your last command again, with sudo' }

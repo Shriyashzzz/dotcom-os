@@ -136,4 +136,10 @@ _dotcom_mod_tip_cmd() {
   print -P -- "%F{${c[spark]}}✦%f %F{${c[dim]}}Tip:%f %F{${c[text]}}${REPLY//\%/%%}%f"
 }
 
-_dotcom_mod_tip_complete() { (( CURRENT == 3 )) && compadd next }
+_dotcom_mod_tip_complete() {
+  (( CURRENT == 3 )) || return
+  local -a picks=('next:another tip, please')
+  _describe -t tip 'tip' picks
+  _dotcom_menu_only
+  compadd -x 'or nothing: today'\''s tip again'
+}

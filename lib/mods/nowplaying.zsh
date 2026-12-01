@@ -55,3 +55,5 @@ _dotcom_mod_nowplaying_cmd() {
     _dotcom_note "nothing playing. The silence of a 56k modem that finally connected."
   fi
 }
+
+_dotcom_mod_nowplaying_complete() { (( CURRENT == 3 )) && compadd -x 'nothing to add: dotcom np shows the song that is playing' }

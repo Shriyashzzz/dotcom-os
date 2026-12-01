@@ -122,4 +122,10 @@ _dotcom_mod_eta_cmd() {
   _dotcom_note "forget them all: dotcom eta forget"
 }
 
-_dotcom_mod_eta_complete() { compadd forget }
+_dotcom_mod_eta_complete() {
+  (( CURRENT == 3 )) || return
+  local -a picks=('forget:forget every estimate and start over')
+  _describe -t eta 'eta' picks
+  compadd -x 'or nothing: your slowest commands, and how long they take'
+  _dotcom_menu_only
+}

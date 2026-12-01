@@ -900,59 +900,132 @@ _dotcom_cmd_uninstall() {
 # tab completion
 # ---------------------------------------------------------------------------
 
+# With a single choice, Tab would type it in for you and the menu (with
+# its hint) would never show: list it instead, on an empty word.
+_dotcom_menu_only() {
+  [[ -z $PREFIX ]] || return 0
+  compstate[insert]=''
+  compstate[list]='list force'
+}
+
 _dotcom_complete() {
   local -a commands=(help theme name preview reload update uninstall version ipo y2k crash screensaver stock webring mods ${(k)_dotcom_mod_cmds} $_dotcom_switch_order)
   if (( CURRENT == 2 )); then
-    compadd -a commands
+    # each with what it does, so Tab is a menu, not just a list of words
+    local -A what=(
+      help 'everything dotcom can do' theme 'list themes, or switch: theme <name>'
+      name 'the name in the prompt' preview 'replay the intro' reload 'reload the theme'
+      update 'get the newest version' uninstall 'remove dotcom.os' version 'print the version'
+      ipo 'take your terminal public' y2k 'relive midnight, 1999' crash 'the Nasdaq, 1995–2002'
+      screensaver 'start or pick a screensaver' stock 'your session as a stock chart'
+      webring 'hop between your git projects' mods 'list mods, or switch one on or off'
+      claude 'your Claude limits and tokens' banner 'banner style and year'
+      achievements 'your trophy case'
+    )
+    local -a menu=()
+    local word mod desc
+    for word in $commands banner claude achievements; do
+      desc=''
+      if [[ -n ${what[$word]} ]]; then
+        desc=${what[$word]}
+      elif mod=${_dotcom_mod_cmds[$word]} && [[ -n $mod ]]; then
+        desc=${_dotcom_mod_desc[$mod]}
+      elif [[ -n ${_dotcom_switch_desc[$word]} ]]; then
+        desc="on|off: ${_dotcom_switch_desc[$word]}"
+      fi
+      (( ${#desc} > 58 )) && desc="${desc[1,57]% *}…"
+      menu+=("$word${desc:+:${desc//:/\:}}")
+    done
+    menu=(${(u)menu})
+    _describe -t commands 'dotcom' menu
   else
     case $words[2] in
       theme)
         if (( CURRENT == 3 )); then
-          compadd -a _dotcom_theme_names
-          compadd create delete auto
+          local -a picks=() t
+          for t in $_dotcom_theme_names; do picks+=("$t:${${_dotcom_theme_desc[$t]:-one you made}//:/\\:}"); done
+          picks+=('create:make your own, color by color' 'delete:delete one you made' 'auto:one theme by day, another by night')
+          _describe -t themes 'themes' picks
         elif [[ $words[3] == (delete|remove|rm) ]]; then
           compadd -a _dotcom_user_themes
         elif [[ $words[3] == auto ]]; then
-          compadd -a _dotcom_theme_names
+          compadd -X 'the day theme, then the night one' -a _dotcom_theme_names
+        elif [[ $words[3] == (create|new) ]]; then
+          _message 'a name for it, like: retro-wave'
         fi
         ;;
-      name)             compadd -- --reset ;;
-      webring)          compadd next prev random list refresh ;;
+      name)
+        local -a picks=('--reset:back to your username')
+        _describe -t names 'name' picks
+        compadd -x 'or the name to show, like: Neo'
+        ;;
+      webring)
+        local -a picks=('next:the next site in the ring' 'prev:the one before' 'random:surprise me'
+                        'list:every project in the ring' 'refresh:look for new projects')
+        _describe -t webring 'webring' picks
+        ;;
       screensaver)
         if (( CURRENT == 3 )); then
-          compadd now list try style off 5 10 15 30
-        elif [[ $words[3] == try ]]; then
-          compadd -a _dotcom_screensavers
-        elif [[ $words[3] == style ]]; then
-          compadd random
-          compadd -a _dotcom_screensavers
+          local -a picks=('now:start one right now' 'list:all of them, and which one is picked'
+                          'try:watch one without picking it' 'style:pick the one you get'
+                          'off:never start on its own' 'on:after 10 idle minutes'
+                          '5:after 5 idle minutes' '15:after 15 idle minutes' '30:after 30 idle minutes')
+          _describe -t screensaver 'screensaver' picks
+        elif [[ $words[3] == (try|style) ]]; then
+          local -a picks=() n
+          [[ $words[3] == style ]] && picks+=('random:a different one every time')
+          for n in $_dotcom_screensavers; do picks+=("$n:${${_dotcom_screensaver_desc[$n]}//:/\\:}"); done
+          _describe -t screensavers 'screensavers' picks
         fi
         ;;
       banner)
         if (( CURRENT == 3 )); then
-          compadd on off style year
+          local -a picks=('on:show the banner in new windows' 'off:no banner'
+                          'style:ticker, logo, matrix or minimal' 'year:pin the bubble to a year')
+          _describe -t banner 'banner' picks
         elif [[ $words[3] == style ]]; then
-          compadd -a _dotcom_banner_styles
+          local -a picks=('ticker:the stock ticker box' 'logo:the big pixel logo'
+                          'matrix:a second of green rain' 'minimal:a couple of quiet lines')
+          _describe -t styles 'banner styles' picks
         elif [[ $words[3] == year ]]; then
-          compadd auto 1995 1996 1997 1998 1999 2000 2001 2002 2003
+          local -a picks=('auto:a quarter a day, through the whole bubble' '1995:the web is new' '1997:everyone needs a home page'
+                          '1999:the party' '2000:the peak, March 10' '2000q1:the very top' '2001:the crash'
+                          '2002:the bottom' '2003:rebooting')
+          _describe -t years 'years' picks
         fi
         ;;
-      claude)           compadd on off ;;
+      claude)
+        local -a picks=('on:your limits in the prompt and banner' 'off:keep them out of the prompt')
+        _describe -t claude 'claude' picks
+        ;;
       mods)
         if (( CURRENT == 3 )); then
-          compadd on off list
-        else
-          compadd -a _dotcom_mods
+          local -a picks=('on:switch a mod on' 'off:switch a mod off' 'list:every mod, and how to use it')
+          _describe -t mods 'mods' picks
+        elif [[ $words[3] == (on|off) ]]; then
+          # only the ones it would change: on offers mods that are off
+          local -a picks=() m
+          for m in $_dotcom_mods; do
+            if [[ $words[3] == on ]]; then _dotcom_mod_on $m && continue
+            else _dotcom_mod_on $m || continue
+            fi
+            picks+=("$m:${${_dotcom_mod_desc[$m]}//:/\\:}")
+          done
+          _describe -t mods "mods to switch ${words[3]}" picks
         fi
         ;;
-      achievements)     compadd on off ;;
+      achievements)
+        local -a picks=('on:achievement banners' 'off:no more trophies')
+        _describe -t achievements 'achievements' picks
+        ;;
       # every other switch: on or off (this has to stay last: case stops at
       # the first pattern that matches)
       *)
         if [[ -n ${_dotcom_mod_cmds[$words[2]]} ]] && (( $+functions[_dotcom_mod_${_dotcom_mod_cmds[$words[2]]}_complete] )); then
           _dotcom_mod_${_dotcom_mod_cmds[$words[2]]}_complete
         elif (( ${_dotcom_switch_order[(Ie)$words[2]]} )); then
-          compadd on off
+          local -a picks=("on:turn on ${${_dotcom_switch_desc[$words[2]]}//:/\\:}" 'off:turn it off')
+          _describe -t switch "$words[2]" picks
         fi
         ;;
     esac

@@ -112,5 +112,16 @@ _dotcom_mod_focus_cmd() {
 }
 
 _dotcom_mod_focus_complete() {
-  (( CURRENT == 3 )) && compadd 25 50 90 stop
+  if (( CURRENT == 3 )); then
+    local -a picks=(
+      '25:a classic pomodoro'
+      '50:a long stretch'
+      '90:deep work, phone in another room'
+      'stop:stop the timer early'
+    )
+    _describe -t focus 'minutes of focus' picks
+    compadd -x 'any whole number of minutes, then what it is for: 25 docs'
+  elif [[ $words[3] == <-> ]]; then
+    _message 'what it is for (optional), like: docs'
+  fi
 }

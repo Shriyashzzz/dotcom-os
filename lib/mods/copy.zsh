@@ -44,5 +44,9 @@ _dotcom_mod_copy_cmd() {
 }
 
 _dotcom_mod_copy_complete() {
-  (( CURRENT == 3 )) && { compadd path; _files }
+  (( CURRENT == 3 )) || return
+  local -a picks=('path:this folder'\''s path')
+  _describe -t copy 'copy' picks
+  compadd -x 'or a file to copy what is in it; nothing copies the last command'
+  _files
 }

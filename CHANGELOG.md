@@ -4,6 +4,11 @@ All notable changes to dotcom.os. The format follows [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Changed
+
+- **Tab shows a menu, with what each choice does,** for every `dotcom` command, subcommand, theme, screensaver, banner style and mod (`dotcom pet <Tab>`: feed, name). Where you type your own words, it says so (`dotcom away <Tab>`: or type a message, like: lunch, back at 1). `dotcom mods on <Tab>` offers only the mods that are off.
+- `dotcom away` on its own says how to add a message, and asked again, how long you've been away.
+
 ## [2.2.0] - 2026-12-01
 
 The "where am I" release.

@@ -149,5 +149,11 @@ _dotcom_mod_notes_cmd() {
 }
 
 _dotcom_mod_notes_complete() {
-  [[ $words[2] == note ]] && (( CURRENT == 3 )) && compadd done
+  (( CURRENT == 3 )) || return
+  if [[ $words[2] == note ]]; then
+    local -a picks=('done:clear a note here when it is done: done 1')
+    _describe -t notes 'notes' picks
+    compadd -x 'or type the note, like: "fix the login bug"'
+    _dotcom_menu_only
+  fi
 }
