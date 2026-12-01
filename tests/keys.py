@@ -35,6 +35,20 @@ ENV = dict(BASE, HOME=f"{TMP}/home", ZDOTDIR=f"{TMP}/zdot",
            DOTCOM_GIT_ASYNC="off")
 
 
+def wait_for_prompt(fd, seconds=20):
+    """Reads until the prompt's arrow shows up: only then is the shell
+    ready for keys (a fixed wait lost the first key on slow CI machines)."""
+    seen, end = b"", time.time() + seconds
+    while time.time() < end and "➜".encode() not in seen:
+        ready, _, _ = select.select([fd], [], [], 0.05)
+        if ready:
+            try:
+                seen += os.read(fd, 65536)
+            except OSError:
+                return
+    drain(fd, 0.3)
+
+
 def drain(fd, seconds):
     end = time.time() + seconds
     while time.time() < end:
@@ -84,7 +98,7 @@ def run_press(name, expect_line, expect_clip, *keys, finish=True):
     if pid == 0:
         os.chdir(f"{TMP}/home")
         os.execvpe("zsh", ["zsh", "-i"], ENV)
-    drain(fd, 1.5)
+    wait_for_prompt(fd)
     for key in keys:
         if key == "PAUSE":
             drain(fd, 1.0)
