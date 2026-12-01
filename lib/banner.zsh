@@ -10,7 +10,7 @@
 # Every style tells the story of the bubble, a quarter a day (bubble.zsh):
 # the Nasdaq, the valuation, the burn rate and the headlines follow it.
 # Every style can add a headline (DOTCOM_HEADLINES) and a line of live
-# stats: uptime and your commits today (DOTCOM_STATS).
+# stats: uptime, your commits and visitors today (DOTCOM_STATS).
 #
 #   DOTCOM_BANNER=off      no banner at all
 #   DOTCOM_ANIMATION=off   no dial-up intro, ticker or rain
@@ -24,7 +24,7 @@ if zmodload zsh/zselect 2>/dev/null; then
   # zselect returns 1 when it times out, which is the normal case here
   _dotcom_nap() { zselect -t $1 2>/dev/null; return 0 }
 else
-  _dotcom_nap() { sleep $(( $1 / 100.0 )) }
+  _dotcom_nap() { command sleep $(( $1 / 100.0 )) }
 fi
 
 # ---------------------------------------------------------------------------
@@ -123,7 +123,39 @@ _dotcom_headline() {
 }
 
 # ---------------------------------------------------------------------------
-# Live stats: how long the computer has been on, and commits today
+# The hit counter: every command you run today is a visitor, counted in
+# ~/.config/dotcom-os/hits and shown in the banner like a 1998 homepage:
+#   you are visitor #000042 today
+# ---------------------------------------------------------------------------
+
+typeset -g _dotcom_hits_file=${_dotcom_config_file:h}/hits
+
+# Today's count, in $REPLY.
+_dotcom_hits_read() {
+  local today line=''
+  strftime -s today '%Y-%m-%d' $EPOCHSECONDS
+  [[ -r $_dotcom_hits_file ]] && line=$(<$_dotcom_hits_file)
+  if [[ ${line%% *} == $today && ${line##* } == <-> ]]; then
+    REPLY=${line##* }
+  else
+    REPLY=0
+  fi
+}
+
+# Called before every command.
+_dotcom_hits_count() {
+  emulate -L zsh
+  [[ ${DOTCOM_STATS:-on} == off ]] && return 0
+  local today
+  strftime -s today '%Y-%m-%d' $EPOCHSECONDS
+  _dotcom_hits_read
+  [[ -d ${_dotcom_hits_file:h} ]] || command mkdir -p ${_dotcom_hits_file:h} 2>/dev/null
+  print -r -- "$today $(( REPLY + 1 ))" >| $_dotcom_hits_file 2>/dev/null
+}
+add-zsh-hook preexec _dotcom_hits_count
+
+# ---------------------------------------------------------------------------
+# Live stats: how long the computer has been on, commits and visitors today
 # ---------------------------------------------------------------------------
 
 _dotcom_stats() {
@@ -152,11 +184,17 @@ _dotcom_stats() {
   fi
 
   # commits you made today, if the window opened inside a git repo
-  if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    local email=$(git config user.email 2>/dev/null)
-    local -a today=(${(f)"$(git log --since=midnight --author="$email" --format=%h 2>/dev/null)"})
+  local email
+  # (an empty email would count everyone's commits, so then none are counted)
+  if _dotcom_git rev-parse --is-inside-work-tree >/dev/null 2>&1 &&
+     email=$(_dotcom_git config user.email 2>/dev/null) && [[ -n $email ]]; then
+    local -a today=(${(f)"$(_dotcom_git log --since=midnight --author="$email" --format=%h 2>/dev/null)"})
     parts+=("${#today} commit${${${#today}:#1}:+s} today")
   fi
+
+  # the hit counter, six digits like the real ones
+  _dotcom_hits_read
+  (( REPLY )) && parts+=("visitor #${(l:6::0:)REPLY} today")
 
   # Claude's 5-hour limit, when the claude switch is on and the Claude Code
   # mod has reported one lately
@@ -404,6 +442,7 @@ _dotcom_style_matrix() {
 # ---------------------------------------------------------------------------
 
 _dotcom_banner() {
+  emulate -L zsh
   # print -P must not expand $400 or $0 as variables
   setopt localoptions no_prompt_subst
   [[ ${DOTCOM_BANNER:-on} == off ]] && return
@@ -436,6 +475,7 @@ _dotcom_banner() {
 
   {
     _dotcom_style_$style $animate "$headline" "$stats"
+    (( $+functions[_dotcom_mods_banner_lines] )) && _dotcom_mods_banner_lines
   } always {
     if (( animate )); then
       print -n -- "\e[?25h"

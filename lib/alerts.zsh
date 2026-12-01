@@ -39,7 +39,7 @@ on run argv
 end run
 APPLESCRIPT
   elif (( $+commands[notify-send] )); then
-    notify-send "$1" "$2" &>/dev/null
+    notify-send -- "$1" "$2" &>/dev/null
   fi
 }
 
@@ -51,8 +51,10 @@ _dotcom_after_command() {
 
   _dotcom_format_duration $elapsed
   local took=$REPLY cmd=${_dotcom_last_cmd[1,60]} title
+  local message="$cmd · $took"
   if (( _dotcom_last_status == 0 )); then
-    title='dotcom.os: download complete'
+    title="You've got mail!"
+    message="download complete: $message"
   else
     _dotcom_http_status $_dotcom_last_status "$_dotcom_last_cmd"
     title="dotcom.os: ${reply[1]} ${reply[2]}"
@@ -61,7 +63,7 @@ _dotcom_after_command() {
   # in the background, so the prompt shows up right away
   {
     if ! _dotcom_terminal_is_front; then
-      [[ ${DOTCOM_NOTIFY:-on} != off ]] && _dotcom_notify "$title" "$cmd · $took"
+      [[ ${DOTCOM_NOTIFY:-on} != off ]] && _dotcom_notify "$title" "$message"
       _dotcom_play done
     fi
   } &!

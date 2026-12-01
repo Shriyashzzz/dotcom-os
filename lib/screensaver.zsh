@@ -27,6 +27,10 @@ typeset -gA _dotcom_screensaver_desc=()
 # ---------------------------------------------------------------------------
 
 _dotcom_setup_screensaver() {
+  # The trap below has to outlive this function. emulate -L (in the loader
+  # and in dotcom) turns local_traps on, which would throw it away, and
+  # TMOUT without TRAPALRM closes the shell instead of starting a screensaver.
+  setopt localoptions no_local_traps
   local mins=${DOTCOM_SCREENSAVER:-10}
 
   if [[ $mins == (off|0) ]]; then
@@ -49,6 +53,7 @@ _dotcom_setup_screensaver() {
 }
 
 _dotcom_screensaver_from_prompt() {
+  emulate -L zsh
   # only while you're sitting at the prompt
   zle || return 0
   zle _dotcom_screensaver_widget
@@ -57,9 +62,18 @@ _dotcom_screensaver_from_prompt() {
 # Runs as a line-editor widget, because only widgets can see what's typed.
 # zsh counts idle time from when the prompt appeared, not from your last
 # key, so a half-typed line means you're busy: leave it alone.
+#
+# It doesn't start over SSH (all those frames would go down the wire), and
+# once it has run for 30 minutes it rests until you use that window again,
+# so a forgotten tab doesn't keep a CPU core busy all night.
+typeset -gi _dotcom_ss_rested=0
 _dotcom_screensaver_widget() {
+  emulate -L zsh
   [[ -z $BUFFER ]] || return 0
-  _dotcom_screensaver
+  [[ -n ${SSH_CONNECTION:-} ]] && return 0
+  (( _dotcom_ss_rested )) && return 0
+  _dotcom_ss_seconds=${DOTCOM_SCREENSAVER_MAX:-1800} _dotcom_screensaver
+  (( _dotcom_ss_ran_out )) && _dotcom_ss_rested=1
   zle .reset-prompt
 }
 zle -N _dotcom_screensaver_widget
@@ -83,6 +97,10 @@ _dotcom_screensaver() {
   local -A c=("${(@kv)_dotcom_color}")
   local -i rows=${LINES:-24} cols=${COLUMNS:-80} tick=0
   local -i max_frames=${DOTCOM_SS_FRAMES:-0}
+  # started on its own, it stops after this many seconds
+  local -i until=0
+  (( ${_dotcom_ss_seconds:-0} > 0 )) && until=$(( EPOCHSECONDS + _dotcom_ss_seconds ))
+  typeset -gi _dotcom_ss_ran_out=0
   local frame key
   local -F delay=0.06
   # Keys come from the terminal itself: when the screensaver starts on its
@@ -107,6 +125,7 @@ _dotcom_screensaver() {
       print -nP -- "$frame"
       (( tick++ ))
       (( max_frames && tick >= max_frames )) && break
+      (( until && EPOCHSECONDS >= until )) && { _dotcom_ss_ran_out=1; break }
       if [[ $keys == stdin ]]; then
         read -s -k -t $delay key && break
       elif [[ $keys == tty ]]; then
@@ -170,6 +189,60 @@ _dotcom_ss_clip() {
   (( x + ${#s} - 1 > cols )) && s=${s[1,$(( cols - x + 1 ))]}
   REPLY=$s
   typeset -g REPLY2=$x
+}
+
+# ── big pixel digits (the y2k and clock screensavers) ─────────────────────
+
+# 5×7 pixel digits, drawn four text rows tall with half blocks
+typeset -gA _dotcom_ss_digits_px=(
+  0 '.###. #...# #..## #.#.# ##..# #...# .###.'
+  1 '..#.. .##.. ..#.. ..#.. ..#.. ..#.. .###.'
+  2 '.###. #...# ....# ...#. ..#.. .#... #####'
+  3 '####. ....# ....# .###. ....# ....# ####.'
+  4 '...#. ..##. .#.#. #..#. ##### ...#. ...#.'
+  5 '##### #.... ####. ....# ....# #...# .###.'
+  6 '..##. .#... #.... ####. #...# #...# .###.'
+  7 '##### ....# ...#. ..#.. .#... .#... .#...'
+  8 '.###. #...# #...# .###. #...# #...# .###.'
+  9 '.###. #...# #...# .#### ....# ...#. .##..'
+  : '. # . . . # .'
+)
+typeset -gA _dotcom_ss_digits
+
+# turns the pixel rows into four text rows per glyph, once
+_dotcom_ss_build_digits() {
+  (( ${#_dotcom_ss_digits} )) && return
+  local g row top bot out
+  local -a px
+  local -i r i
+  for g in ${(k)_dotcom_ss_digits_px}; do
+    px=(${=_dotcom_ss_digits_px[$g]} ${(l:${#${${=_dotcom_ss_digits_px[$g]}[1]}}::.:)})
+    for (( r = 0; r < 4; r++ )); do
+      top=${px[2 * r + 1]} bot=${px[2 * r + 2]} out=''
+      for (( i = 1; i <= ${#top}; i++ )); do
+        if [[ ${top[i]} == '#' && ${bot[i]} == '#' ]]; then out+='█'
+        elif [[ ${top[i]} == '#' ]]; then out+='▀'
+        elif [[ ${bot[i]} == '#' ]]; then out+='▄'
+        else out+=' '
+        fi
+      done
+      _dotcom_ss_digits[$g,$r]=$out
+    done
+  done
+}
+
+# a big clock for "HH:MM:SS" at row $1, color $3, centered
+_dotcom_ss_big_clock() {
+  local time=$2 line ch
+  local -i r i y=$1 width
+  for (( r = 0; r < 4; r++ )); do
+    line=''
+    for (( i = 1; i <= ${#time}; i++ )); do
+      ch=${time[i]}
+      line+="${_dotcom_ss_digits[$ch,$r]}  "
+    done
+    _dotcom_ss_center $(( y + r )) $3 "$line"
+  done
 }
 
 # Each screensaver is its own file in lib/screensavers/. To add one, copy a

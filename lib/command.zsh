@@ -9,10 +9,10 @@
 #   dotcom reload             reload the theme files
 #   dotcom uninstall          remove dotcom.os
 
-typeset -g DOTCOM_VERSION=2.1.0
+typeset -g DOTCOM_VERSION=2.2.0
 
 # On/off switches: `dotcom <switch> on|off`. Each maps to a setting.
-typeset -ga _dotcom_switch_order=(banner animation headlines stats timer clock tidy gitstatus badges claude typos achievements mascot sound notify)
+typeset -ga _dotcom_switch_order=(banner animation headlines stats timer clock username tidy gitstatus badges claude typos achievements mascot keys autocopy sound notify)
 typeset -gA _dotcom_switches=(
   banner    DOTCOM_BANNER
   animation DOTCOM_ANIMATION
@@ -20,35 +20,41 @@ typeset -gA _dotcom_switches=(
   stats     DOTCOM_STATS
   timer     DOTCOM_TIMER
   clock     DOTCOM_CLOCK
+  username  DOTCOM_USERNAME
   tidy      DOTCOM_TRANSIENT
   gitstatus DOTCOM_GIT_STATUS
   badges    DOTCOM_BADGES
   claude    DOTCOM_CLAUDE
   achievements DOTCOM_ACHIEVEMENTS
   mascot    DOTCOM_MASCOT
+  keys      DOTCOM_KEYS
+  autocopy  DOTCOM_AUTOCOPY
   typos     DOTCOM_NOT_FOUND
   sound     DOTCOM_SOUND
   notify    DOTCOM_NOTIFY
 )
 typeset -gA _dotcom_switch_desc=(
   banner    'the startup banner'
-  animation 'the dial-up intro and ticker'
+  animation 'the dial-up intro, ticker and rain'
   headlines 'a random dot-com headline in the banner'
   stats     'uptime and commits today in the banner'
   timer     '"downloaded in 42s" after slow commands'
   clock     'the time on the right'
+  username  'your name in the prompt (always over SSH)'
   tidy      'shrink old prompts to "➜ command"'
   gitstatus '✱ changes, ↑ to push, ↓ to pull'
   badges    'Python env and Node version'
   claude    'Claude limits in the prompt and the banner'
   achievements '★ ACHIEVEMENT UNLOCKED ★ banners'
   mascot    'Dial, the helpful modem, after three errors'
+  keys      'Shift+arrows select, Ctrl+Z undoes'
+  autocopy  'copies a selection you stop on, for Cmd+C'
   typos     '404 + "did you mean" for typos'
   sound     'dial-up sound and a "done" chime'
   notify    'notification when a long command finishes'
 )
 # switches that start out off
-typeset -gA _dotcom_switch_default=(sound off claude off)
+typeset -gA _dotcom_switch_default=(sound off claude off username off)
 # switches that only matter when a window opens
 typeset -ga _dotcom_switch_on_start=(banner animation headlines stats)
 
@@ -61,7 +67,20 @@ dotcom() {
   (( $# )) && shift
 
   case $cmd in
-    help|-h|--help)      _dotcom_cmd_help ;;
+    help|-h|--help)
+      # taller than the window: page it (q quits), so the top doesn't scroll away
+      if [[ -t 1 ]] && (( $+commands[less] )); then
+        local page
+        page=$(_dotcom_cmd_help)
+        if (( ${#${(f)page}} > ${LINES:-24} - 2 )); then
+          print -r -- "$page" | command less -RFX
+        else
+          print -r -- "$page"
+        fi
+      else
+        _dotcom_cmd_help
+      fi
+      ;;
     theme|themes)        _dotcom_cmd_theme "$@" ;;
     name)                _dotcom_cmd_name "$@" ;;
     preview|replay)      DOTCOM_BANNER=on _dotcom_banner ;;
@@ -74,7 +93,7 @@ dotcom() {
     stock)               _dotcom_cmd_stock ;;
     achievements|trophies) _dotcom_cmd_achievements "$@" ;;
     webring)             _dotcom_cmd_webring "$@" ;;
-    uninstall)           _dotcom_cmd_uninstall ;;
+    uninstall)           _dotcom_cmd_uninstall "$@" ;;
     update|upgrade)      _dotcom_cmd_update ;;
     version|-v|--version) print -r -- "dotcom.os $DOTCOM_VERSION" ;;
     intro)               _dotcom_cmd_toggle animation "$@" ;;
@@ -91,13 +110,32 @@ dotcom() {
         _dotcom_cmd_toggle banner "$@"
       fi
       ;;
+    mods|mod)            _dotcom_cmd_mods "$@" ;;
     *)
+      if [[ -n ${_dotcom_mod_cmds[$cmd]} ]]; then
+        _dotcom_mod_dispatch $cmd "$@"
+        return
+      fi
       if [[ -n ${_dotcom_switches[$cmd]} ]]; then
         _dotcom_cmd_toggle $cmd "$@"
         return
       fi
       _dotcom_fail "unknown command: $cmd"
-      print -P -- "  try %B/help%b to see what dotcom can do"
+      # a typo of one of dotcom's own words? (them → theme)
+      local word best=''
+      local -i score best_score=3
+      for word in help theme name preview reload update uninstall version ipo y2k crash \
+                  screensaver stock webring mods claude achievements banner \
+                  ${(k)_dotcom_mod_cmds} $_dotcom_switch_order; do
+        _dotcom_distance $cmd $word
+        score=$REPLY
+        (( score < best_score )) && { best_score=$score; best=$word }
+      done
+      if [[ -n $best ]]; then
+        print -P -- "  %F{${_dotcom_color[dim]}}did you mean%f %Bdotcom $best%b %F{${_dotcom_color[dim]}}?%f"
+      else
+        print -P -- "  try %B/help%b to see what dotcom can do"
+      fi
       return 1
       ;;
   esac
@@ -111,16 +149,56 @@ function /help {
 # little helpers
 # ---------------------------------------------------------------------------
 
+# Splits $1 into lines of at most $2 characters, at spaces, in $reply2.
+_dotcom_wrap() {
+  local text=$1 line='' word
+  local -i width=$2
+  (( width < 20 )) && width=20
+  typeset -ga reply2=()
+  # fits already: kept exactly as it is (spacing included)
+  if (( ${(m)#text} <= width )); then
+    reply2=("$text")
+    return
+  fi
+  for word in ${(s: :)text}; do
+    if [[ -z $line ]]; then
+      line=$word
+    elif (( ${(m)#line} + 1 + ${(m)#word} <= width )); then
+      line+=" $word"
+    else
+      reply2+=("$line")
+      line="  $word"
+    fi
+  done
+  [[ -n $line ]] && reply2+=("$line")
+}
+
+# Messages: ✔ done, ✖ didn't work, and a quiet note. Long ones wrap at a
+# space to fit the window, the rest lined up under the first line.
 _dotcom_ok() {
-  print -P -- "  %F{${_dotcom_color[branch]}}✔%f ${1//\%/%%}"
+  _dotcom_wrap "$1" $(( ${COLUMNS:-80} - 5 ))
+  local line mark="%F{${_dotcom_color[branch]}}✔%f"
+  for line in "${reply2[@]}"; do
+    print -P -- "  $mark ${${line#  }//\%/%%}"
+    mark=' '
+  done
 }
 
 _dotcom_fail() {
-  print -P -- "  %F{${_dotcom_color[error]}}✖%f ${1//\%/%%}" >&2
+  _dotcom_wrap "$1" $(( ${COLUMNS:-80} - 5 ))
+  local line mark="%F{${_dotcom_color[error]}}✖%f"
+  for line in "${reply2[@]}"; do
+    print -P -- "  $mark ${${line#  }//\%/%%}" >&2
+    mark=' '
+  done
 }
 
 _dotcom_note() {
-  print -P -- "  %F{${_dotcom_color[dim]}}${1//\%/%%}%f"
+  _dotcom_wrap "$1" $(( ${COLUMNS:-80} - 3 ))
+  local line
+  for line in "${reply2[@]}"; do
+    print -P -- "  %F{${_dotcom_color[dim]}}${line//\%/%%}%f"
+  done
 }
 
 # ~/path instead of /Users/you/path
@@ -134,7 +212,7 @@ _dotcom_was_preset() {
 
 _dotcom_warn_if_preset() {
   if _dotcom_was_preset $1; then
-    _dotcom_note "heads up: your ~/.zshrc sets $1, and that wins in new windows."
+    _dotcom_note "heads up: $1 is also set in your shell's setup (~/.zshrc or the environment), and that wins in new windows."
     _dotcom_note "remove that line from ~/.zshrc to let this setting stick."
   fi
 }
@@ -146,8 +224,14 @@ _dotcom_warn_if_preset() {
 _dotcom_cmd_help() {
   local -A c=("${(@kv)_dotcom_color}")
 
+  # long text wraps at a space to fit the window, under where it started
   _dotcom_help_row() {
-    print -P -- "    %F{${c[user]}}${(r:34:)1}%f%F{${c[fg]}}${2//\%/%%}%f"
+    _dotcom_wrap "$2" $(( ${COLUMNS:-80} - 39 ))
+    local part first=$1
+    for part in "${reply2[@]}"; do
+      print -P -- "    %F{${c[user]}}${(r:34:)first}%f%F{${c[fg]}}${part//\%/%%}%f"
+      first=''
+    done
   }
   _dotcom_help_heading() {
     print -P -- "  %B%F{${c[dir]}}$1%f%b"
@@ -156,7 +240,11 @@ _dotcom_cmd_help() {
   _dotcom_help_pick() {
     [[ -n $1 ]] && print -P -- "    %B%F{${c[text]}}${(r:13:)1}%f%b %F{${c[dim]}}now:%f %F{${c[branch]}}${2//\%/%%}%f"
     print -P -- "    ${(r:13:): } %F{${c[user]}}${3//\%/%%}%f"
-    print -P -- "    ${(r:13:): } %F{${c[dim]}}${4//\%/%%}%f"
+    _dotcom_wrap "$4" $(( ${COLUMNS:-80} - 22 ))
+    local part
+    for part in "${reply2[@]}"; do
+      print -P -- "    ${(r:13:): } %F{${c[dim]}}${part//\%/%%}%f"
+    done
   }
 
   local theme_now=$_dotcom_active_theme
@@ -165,7 +253,7 @@ _dotcom_cmd_help() {
   if [[ ${DOTCOM_SCREENSAVER:-10} == (off|0) ]]; then
     saver_now+=", but switched off"
   else
-    saver_now+=", after ${DOTCOM_SCREENSAVER:-10} idle minutes"
+    saver_now+=", after ${DOTCOM_SCREENSAVER:-10} idle minute${${${DOTCOM_SCREENSAVER:-10}:#1}:+s}"
   fi
   local banner_now=${DOTCOM_BANNER_STYLE:-ticker}
   [[ ${DOTCOM_BANNER:-on} == off ]] && banner_now+=", but the banner is off"
@@ -202,6 +290,10 @@ _dotcom_cmd_help() {
   _dotcom_help_row "dotcom webring"          "hop to your next git project (next, prev, random, list)"
   print
 
+  _dotcom_help_heading "MODS"
+  _dotcom_help_row "dotcom mods"             "${#_dotcom_mods} add-ons; on|off <name> switches one"
+  print
+
   _dotcom_help_heading "JUST FOR FUN"
   _dotcom_help_row "dotcom ipo"              "take your terminal public"
   _dotcom_help_row "dotcom y2k"              "relive midnight, December 31 1999"
@@ -225,13 +317,14 @@ _dotcom_cmd_help() {
   _dotcom_help_heading "UPKEEP"
   _dotcom_help_row "dotcom update"           "get the newest version"
   _dotcom_help_row "dotcom reload"           "reload after editing the theme files"
-  _dotcom_help_row "dotcom uninstall"        "remove dotcom.os"
+  _dotcom_help_row "dotcom uninstall"        "remove it (--purge: settings too)"
   _dotcom_help_row "dotcom help  ·  /help"   "this screen"
   print
 
   local colors_now="256 (closest match)"
   [[ $_dotcom_color_mode == truecolor ]] && colors_now="24-bit (exact)"
-  print -P -- "  %F{${c[dim]}}name: ${${DOTCOM_NAME:-$USERNAME}//\%/%%} · colors: $colors_now · settings: ${$(_dotcom_short_path $_dotcom_config_file)//\%/%%}%f"
+  print -P -- "  %F{${c[dim]}}name: ${${DOTCOM_NAME:-$USERNAME}//\%/%%} · colors: $colors_now%f"
+  print -P -- "  %F{${c[dim]}}settings: ${$(_dotcom_short_path $_dotcom_config_file)//\%/%%}%f"
   _dotcom_note "Settings in ~/.zshrc (like DOTCOM_THEME=ice) win over these commands."
   print
 
@@ -248,14 +341,14 @@ _dotcom_cmd_theme() {
     create|new)       _dotcom_theme_create $2 ;;
     delete|remove|rm) _dotcom_theme_delete $2 ;;
     auto)             _dotcom_theme_auto $2 $3 ;;
-    *)                _dotcom_theme_switch $1 ;;
+    *)                _dotcom_theme_switch ${(L)1} ;;   # Ice works as well as ice
   esac
 }
 
 _dotcom_check_theme_name() {
   if [[ -z ${_dotcom_theme_data[$1]} ]]; then
     _dotcom_fail "no theme called \"$1\""
-    _dotcom_note "themes: ${(j:, :)_dotcom_theme_names}"
+    _dotcom_note "see them all, with previews: dotcom theme"
     return 1
   fi
 }
@@ -265,7 +358,7 @@ _dotcom_check_theme_name() {
 _dotcom_report_window_colors() {
   if [[ $TERM_PROGRAM == Apple_Terminal ]]; then
     if _dotcom_update_terminal_profile $_dotcom_active_theme; then
-      mkdir -p ${_dotcom_config_file:h}
+      command mkdir -p ${_dotcom_config_file:h}
       print -r -- $_dotcom_active_theme > ${_dotcom_config_file:h}/applied-theme
       _dotcom_ok "updated the window colors in Terminal's dotcom-os profile"
     else
@@ -273,7 +366,7 @@ _dotcom_report_window_colors() {
       _dotcom_note "run ./install.sh from the repo to add the profile."
     fi
   else
-    _dotcom_note "the prompt changed; your terminal app's own settings decide the background."
+    _dotcom_note "only the prompt's colors changed: your terminal app keeps its own background (a light theme needs a light one)."
   fi
 }
 
@@ -311,7 +404,7 @@ _dotcom_theme_auto() {
 _dotcom_theme_preview() {
   local theme=$1 pair
   local -a v=(${=_dotcom_theme_data[$theme]})
-  local -A f=(layout twoline dots ●●● sep » spark ✦ greet '' rainbow 0)
+  local -A f=(layout twoline dots ●●● sep '' spark '' greet '' rainbow 0)
   for pair in "${(@s:|:)_dotcom_theme_flavor[$theme]}"; do
     [[ $pair == *=* ]] && f[${pair%%=*}]=${pair#*=}
   done
@@ -321,14 +414,17 @@ _dotcom_theme_preview() {
     quote) REPLY="%B%F{$v[5]}\$YOU%f%b %F{$v[3]}104.20%f %F{$v[7]}▲ +4.20%%%f %F{$v[4]}│%f %F{$v[6]}~/code%f" ;;
     pager) REPLY="%F{$v[4]}▣%f %F{$v[3]}2:05P%f %B%F{$v[5]}YOU%f%b %F{$v[6]}~/CODE%f %F{$v[7]}[MAIN]%f" ;;
     *)
-      local d=${f[dots]} who="%B%F{$v[5]}you%f%b"
+      # the same parts, in the same order, as _dotcom_layout_twoline
+      local d=${f[dots]} who="%B%F{$v[5]}you%f%b" sep='  '
       (( f[rainbow] )) && who="%B%F{$v[5]}y%F{$v[6]}o%F{$v[7]}u%f%b"
+      [[ -n ${f[sep]} ]] && sep=" %F{$v[4]}${f[sep]}%f "
       if [[ -n ${f[greet]} ]]; then
-        REPLY="%F{$v[7]}${f[greet]//\{name\}/$who%F{$v[7]}}%f"
+        REPLY="%F{$v[7]}${f[greet]//\{name\}/$who%F{$v[7]}}%f$sep"
       else
-        REPLY="%F{$v[10]}${d[1]}%F{$v[6]}${d[2]}%F{$v[7]}${d[3]}%f $who"
+        REPLY="%F{$v[10]}${d[1]}%F{$v[6]}${d[2]}%F{$v[7]}${d[3]}%f "
+        _dotcom_show_name && REPLY+="$who$sep"
       fi
-      REPLY+=" %F{$v[4]}${f[sep]}%f %F{$v[6]}~/code%f %F{$v[4]}${f[sep]}%f %F{$v[7]}⎇ main%f"
+      REPLY+="%F{$v[2]}~/%f%B%F{$v[6]}code%f%b$sep%F{$v[7]}⎇ main%f"
       [[ -n ${f[spark]} ]] && REPLY+=" %F{$v[8]}${f[spark]}%f"
       ;;
   esac
@@ -393,7 +489,7 @@ _dotcom_theme_create() {
     return 1
   fi
   if ! _dotcom_valid_theme_name $name; then
-    _dotcom_fail "use lowercase letters, numbers and dashes, up to 24"
+    _dotcom_fail "use lowercase letters, numbers and dashes, up to 24 characters"
     return 1
   fi
   if (( ${_dotcom_builtin_themes[(Ie)$name]} )) || [[ $name == auto ]]; then
@@ -445,7 +541,7 @@ _dotcom_theme_create() {
   _dotcom_mix ${pick[bg]} ${pick[fg]} 45
   dim=$REPLY
 
-  mkdir -p $_dotcom_user_theme_dir
+  command mkdir -p $_dotcom_user_theme_dir
   {
     print -r -- "# dotcom.os theme: $name (made with dotcom theme create)"
     print -r -- "bg=${pick[bg]}"
@@ -478,7 +574,7 @@ _dotcom_theme_delete() {
     return 1
   fi
 
-  rm -f $_dotcom_user_theme_dir/$name.theme
+  command rm -f $_dotcom_user_theme_dir/$name.theme
   unset "_dotcom_theme_data[$name]" "_dotcom_theme_desc[$name]"
   _dotcom_load_user_themes
   _dotcom_ok "deleted $name"
@@ -649,7 +745,7 @@ _dotcom_cmd_screensaver() {
   elif [[ -z $_dotcom_owns_tmout ]]; then
     _dotcom_note "you already use TMOUT or TRAPALRM, so the screensaver stays out of the way."
   else
-    _dotcom_ok "screensaver starts after $value idle minutes"
+    _dotcom_ok "screensaver starts after $value idle minute${${value:#1}:+s}"
   fi
   _dotcom_warn_if_preset DOTCOM_SCREENSAVER
 }
@@ -676,14 +772,22 @@ _dotcom_list_screensavers() {
 
 _dotcom_cmd_name() {
   if (( ! $# )); then
-    print -r -- "the prompt shows: ${DOTCOM_NAME:-$USERNAME}"
+    if _dotcom_show_name; then
+      print -r -- "the prompt shows: ${DOTCOM_NAME:-$USERNAME}"
+    else
+      print -r -- "your name is hidden on this computer (it shows over SSH): dotcom username on, or dotcom name <name>"
+    fi
     return
   fi
 
   if [[ $1 == (--reset|reset) ]]; then
     unset DOTCOM_NAME
     _dotcom_config_set DOTCOM_NAME ""
-    _dotcom_ok "back to your username ($USERNAME)"
+    if _dotcom_show_name; then
+      _dotcom_ok "back to your username ($USERNAME)"
+    else
+      _dotcom_ok "name cleared; your prompt shows no name (dotcom username on shows $USERNAME)"
+    fi
   else
     typeset -g DOTCOM_NAME="$*"
     _dotcom_config_set DOTCOM_NAME "$*"
@@ -723,23 +827,39 @@ _dotcom_cmd_update() {
     return 1
   fi
 
-  local before=$DOTCOM_VERSION old_head new_head
-  old_head=$(git -C $src rev-parse HEAD 2>/dev/null)
+  local before=$DOTCOM_VERSION installed='' new_head
+  # the version that's installed, not just downloaded: an update that
+  # downloaded but didn't install tries again
+  [[ -r $_dotcom_dir/installed-commit ]] && installed=$(<$_dotcom_dir/installed-commit)
+  [[ -n $installed ]] || installed=$(git -C "$src" rev-parse HEAD 2>/dev/null)
   _dotcom_note "dialing up GitHub…"
-  if ! git -C $src pull --ff-only --quiet; then
-    _dotcom_fail "couldn't update $(_dotcom_short_path $src). Changed files in there? Try: git -C $src status"
+  if ! git -C "$src" fetch --quiet 2>/dev/null; then
+    _dotcom_fail "couldn't reach GitHub. Check your connection and try again."
     return 1
   fi
-  new_head=$(git -C $src rev-parse HEAD 2>/dev/null)
+  if ! git -C "$src" merge --ff-only --quiet '@{u}' 2>/dev/null; then
+    if [[ -n $(git -C "$src" status --porcelain 2>/dev/null) ]]; then
+      _dotcom_fail "the copy in $(_dotcom_short_path $src) has changes of its own, so it can't update."
+      _dotcom_note "to see them:  git -C ${(q-)src} status"
+      _dotcom_note "to keep them aside and update: git -C ${(q-)src} stash, then dotcom update"
+      _dotcom_note "to throw them away: git -C ${(q-)src} reset --hard @{u}"
+    else
+      _dotcom_fail "the copy in $(_dotcom_short_path $src) has gone its own way from GitHub's."
+      _dotcom_note "to match GitHub: git -C ${(q-)src} reset --hard @{u}"
+    fi
+    return 1
+  fi
+  new_head=$(git -C "$src" rev-parse HEAD 2>/dev/null)
 
-  if [[ $old_head == $new_head ]]; then
+  if [[ $installed == $new_head ]]; then
     _dotcom_ok "you already have the newest version ($before)"
     return 0
   fi
 
   if [[ $src != $_dotcom_dir ]]; then
-    bash $src/install.sh </dev/null >/dev/null || {
-      _dotcom_fail "the new version downloaded but didn't install; run $src/install.sh"
+    # into the folder it's installed in now, wherever that is
+    DOTCOM_INSTALL_DIR=$_dotcom_dir bash "$src/install.sh" </dev/null >/dev/null || {
+      _dotcom_fail "the new version downloaded but didn't install; run: bash ${(q-)src}/install.sh"
       return 1
     }
   fi
@@ -754,18 +874,26 @@ _dotcom_cmd_update() {
 
 _dotcom_cmd_uninstall() {
   local script=$_dotcom_dir/uninstall.sh
+  local config=${_dotcom_config_file:h}
+  # already uninstalled in this window: --purge can still clear the settings
+  if [[ ! -f $script && $1 == --purge && -d $config ]]; then
+    read -q "?  Delete your dotcom.os settings, themes and mod data in $(_dotcom_short_path $config)? [y/N] " || { print; _dotcom_note "nothing changed"; return 0 }
+    print
+    command rm -rf -- $config && _dotcom_ok "removed $(_dotcom_short_path $config)"
+    return
+  fi
   if [[ ! -f $script ]]; then
     _dotcom_fail "can't find uninstall.sh next to the theme ($(_dotcom_short_path $_dotcom_dir))"
     return 1
   fi
 
-  if ! read -q "?  Remove dotcom.os? This puts your old prompt back. [y/N] "; then
-    print
-    _dotcom_note "nothing changed"
-    return 0
+  if [[ $1 == --purge ]]; then
+    read -q "?  Remove dotcom.os, and delete your settings, themes and mod data in $(_dotcom_short_path $config)? [y/N] " || { print; _dotcom_note "nothing changed"; return 0 }
+  else
+    read -q "?  Remove dotcom.os? This puts your old prompt back; your settings stay in $(_dotcom_short_path $config). [y/N] " || { print; _dotcom_note "nothing changed"; return 0 }
   fi
   print
-  bash "$script"
+  bash "$script" "$@"
 }
 
 # ---------------------------------------------------------------------------
@@ -773,7 +901,7 @@ _dotcom_cmd_uninstall() {
 # ---------------------------------------------------------------------------
 
 _dotcom_complete() {
-  local -a commands=(help theme name preview reload update uninstall version ipo y2k crash screensaver stock webring $_dotcom_switch_order)
+  local -a commands=(help theme name preview reload update uninstall version ipo y2k crash screensaver stock webring mods ${(k)_dotcom_mod_cmds} $_dotcom_switch_order)
   if (( CURRENT == 2 )); then
     compadd -a commands
   else
@@ -810,12 +938,42 @@ _dotcom_complete() {
         fi
         ;;
       claude)           compadd on off ;;
+      mods)
+        if (( CURRENT == 3 )); then
+          compadd on off list
+        else
+          compadd -a _dotcom_mods
+        fi
+        ;;
       achievements)     compadd on off ;;
       # every other switch: on or off (this has to stay last: case stops at
       # the first pattern that matches)
-      *) (( ${_dotcom_switch_order[(Ie)$words[2]]} )) && compadd on off ;;
+      *)
+        if [[ -n ${_dotcom_mod_cmds[$words[2]]} ]] && (( $+functions[_dotcom_mod_${_dotcom_mod_cmds[$words[2]]}_complete] )); then
+          _dotcom_mod_${_dotcom_mod_cmds[$words[2]]}_complete
+        elif (( ${_dotcom_switch_order[(Ie)$words[2]]} )); then
+          compadd on off
+        fi
+        ;;
     esac
   fi
 }
 
-(( $+functions[compdef] )) && compdef _dotcom_complete dotcom
+# Tab completion needs zsh's completion system (compinit), which most
+# setups (oh-my-zsh, prezto, zinit…) start, often after this theme loads.
+# So if it isn't running yet, look again at the first prompt, and if your
+# .zshrc never started it, start it then (its cache goes with ours).
+_dotcom_register_completion() {
+  if (( ! $+functions[compdef] )); then
+    [[ $1 == first-prompt ]] || return 1
+    local dump=${XDG_CACHE_HOME:-$HOME/.cache}/dotcom-os/zcompdump
+    [[ -d ${dump:h} ]] || command mkdir -p ${dump:h} 2>/dev/null
+    autoload -Uz compinit && compinit -i -d $dump 2>/dev/null
+    (( $+functions[compdef] )) || return 1
+  fi
+  compdef _dotcom_complete dotcom
+  add-zsh-hook -d precmd _dotcom_complete_first 2>/dev/null
+  return 0
+}
+_dotcom_complete_first() { _dotcom_register_completion first-prompt }
+_dotcom_register_completion || add-zsh-hook precmd _dotcom_complete_first

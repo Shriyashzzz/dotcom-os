@@ -138,7 +138,7 @@ _dotcom_bubble_quarter() {
   [[ -r $_dotcom_founded_file ]] && founded=$(<$_dotcom_founded_file)
   if [[ $founded != <->-<->-<-> ]]; then
     founded=$today
-    mkdir -p ${_dotcom_founded_file:h} 2>/dev/null
+    command mkdir -p ${_dotcom_founded_file:h} 2>/dev/null
     print -r -- $founded >| $_dotcom_founded_file 2>/dev/null
   fi
 

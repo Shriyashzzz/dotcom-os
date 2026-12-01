@@ -4,7 +4,7 @@
 #   bg     window background (used for the Terminal.app profile)
 #   fg     normal text       (used for the Terminal.app profile)
 #   text   bright text in the banner
-#   dim    separators like » and ──
+#   dim    separators like ──, folders above the one you're in
 #   user   your name
 #   dir    the current folder
 #   branch the git branch
@@ -24,18 +24,18 @@ typeset -ga _dotcom_builtin_themes=(
 
 typeset -gA _dotcom_theme_desc=(
   soft-silver 'quiet pastels on late-night navy'
-  aqua-night  'bright aqua, tangerine and lime on deep navy'
+  aqua-night  'aqua, tangerine and lime on navy'
   tangerine   'warm orange and gold on dark brown'
-  ice         'icy cyan and lavender, cool and calm'
-  lime        'lime green on neutral graphite'
-  sunset      'Y2K hot pink, peach and cyan on purple'
+  ice         'icy cyan and lavender'
+  lime        'lime green on graphite'
+  sunset      'Y2K pink, peach and cyan on purple'
   bondi       'light: frosty white and teal'
-  geocities   'your 1997 homepage: rainbow name, UNDER CONSTRUCTION'
-  irc         'the prompt is a chat line; errors are server notices'
-  dos         'C:\USERS\YOU> on a beige office PC, Bad command or file name'
-  ticker      'you are a stock: up when commands work, down when they fail'
-  matrix      'wake up, you…  failed commands are déjà vu'
-  pager       'a 1997 beeper LCD: ALL CAPS, PAGE FAILED 911'
+  geocities   'your 1997 homepage, UNDER CONSTRUCTION'
+  irc         'a chat line; errors are server notices'
+  dos         'a beige office PC, General failure'
+  ticker      'you are a stock: up when commands work'
+  matrix      'failed commands are déjà vu'
+  pager       'a 1997 beeper: ALL CAPS, PAGE FAILED'
 )
 
 typeset -gA _dotcom_theme_data=(
@@ -58,7 +58,7 @@ typeset -gA _dotcom_theme_data=(
 # Flavors: what a theme does besides its colors. Keys (all optional):
 #   layout     twoline (default), chat, dos, quote or pager
 #   dots       three characters before the name (twoline)
-#   sep        the separator between parts (twoline)
+#   sep        a separator between parts (twoline); none means a gap
 #   spark      the closing sparkle (twoline)
 #   arrow      where you type (twoline)
 #   greet      replaces the dots and name; {name} is your name (twoline)
@@ -70,7 +70,7 @@ typeset -gA _dotcom_theme_data=(
 typeset -gA _dotcom_theme_flavor=(
   geocities 'dots=~*~|sep=~|spark=☆|arrow=☞|rainbow=1|err=✖ {code} UNDER CONSTRUCTION|timer=☆ page loaded in {t}! please sign my guestbook ☆|typo=✖ {cmd}.html is UNDER CONSTRUCTION (404)|tidy=☞'
   irc       'layout=chat|err=-!- {code} {text}|timer=-!- netsplit over, that took {t}|typo=-!- {cmd}: No such nick/channel (404)|tidy=>'
-  dos       'layout=dos|err=Bad command or file name ({code})|timer={t} elapsed.        1 file(s) copied.|typo=Bad command or file name: {cmd}|tidy=C:\>'
+  dos       'layout=dos|err=General failure ({code} {text})|timer={t} elapsed.        1 file(s) copied.|typo=Bad command or file name: {cmd}|tidy=C:\>'
   ticker    'layout=quote|err=▼ TRADING HALTED: {code} {text}|timer=trade settled in {t} (T+0)|typo=▼ UNKNOWN SYMBOL: {cmd}|tidy=»'
   matrix    'greet=wake up, {name}…|sep=▸|spark=|arrow=▸|err=déjà vu: {code} {text}|timer=that took {t}. it was always going to.|typo=there is no {cmd}.|tidy=▸'
   pager     'layout=pager|err=PAGE FAILED 911 ({code})|timer=MSG RCVD AFTER {t}|typo=PAGE FAILED: {cmd} NOT FOUND|tidy=>'
@@ -78,8 +78,9 @@ typeset -gA _dotcom_theme_flavor=(
 
 # The active flavor, defaults filled in, in _dotcom_fl.
 _dotcom_apply_flavor() {
+  emulate -L zsh
   typeset -gA _dotcom_fl=(
-    layout twoline dots ●●● sep » spark ✦ arrow ➜ greet '' rainbow 0
+    layout twoline dots ●●● sep '' spark '' arrow ➜ greet '' rainbow 0
     err '✖ {code} {text}' timer '⏱ downloaded in {t} @ 56k'
     typo '✖ 404 page {cmd} not found' tidy ➜
   )
@@ -146,6 +147,7 @@ _dotcom_load_user_themes() {
 
 # The theme to use right now, in $REPLY. Handles DOTCOM_THEME=auto.
 _dotcom_resolve_theme() {
+  emulate -L zsh
   local theme=${DOTCOM_THEME:-soft-silver}
   if [[ $theme == auto ]]; then
     local -i hour
@@ -164,6 +166,7 @@ _dotcom_resolve_theme() {
 # Fills _dotcom_color from the theme to use right now, then applies any
 # DOTCOM_COLOR_* overrides on top.
 _dotcom_apply_colors() {
+  emulate -L zsh
   _dotcom_resolve_theme
   typeset -g _dotcom_active_theme=$REPLY
 
@@ -235,14 +238,15 @@ EOF
 # Brings the Terminal profile in line with the active theme, in the
 # background, and only when it actually changed. Remembers what it last set.
 _dotcom_sync_terminal_profile() {
+  emulate -L zsh
   [[ $TERM_PROGRAM == Apple_Terminal ]] || return 0
   local applied_file=${_dotcom_config_file:h}/applied-theme
   local applied=''
   [[ -r $applied_file ]] && applied=$(<$applied_file)
   [[ $applied == $_dotcom_active_theme ]] && return 0
 
-  mkdir -p ${applied_file:h}
-  print -r -- $_dotcom_active_theme > $applied_file
+  command mkdir -p ${applied_file:h}
+  print -r -- $_dotcom_active_theme >| $applied_file
   _dotcom_update_terminal_profile $_dotcom_active_theme &!
 }
 

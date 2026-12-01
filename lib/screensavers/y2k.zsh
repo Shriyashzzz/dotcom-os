@@ -7,58 +7,6 @@ _dotcom_screensaver_desc[y2k]='midnight, December 31, 1999, forever'
 # y2k: midnight, December 31, 1999, forever
 # ---------------------------------------------------------------------------
 
-# 5×7 pixel digits, drawn four text rows tall with half blocks
-typeset -gA _dotcom_ss_digits_px=(
-  0 '.###. #...# #..## #.#.# ##..# #...# .###.'
-  1 '..#.. .##.. ..#.. ..#.. ..#.. ..#.. .###.'
-  2 '.###. #...# ....# ...#. ..#.. .#... #####'
-  3 '####. ....# ....# .###. ....# ....# ####.'
-  4 '...#. ..##. .#.#. #..#. ##### ...#. ...#.'
-  5 '##### #.... ####. ....# ....# #...# .###.'
-  6 '..##. .#... #.... ####. #...# #...# .###.'
-  7 '##### ....# ...#. ..#.. .#... .#... .#...'
-  8 '.###. #...# #...# .###. #...# #...# .###.'
-  9 '.###. #...# #...# .#### ....# ...#. .##..'
-  : '. # . . . # .'
-)
-typeset -gA _dotcom_ss_digits
-
-# turns the pixel rows into four text rows per glyph, once
-_dotcom_ss_build_digits() {
-  (( ${#_dotcom_ss_digits} )) && return
-  local g row top bot out
-  local -a px
-  local -i r i
-  for g in ${(k)_dotcom_ss_digits_px}; do
-    px=(${=_dotcom_ss_digits_px[$g]} ${(l:${#${${=_dotcom_ss_digits_px[$g]}[1]}}::.:)})
-    for (( r = 0; r < 4; r++ )); do
-      top=${px[2 * r + 1]} bot=${px[2 * r + 2]} out=''
-      for (( i = 1; i <= ${#top}; i++ )); do
-        if [[ ${top[i]} == '#' && ${bot[i]} == '#' ]]; then out+='█'
-        elif [[ ${top[i]} == '#' ]]; then out+='▀'
-        elif [[ ${bot[i]} == '#' ]]; then out+='▄'
-        else out+=' '
-        fi
-      done
-      _dotcom_ss_digits[$g,$r]=$out
-    done
-  done
-}
-
-# a big clock for "HH:MM:SS" at row $1, color $3, centered
-_dotcom_ss_big_clock() {
-  local time=$2 line ch
-  local -i r i y=$1 width
-  for (( r = 0; r < 4; r++ )); do
-    line=''
-    for (( i = 1; i <= ${#time}; i++ )); do
-      ch=${time[i]}
-      line+="${_dotcom_ss_digits[$ch,$r]}  "
-    done
-    _dotcom_ss_center $(( y + r )) $3 "$line"
-  done
-}
-
 _dotcom_ss_y2k_init() {
   _dotcom_ss_build_digits
   st=(sec 50 phase count sub 0 t 0)

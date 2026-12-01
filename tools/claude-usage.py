@@ -6,7 +6,7 @@ $CLAUDE_CONFIG_DIR/projects), counts the tokens of every reply, and prints
 key=value lines the zsh theme reads. A cache keeps the per-file totals, so
 only logs that changed are read again.
 
-It also reads ~/.config/dotcom-os/claude-limits, which the dotcom.os mod for
+It also reads ~/.config/dotcom-os/claude-limits, which the dotcom.os plugin for
 Claude Code writes, and formats when the limits reset.
 
 Nothing leaves your computer.

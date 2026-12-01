@@ -14,6 +14,7 @@ _dotcom_ss_bill_new() {
 }
 
 _dotcom_ss_burn_init() {
+  delay=0.12   # the fire is the busiest style: fewer frames, same look
   local -i H=$(( rows / 3 < 8 ? 8 : rows / 3 )) n i
   st=(W $cols H $H burned 0 max $(( H * 3 )))
   n=$(( cols * H ))
