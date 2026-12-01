@@ -130,7 +130,7 @@ check "the clock is on the right" "m" '_dotcom_precmd >/dev/null; print -rP -- "
 check "dotcom clock off empties it" "[]" 'dotcom clock off >/dev/null; _dotcom_precmd >/dev/null; print -r -- "[$RPROMPT]"'
 dotcom_reset
 
-check "a job paused with Ctrl+Z isn't shown as an error" "no error" '_dotcom_cmd_ran=1; (exit 146); _dotcom_precmd >/dev/null; [[ ${(%)${(e)PROMPT}} != *500* ]] && print no error'
+check "a job paused with Ctrl+Z isn't shown as an error" "no error" '_dotcom_cmd_ran=1; (exit $(( 127 + ${signals[(i)TSTP]} ))); _dotcom_precmd >/dev/null; [[ ${(%)${(e)PROMPT}} != *500* ]] && print no error'
 check "tab completion works with no compinit in .zshrc at all" "_dotcom_complete" 'for f in $precmd_functions; do $f; done >/dev/null 2>&1; print -r -- ${_comps[dotcom]}'
 check "tab completion is set up once compinit runs, even after the theme" "_dotcom_complete" 'autoload -Uz compinit && compinit -u -d $HOME/.zcd; for f in $precmd_functions; do $f; done >/dev/null 2>&1; print -r -- ${_comps[dotcom]}'
 
