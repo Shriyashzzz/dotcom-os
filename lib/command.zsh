@@ -937,7 +937,23 @@ _dotcom_complete() {
       menu+=("$word${desc:+:${desc//:/\:}}")
     done
     menu=(${(u)menu})
-    _describe -t commands 'dotcom' menu
+    # Narrowed down to a few (dotcom p<Tab>): each with what it does.
+    # Everything at once: just the names, in three short groups.
+    local -a few=(${(M)menu:#${PREFIX}*})
+    if [[ -n $PREFIX ]] && (( ${#few} <= 8 )); then
+      _describe -t commands 'dotcom' few
+    else
+      local -a core=() mods=() switches=()
+      for word in ${menu%%:*}; do
+        if [[ -n ${_dotcom_mod_cmds[$word]} ]]; then mods+=($word)
+        elif (( ${_dotcom_switch_order[(Ie)$word]} )); then switches+=($word)
+        else core+=($word)
+        fi
+      done
+      compadd -J commands -X '%Bcommands%b' -a core
+      compadd -J mods -X '%Bmods%b  (dotcom mods says what each does)' -a mods
+      compadd -J switches -X '%Bswitches%b  (each one: on or off)' -a switches
+    fi
   else
     case $words[2] in
       theme)
