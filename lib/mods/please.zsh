@@ -40,7 +40,7 @@ if ! (( $+commands[please] || $+aliases[please] )) && \
    { ! (( $+functions[please] )) || [[ ${functions[please]} == *_dotcom_mod_please_cmd* ]] }; then
   please() {
     setopt localoptions no_prompt_subst
-    _dotcom_mod_on please || { _dotcom_fail "the please mod is off: dotcom mods on please"; return 1 }
+    _dotcom_mod_on please || { _dotcom_fail "please is off. Turn it on: dotcom please on"; return 1 }
     _dotcom_mod_please_cmd "$@"
   }
 fi

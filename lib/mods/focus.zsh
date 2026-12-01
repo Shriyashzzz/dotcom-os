@@ -56,7 +56,7 @@ _dotcom_mod_focus_after() {
 _dotcom_mod_focus_cmd() {
   local -A c=("${(@kv)_dotcom_color}")
   case $1 in
-    stop|off|cancel)
+    stop|cancel)
       if _dotcom_focus_read; then
         _dotcom_focus_clear
         _dotcom_ok "focus timer stopped"

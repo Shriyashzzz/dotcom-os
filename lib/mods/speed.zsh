@@ -44,7 +44,7 @@ _dotcom_mod_speed_cmd() {
     print -P -- "    %F{${c[user]}}${(r:12:)name}%f %F{${c[fg]}}$(printf '%5.1f' $ms) ms%f  %F{${c[branch]}}${(l:bar::█:)}%f"
   done
   print
-  _dotcom_note "modkit includes the mods listed below it. Slow one? dotcom mods off <name>"
+  _dotcom_note "the mods line is all of them together; a slow one? dotcom <name> off"
 }
 
 _dotcom_mod_speed_complete() { (( CURRENT == 3 )) && compadd -x 'nothing to add: how long each part of dotcom.os takes to load' }

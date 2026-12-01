@@ -279,7 +279,7 @@ cd dotcom-os
                   <tr><th scope="row">keep my clipboard to myself</th><td><code>dotcom autocopy off</code></td></tr>
                   <tr><th scope="row">turn the selection keys off</th><td><code>dotcom keys off</code></td></tr>
                   <tr><th scope="row">no achievements or Dial</th><td><code>dotcom achievements off</code>, <code>dotcom mascot off</code></td></tr>
-                  <tr><th scope="row">add more features</th><td><code>dotcom mods</code>, then <code>dotcom mods on &lt;name&gt;</code>; see <a href="#mods">Mods</a></td></tr>
+                  <tr><th scope="row">add more features</th><td><code>dotcom mods</code> to see them, then <code>dotcom &lt;name&gt; on</code>, like <code>dotcom pet on</code>; see <a href="#mods">Mods</a></td></tr>
                   <tr><th scope="row">choose my webring</th><td><code>DOTCOM_<wbr>WEBRING_DIRS="$HOME/code $HOME/work"</code></td></tr>
                 </tbody>
               </table>
@@ -495,7 +495,7 @@ cd dotcom-os
                 <code id="c-mods">dotcom mods</code>
                 <button class="btn copy" type="button" data-copy="#c-mods">Copy</button>
               </div>
-              <p>lists every mod with what it does and how to use it. <code>dotcom mods on pet</code> and <code>dotcom mods off tip</code> switch one, here and in every new window.</p>
+              <p>lists every mod with what it does and how to use it. Each one switches like any other setting, with its own name: <code>dotcom pet on</code>, <code>dotcom tip off</code>, <code>dotcom guard off</code>. On its own, <code>dotcom guard</code> says how it's set, and Tab after any mod's name shows what it can do. (<code>dotcom mods on|off &lt;name…&gt;</code> switches several at once.)</p>
 
               <h3 id="mods-useful">Useful</h3>
               <table class="ref ref-mods">
@@ -509,7 +509,7 @@ cd dotcom-os
                   <tr><th scope="row"><code>hint</code></th><td>Dial points out when you typed out a command you have an alias for, once per alias.</td><td>automatic</td></tr>
                   <tr><th scope="row"><code>please</code></th><td>Runs your last command again with <code>sudo</code>.</td><td><code>please</code></td></tr>
                   <tr><th scope="row"><code>copy</code></th><td>The last command, this folder's path, or a file, to the clipboard.</td><td><code>dotcom copy</code> · <code>dotcom copy path</code></td></tr>
-                  <tr><th scope="row"><code>servers</code></th><td>Your running dev servers and databases in the prompt (<code>serving :3000 :5432</code>), checked in the background. Off until you turn it on: it shows every server on your computer, not only this project's. The list shows the folder behind each.</td><td><code>dotcom servers</code> · <code>dotcom servers stop 3000</code></td></tr>
+                  <tr><th scope="row"><code>servers</code></th><td>Your running dev servers and databases in the prompt (<code>serving :3000 :5432</code>), checked in the background. Off until you turn it on (<code>dotcom servers on</code>): it shows every server on your computer, not only this project's. The list shows the folder behind each.</td><td><code>dotcom servers</code> · <code>dotcom servers stop 3000</code></td></tr>
                   <tr><th scope="row"><code>speed</code></th><td>How long dotcom.os takes to load, part by part.</td><td><code>dotcom speed</code></td></tr>
                 </tbody>
               </table>
@@ -529,9 +529,9 @@ cd dotcom-os
               <table class="ref ref-mods">
                 <thead><tr><th scope="col">Mod</th><th scope="col">What it does</th><th scope="col">Try</th></tr></thead>
                 <tbody>
-                  <tr><th scope="row"><code>pet</code></th><td>A pocket pet in your prompt. Commits feed it, errors upset it, it sleeps at night, and it never dies. Off until you turn it on.</td><td><code>dotcom pet</code> · <code>dotcom pet feed</code></td></tr>
-                  <tr><th scope="row"><code>away</code></th><td>An away message in every window. Your next command says how long you were gone and what finished in other windows.</td><td><code>dotcom away "lunch"</code></td></tr>
-                  <tr><th scope="row"><code>nowplaying</code></th><td>The song playing in Music or Spotify (or anything <code>playerctl</code> knows, on Linux) under the banner. Off until you turn it on; macOS asks once.</td><td><code>dotcom np</code></td></tr>
+                  <tr><th scope="row"><code>pet</code></th><td>A pocket pet in your prompt. Commits feed it, errors upset it, it sleeps at night, and it never dies. Off until you turn it on: <code>dotcom pet on</code>.</td><td><code>dotcom pet</code> · <code>dotcom pet feed</code></td></tr>
+                  <tr><th scope="row"><code>away</code></th><td>An away message in every window. Your next command says how long you were gone and what finished in other windows.</td><td><code>dotcom away "lunch"</code> · <code>dotcom away back</code></td></tr>
+                  <tr><th scope="row"><code>nowplaying</code></th><td>The song playing in Music or Spotify (or anything <code>playerctl</code> knows, on Linux) under the banner. Off until you turn it on (<code>dotcom np on</code>); macOS asks once.</td><td><code>dotcom np</code></td></tr>
                   <tr><th scope="row"><code>tip</code></th><td>Tip of the day under the banner: one of 91 useful shell and git tricks.</td><td><code>dotcom tip</code> · <code>dotcom tip next</code></td></tr>
                 </tbody>
               </table>
@@ -638,7 +638,7 @@ _dotcom_mod_hello_cmd() { print "hi!" }</pre>
                   <tr><th scope="row"><code>dotcom webring [next|prev|random|list]</code></th><td>hop between your git projects; <code>refresh</code> looks for new ones</td></tr>
                   <tr><th scope="row"><code>dotcom name &lt;name&gt;</code></th><td>the name in the prompt; <code>--reset</code> undoes it</td></tr>
                   <tr><th scope="row"><code>dotcom ipo</code> · <code>y2k</code> · <code>crash</code></th><td>easter eggs</td></tr>
-                  <tr><th scope="row"><code>dotcom mods</code></th><td>every mod; <code>dotcom mods on|off &lt;name&gt;</code> switches one</td></tr>
+                  <tr><th scope="row"><code>dotcom mods</code></th><td>every mod; <code>dotcom &lt;mod&gt; on|off</code> switches one (or <code>dotcom mods on|off &lt;name…&gt;</code> for several)</td></tr>
                   <tr><th scope="row"><code>dotcom &lt;switch&gt; on|off</code></th><td>turn a feature on or off; see <a href="#switches">switches</a></td></tr>
                   <tr><th scope="row"><code>dotcom reload</code></th><td>reload after editing the theme's files</td></tr>
                   <tr><th scope="row"><code>dotcom update</code></th><td>get the newest version</td></tr>
@@ -709,7 +709,7 @@ _dotcom_mod_hello_cmd() { print "hi!" }</pre>
                   <tr><th scope="row"><code>DOTCOM_<wbr>WEBRING_DIRS</code></th><td>usual project folders</td><td>where <code>dotcom webring</code> looks for git projects</td></tr>
                   <tr><th scope="row"><code>DOTCOM_<wbr>SHOW_EXIT_CODE</code></th><td>unset</td><td>any value (like <code>1</code>) adds the real exit code next to an error</td></tr>
                   <tr><th scope="row"><code>DOTCOM_<wbr>ETA_MIN</code></th><td><code>10</code></td><td>seconds a command usually takes before the <code>eta</code> mod predicts it</td></tr>
-                  <tr><th scope="row"><code>DOTCOM_<wbr>MOD_&lt;NAME&gt;</code></th><td>each mod's own</td><td><code>on</code> or <code>off</code> for one mod, like <code>DOTCOM_<wbr>MOD_<wbr>PET=on</code>; what <code>dotcom mods on|off</code> saves</td></tr>
+                  <tr><th scope="row"><code>DOTCOM_<wbr>MOD_&lt;NAME&gt;</code></th><td>each mod's own</td><td><code>on</code> or <code>off</code> for one mod, like <code>DOTCOM_<wbr>MOD_<wbr>PET=on</code>; what <code>dotcom &lt;mod&gt; on|off</code> saves</td></tr>
                   <tr><th scope="row"><code>DOTCOM_<wbr>TRUECOLOR</code></th><td>detected</td><td><code>on</code> or <code>off</code> forces exact or closest-match colors</td></tr>
                 </tbody>
               </table>
@@ -803,9 +803,9 @@ source "$HOME/.dotcom-os/dotcom-os.zsh"</pre>
                 <dt>A setting won't change.</dt>
                 <dd>It's probably set in <code>~/.zshrc</code>, which wins over saved settings. Remove it there.</dd>
                 <dt>I pressed Enter and my command didn't run.</dt>
-                <dd>The <code>guard</code> mod thought it looked risky and said why under the line. Press Enter again to run it anyway, or <code>dotcom mods off guard</code>.</dd>
+                <dd>The <code>guard</code> mod thought it looked risky and said why under the line. Press Enter again to run it anyway, or <code>dotcom guard off</code>.</dd>
                 <dt>What's <code>serving :5432</code> in my prompt?</dt>
-                <dd>The <code>servers</code> mod, which you turned on: something you run is serving on that port. <code>dotcom servers</code> shows what and where; <code>dotcom mods off servers</code> hides it.</dd>
+                <dd>The <code>servers</code> mod, which you turned on: something you run is serving on that port. <code>dotcom servers</code> shows what and where; <code>dotcom servers off</code> hides it.</dd>
                 <dt>The banner is in my way.</dt>
                 <dd><code>dotcom animation off</code> makes it instant, <code>dotcom banner style minimal</code> makes it a couple of quiet lines, <code>dotcom banner off</code> removes it.</dd>
                 <dt>My banner says OFFLINE and the valuation is $3.</dt>

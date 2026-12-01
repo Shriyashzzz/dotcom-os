@@ -42,7 +42,7 @@ _dotcom_mod_ask_toggle() {
 _dotcom_ask_run() {
   emulate -L zsh
   setopt localoptions no_prompt_subst
-  _dotcom_mod_on ask || { _dotcom_fail "the ask mod is off: dotcom mods on ask"; return 1 }
+  _dotcom_mod_on ask || { _dotcom_fail "ask is off. Turn it on: dotcom ask on"; return 1 }
   _dotcom_mod_ask_cmd "$@"
 }
 
