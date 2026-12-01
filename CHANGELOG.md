@@ -6,7 +6,7 @@ All notable changes to dotcom.os. The format follows [Keep a Changelog](https://
 
 ### Changed
 
-- **Tab shows a menu, with what each choice does,** for every `dotcom` command, subcommand, theme, screensaver, banner style and mod (`dotcom pet <Tab>`: feed, name). Where you type your own words, it says so (`dotcom away <Tab>`: or type a message, like: lunch, back at 1). `dotcom mods on <Tab>` offers only the mods that are off.
+- **Tab shows a menu, with what each choice does,** for every `dotcom` subcommand, theme, screensaver, banner style and mod (`dotcom pet <Tab>`: feed, name). `dotcom <Tab>` on its own lists just the names, in three groups (commands, mods, switches); type a letter or two and the few that match come with descriptions. Where you type your own words, it says so (`dotcom away <Tab>`: or type a message, like: lunch, back at 1). `dotcom mods on <Tab>` offers only the mods that are off.
 - `dotcom away` on its own says how to add a message, and asked again, how long you've been away.
 
 ## [2.2.0] - 2026-12-01
