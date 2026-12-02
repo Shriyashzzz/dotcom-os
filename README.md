@@ -423,7 +423,7 @@ Eighteen add-ons, each one file in `lib/mods/`. `dotcom mods` lists them with wh
 | Mod | What it does | Try |
 | --- | --- | --- |
 | `pet` | A pocket pet in your prompt. Commits feed it, errors upset it, it sleeps at night, and it never dies. **Off** until you turn it on: `dotcom pet on`. | `dotcom pet`, `dotcom pet feed` |
-| `away` | An away message in every window. The next command you run says how long you were gone and what finished in other windows meanwhile. | `dotcom away "lunch"`, `dotcom away back` |
+| `away` | An away message in every window (`dotcom away` on its own: how long you've been away). The next command you run says how long you were gone and what finished in other windows meanwhile. | `dotcom away "lunch"`, `dotcom away back` |
 | `nowplaying` | The song playing in Music or Spotify (or anything `playerctl` knows, on Linux) under the banner. **Off** until you turn it on (`dotcom np on`); macOS asks once whether your terminal may see it. | `dotcom np` |
 | `tip` | Tip of the day under the banner: one of 91 useful shell and git tricks. | `dotcom tip`, `dotcom tip next` |
 
@@ -447,7 +447,7 @@ _dotcom_mod_hello_after() {                    # after each command: status, sec
 _dotcom_mod_hello_cmd() { print "hi!" }
 ```
 
-The hooks: `_preexec` (before a command), `_after`, `_chpwd`, `_badge` and `_banner` (set `$REPLY`), `_cmd`, `_complete` and `_toggle`. A mod with a built-in's name replaces it. The ones that ship, in `lib/mods/`, are short; copy one to start.
+`dotcom <word> on` and `off` switch your mod, so `_cmd` never gets a lone `on` or `off`; Tab after its word lists those first, then whatever `_complete` adds (`compadd -x 'hint'` for a hint). The hooks: `_preexec` (before a command), `_after`, `_chpwd`, `_badge` and `_banner` (set `$REPLY`), `_cmd`, `_complete` and `_toggle`. A mod with a built-in's name replaces it. The ones that ship, in `lib/mods/`, are short; copy one to start.
 
 ## Achievements and other extras
 

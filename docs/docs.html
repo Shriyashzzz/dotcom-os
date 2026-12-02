@@ -530,7 +530,7 @@ cd dotcom-os
                 <thead><tr><th scope="col">Mod</th><th scope="col">What it does</th><th scope="col">Try</th></tr></thead>
                 <tbody>
                   <tr><th scope="row"><code>pet</code></th><td>A pocket pet in your prompt. Commits feed it, errors upset it, it sleeps at night, and it never dies. Off until you turn it on: <code>dotcom pet on</code>.</td><td><code>dotcom pet</code> · <code>dotcom pet feed</code></td></tr>
-                  <tr><th scope="row"><code>away</code></th><td>An away message in every window. Your next command says how long you were gone and what finished in other windows.</td><td><code>dotcom away "lunch"</code> · <code>dotcom away back</code></td></tr>
+                  <tr><th scope="row"><code>away</code></th><td>An away message in every window. On its own, <code>dotcom away</code> says how long you've been away. Your next command says how long you were gone and what finished in other windows.</td><td><code>dotcom away "lunch"</code> · <code>dotcom away back</code></td></tr>
                   <tr><th scope="row"><code>nowplaying</code></th><td>The song playing in Music or Spotify (or anything <code>playerctl</code> knows, on Linux) under the banner. Off until you turn it on (<code>dotcom np on</code>); macOS asks once.</td><td><code>dotcom np</code></td></tr>
                   <tr><th scope="row"><code>tip</code></th><td>Tip of the day under the banner: one of 91 useful shell and git tricks.</td><td><code>dotcom tip</code> · <code>dotcom tip next</code></td></tr>
                 </tbody>
@@ -568,6 +568,7 @@ _dotcom_mod_hello_cmd() { print "hi!" }</pre>
                   <tr><th scope="row"><code>_dotcom_mod_&lt;name&gt;_toggle</code></th><td>when it's switched on or off</td></tr>
                 </tbody>
               </table>
+              <p><code>dotcom &lt;word&gt; on</code> and <code>off</code> switch your mod, so its <code>_cmd</code> never gets a lone <code>on</code> or <code>off</code>. Tab after its word lists those first, then whatever your <code>_complete</code> adds; <code>compadd -x 'hint'</code> shows a hint that needs no setup.</p>
               <p>A mod with the same name as a built-in one replaces it. The eighteen that ship, in <code>lib/mods/</code>, are short; copying one is a good start.</p>
               <p class="back"><a href="#contents">Back to contents</a></p>
             </section>

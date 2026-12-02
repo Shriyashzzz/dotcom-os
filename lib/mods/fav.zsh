@@ -133,6 +133,6 @@ _dotcom_mod_fav_complete() {
     picks=(${picks:#(add|rm):*})
     _describe -t favorites 'favorite to forget' picks
   elif [[ $words[3] == add ]]; then
-    _message 'a short name for this folder, like: work'
+    compadd -x 'a short name for this folder, like: work'
   fi
 }

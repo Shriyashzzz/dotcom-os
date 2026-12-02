@@ -159,11 +159,19 @@ _dotcom_mod_pet_cmd() {
 }
 
 _dotcom_mod_pet_complete() {
-  (( CURRENT == 3 )) || { [[ $words[3] == (name|rename) ]] && _message 'a new name, like: Bit'; return }
+  (( CURRENT == 3 )) || { [[ $words[3] == (name|rename) ]] && compadd -x 'a new name, like: Bit'; return }
   local -a picks=(
     'feed:a snack (commits are its favorite food)'
     'name:give it a new name, like: name Bit'
   )
   _describe -t pet 'your pet' picks
   compadd -x 'or nothing: see how it is doing'
+}
+
+# switched on for the first time: a pet hatches
+_dotcom_mod_pet_toggle() {
+  [[ $1 == on && ! -r $_dotcom_pet_file ]] || return 0
+  _dotcom_pet_load
+  _dotcom_pet_save
+  _dotcom_note "a new pet hatched: ${_dotcom_pet[name]}. Say hi: dotcom pet"
 }

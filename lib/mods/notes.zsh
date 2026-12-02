@@ -155,5 +155,7 @@ _dotcom_mod_notes_complete() {
     _describe -t notes 'notes' picks
     compadd -x 'or type the note, like: "fix the login bug"'
     _dotcom_menu_only
+  else
+    compadd -x 'or nothing: every note, in every folder'
   fi
 }

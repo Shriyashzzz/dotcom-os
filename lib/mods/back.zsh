@@ -97,7 +97,7 @@ _dotcom_mod_back_complete() {
   (( CURRENT == 3 )) || return
   local -a opts=('-l:list where back and forward would take you')
   _describe -t commands 'back' opts
-  _message 'or how many folders to go, like 2'
+  compadd -x 'or how many folders to go, like 2'
 }
 
 # plain `back` and `forward`, unless something else already has the name

@@ -123,7 +123,10 @@ dotcom() {
       # a mod by name (guard, hint, privacy have no command of their own):
       # on, off, or how it's set
       if (( ${_dotcom_mods[(Ie)$cmd]} )); then
-        if [[ $1 == (on|off) ]]; then
+        if [[ -n $1 && $1 != (on|off) ]]; then
+          _dotcom_fail "use: dotcom $cmd on, or dotcom $cmd off"
+          return 1
+        elif [[ $1 == (on|off) ]]; then
           _dotcom_cmd_mods $1 $cmd
         elif _dotcom_mod_on $cmd; then
           _dotcom_note "$cmd is on: ${_dotcom_mod_desc[$cmd]}. Turn it off: dotcom $cmd off"
@@ -303,7 +306,7 @@ _dotcom_cmd_help() {
   print
 
   _dotcom_help_heading "MODS"
-  _dotcom_help_row "dotcom mods"             "${#_dotcom_mods} add-ons; on|off <name> switches one"
+  _dotcom_help_row "dotcom mods"             "${#_dotcom_mods} add-ons; switch one: dotcom <name> on|off"
   print
 
   _dotcom_help_heading "JUST FOR FUN"
@@ -989,13 +992,14 @@ _dotcom_complete() {
         elif [[ $words[3] == auto ]]; then
           compadd -X 'the day theme, then the night one' -a _dotcom_theme_names
         elif [[ $words[3] == (create|new) ]]; then
-          _message 'a name for it, like: retro-wave'
+          compadd -x 'a name for it, like: retro-wave'
         fi
         ;;
       name)
         local -a picks=('--reset:back to your username')
         _describe -t names 'name' picks
         compadd -x 'or the name to show, like: Neo'
+        _dotcom_menu_only
         ;;
       webring)
         local -a picks=('next:the next site in the ring' 'prev:the one before' 'random:surprise me'
@@ -1069,10 +1073,13 @@ _dotcom_complete() {
           fi
           _describe -t switch 'switch' flip
         fi
-        if [[ -n $modname ]] && (( ! $+functions[_dotcom_mod_${modname}_complete] )) && (( CURRENT == 3 )); then
-          _dotcom_menu_only          # only on or off: show it, don't type it in
-        elif [[ -n $modname ]] && (( $+functions[_dotcom_mod_${modname}_complete] )); then
+        if [[ -n $modname ]] && (( $+functions[_dotcom_mod_${modname}_complete] )); then
           _dotcom_mod_${modname}_complete
+        fi
+        # on or off would be typed in when it's the only choice, and Enter
+        # would switch the mod: list the menu instead, on an empty word
+        if [[ -n $modname ]] && (( CURRENT == 3 )); then
+          _dotcom_menu_only
         elif (( ${_dotcom_switch_order[(Ie)$words[2]]} )); then
           local -a picks=("on:turn on ${${_dotcom_switch_desc[$words[2]]}//:/\\:}" 'off:turn it off')
           _describe -t switch "$words[2]" picks
