@@ -18,8 +18,14 @@
 #   _dotcom_mod_<name>_badge    → $REPLY         a badge for the prompt
 #   _dotcom_mod_<name>_banner   → $REPLY         a line for the banner
 #   _dotcom_mod_<name>_toggle   on|off           when it's switched
+#   _dotcom_mod_<name>_cmd      args             for `dotcom <word> …`
+#   _dotcom_mod_<name>_complete                  Tab after `dotcom <word>`
 #
-# A mod that's off costs nothing: none of its functions run.
+# `dotcom <word> on` and `off` switch the mod, so _cmd never gets a lone on
+# or off. Tab after the word always lists on/off first, then whatever
+# _complete adds (compadd -x 'hint' for a hint that always shows).
+#
+# A mod that's off does nothing: none of its functions run.
 
 zmodload zsh/mathfunc 2>/dev/null   # int() for mods that round
 
@@ -211,9 +217,11 @@ _dotcom_cmd_mods() {
         return 1
       fi
       local name
+      local -i bad=0
       for name in "$@"; do
         if (( ! ${_dotcom_mods[(Ie)$name]} )); then
           _dotcom_fail "no mod called $name   (see them all: dotcom mods)"
+          bad=1
           continue
         fi
         _dotcom_mod_var $name
@@ -222,7 +230,7 @@ _dotcom_cmd_mods() {
         _dotcom_ok "$name $action"
         (( $+functions[_dotcom_mod_${name}_toggle] )) && _dotcom_mod_${name}_toggle $action
       done
-      return 0     # it worked (the line above is false for mods without a toggle hook)
+      return $bad   # (not the toggle line's status: false for mods without that hook)
       ;;
     *)
       _dotcom_fail "use: dotcom <name> on, dotcom <name> off, or dotcom mods for the list"

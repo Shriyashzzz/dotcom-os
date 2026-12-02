@@ -122,6 +122,13 @@ _dotcom_mod_focus_complete() {
     _describe -t focus 'minutes of focus' picks
     compadd -x 'any whole number of minutes, then what it is for: 25 docs'
   elif [[ $words[3] == <-> ]]; then
-    _message 'what it is for (optional), like: docs'
+    compadd -x 'what it is for (optional), like: docs'
   fi
+}
+
+# switched off with a timer running: the timer stops too
+_dotcom_mod_focus_toggle() {
+  [[ $1 == off ]] && _dotcom_focus_read || return 0
+  _dotcom_focus_clear
+  _dotcom_note "your focus timer stopped too. (Just stopping it, next time: dotcom focus stop)"
 }

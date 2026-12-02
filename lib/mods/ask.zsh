@@ -28,7 +28,7 @@ _dotcom_mod_ask_complete() {
       'mine:list your own examples'
     )
     _describe -t commands 'ask' opts
-    _message 'or a command to look up, like: tar'
+    compadd -x 'or a command to look up, like: tar'
   fi
 }
 # switched off: ?? goes away, and comes back when it's switched on

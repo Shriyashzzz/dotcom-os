@@ -6,9 +6,9 @@ All notable changes to dotcom.os. The format follows [Keep a Changelog](https://
 
 ### Changed
 
-- **Tab shows a menu, with what each choice does,** for every `dotcom` subcommand, theme, screensaver, banner style and mod (`dotcom pet <Tab>`: feed, name). `dotcom <Tab>` on its own lists just the names, in three groups (commands, mods, switches); type a letter or two and the few that match come with descriptions. Where you type your own words, it says so (`dotcom away <Tab>`: or type a message, like: lunch, back at 1). `dotcom mods on <Tab>` offers only the mods that are off.
+- **Tab shows a menu, with what each choice does,** for every `dotcom` subcommand, theme, screensaver, banner style and mod (`dotcom pet <Tab>`: feed, name). `dotcom <Tab>` on its own lists just the names, in three groups (commands, mods, switches); type a letter or two and the few that match come with descriptions. Where you type your own words, it says so (`dotcom away <Tab>`: or type a message, like: lunch, back at 1), and a single choice (like `on`) is listed, never typed in for you. `dotcom mods on <Tab>` offers only the mods that are off.
 - `dotcom away` on its own says how to add a message, and asked again, how long you've been away.
-- **A mod switches with its own name,** like every other setting: `dotcom pet on`, `dotcom np off`, `dotcom guard off`. On its own, `dotcom guard` (or any mod without a command) says how it's set. `dotcom mods on|off <name…>` still works, for several at once. Because `on` and `off` now always switch the mod, `dotcom away back` ends an away message and `dotcom focus stop` stops a timer.
+- **A mod switches with its own name,** like every other setting: `dotcom pet on`, `dotcom np off`, `dotcom guard off`. On its own, `dotcom guard` (or any mod without a command) says how it's set. `dotcom mods on|off <name…>` still works, for several at once. Because `on` and `off` now always switch the mod, `dotcom away back` ends an away message and `dotcom focus stop` stops a timer. The old `dotcom away off` and `dotcom focus off` switch the mod off, end the away message or timer too, and say so.
 
 ## [2.2.0] - 2026-12-01
 

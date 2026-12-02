@@ -84,9 +84,16 @@ _dotcom_mod_away_cmd() {
 }
 
 _dotcom_mod_away_complete() {
-  (( CURRENT == 3 )) || { _message 'the rest of your away message'; return }
-  local -a opts=('back:end the away message now')
+  (( CURRENT == 3 )) || { compadd -x 'the rest of your away message'; return }
+  local -a opts=('back:end the away message now (you are back)')
   _describe -t commands 'away' opts
   compadd -x 'or type a message, like: lunch, back at 1'
   _dotcom_menu_only
+}
+
+# switched off while you're away: the away message ends too
+_dotcom_mod_away_toggle() {
+  [[ $1 == off && -e $_dotcom_away_file ]] || return 0
+  command rm -f $_dotcom_away_file
+  _dotcom_note "your away message ended too. (Just ending it, next time: dotcom away back)"
 }
