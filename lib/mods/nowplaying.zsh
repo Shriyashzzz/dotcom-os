@@ -20,7 +20,9 @@ _dotcom_np_get() {
     # "is running" doesn't start an app that's closed
     # The app is only named inside `run script`, once it's known to be running,
     # so a Mac without Spotify never gets a "Where is Spotify?" dialog.
-    REPLY=$(osascript 2>/dev/null <<'APPLESCRIPT'
+    # at most 2 seconds: while macOS waits for you to allow it (or on a Mac
+    # with no one to ask), osascript would wait forever and hold up the banner
+    REPLY=$(perl -e 'alarm shift; exec @ARGV' 2 osascript 2>/dev/null <<'APPLESCRIPT'
 on np(appName)
   if application appName is running then
     return run script "tell application \"" & appName & "\"
