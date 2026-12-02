@@ -320,9 +320,10 @@ refute "…nor one HISTORY_IGNORE skips" "hunter2" "$mstep; HISTORY_IGNORE='(mys
 refute "…nor anything while history is off (unset HISTFILE)" "secret-session" "$mstep; unset HISTFILE; step 'echo secret-session' 0 1; cat \$XDG_CONFIG_HOME/dotcom-os/log/*.tsv"
 check "…while other lines are" "mysql -pX" "$mstep; step 'mysql -pX db' 0 1; cat \$XDG_CONFIG_HOME/dotcom-os/log/*.tsv"
 check "what mods keep is readable only by you" "700" "zmodload zsh/stat; zstat -A m +mode \$XDG_CONFIG_HOME/dotcom-os; printf '%o\\n' \$(( m & 8#777 ))"
-check "a mod switches with its own command: dotcom np on" "nowplaying on" 'dotcom np on'
+# (nowplaying asks macOS about Music and Spotify, so it never stays on here)
+check "a mod switches with its own command: dotcom np on" "nowplaying on" 'dotcom np on; dotcom np off >/dev/null'
 check "…and reports success (no 500, no Dial)" "status 0" 'dotcom np off >/dev/null; print "status $?"'
-check "…and it sticks for new windows" "DOTCOM_MOD_NOWPLAYING=on" 'dotcom np on >/dev/null; print -r -- "$(<$XDG_CONFIG_HOME/dotcom-os/config)"'
+check "…and it sticks for new windows" "DOTCOM_MOD_TIP=off" 'dotcom tip off >/dev/null; print -r -- "$(<$XDG_CONFIG_HOME/dotcom-os/config)"; dotcom tip on >/dev/null'
 check "a mod with no command of its own switches by name: dotcom guard off" "guard off" 'dotcom guard off; dotcom guard on >/dev/null'
 check "…and dotcom guard says how it is set" "guard is on" 'dotcom guard'
 check "a pet hatches when it's switched on" "a new pet hatched" 'dotcom pet off >/dev/null; command rm -f $XDG_CONFIG_HOME/dotcom-os/pet; dotcom pet on'
