@@ -232,7 +232,7 @@ cd dotcom-os
                   <tr><th scope="row">change the colors</th><td><code>dotcom theme</code> lists all twenty-seven; <code>dotcom theme ice</code> switches</td></tr>
                   <tr><th scope="row">make my own theme</th><td><code>dotcom theme create &lt;name&gt;</code>; see <a href="#own-theme">Make your own</a></td></tr>
                   <tr><th scope="row">change one color</th><td><code>DOTCOM_<wbr>COLOR_DIR='#ffb86b'</code> in <code>~/.zshrc</code>; all eight are under <a href="#colors">Colors</a></td></tr>
-                  <tr><th scope="row">use a light theme by day</th><td><code>dotcom theme auto bondi sunset</code></td></tr>
+                  <tr><th scope="row">one theme by day, another by night</th><td><code>dotcom theme auto bondi sunset</code></td></tr>
                   <tr><th scope="row">change the hours it switches</th><td><code>DOTCOM_<wbr>DAY_STARTS=8</code>, <code>DOTCOM_<wbr>NIGHT_STARTS=20</code></td></tr>
                   <tr><th scope="row">get the window colors in Terminal.app</th><td>import <code>terminal/dotcom-os.terminal</code> and make it the default</td></tr>
                 </tbody>
@@ -436,7 +436,7 @@ cd dotcom-os
                   <tr><th scope="row"><code>aqua-night</code></th><td>bright aqua, tangerine and lime on deep navy</td></tr>
                   <tr><th scope="row"><code>ice</code></th><td>icy cyan and lavender</td></tr>
                   <tr><th scope="row"><code>sunset</code></th><td>hot pink, peach and cyan on purple</td></tr>
-                  <tr><th scope="row"><code>bondi</code></th><td>light: frosty white and teal</td></tr>
+                  <tr><th scope="row"><code>bondi</code></th><td>Bondi blue: teal and orange on the deep sea</td></tr>
                   <tr><th scope="row">the other twenty-two</th><td>their own words, and most a <a href="#layouts">layout</a> of their own: <code>geocities</code>, <code>irc</code>, <code>dos</code>, <code>ticker</code>, <code>matrix</code>, <code>pager</code>, <code>win98</code>, <code>winamp</code>, <code>receipt</code>, <code>arcade</code>, <code>blueprint</code>, <code>metro</code>, <code>heist</code>, <code>spreadsheet</code>, <code>vitals</code>, <code>mission</code>, <code>script</code>, <code>weather</code>, <code>pill</code>, <code>swiss</code>, <code>http</code> and <code>dialup</code></td></tr>
                 </tbody>
               </table>
@@ -598,7 +598,7 @@ _dotcom_mod_hello_cmd() { print "hi!" }</pre>
               <p><code>dotcom claude on</code> adds a <code>claude 34%·12%</code> badge to the prompt and the 5-hour limit to the banner.</p>
 
               <h3 id="claude-mod">The plugin for Claude Code</h3>
-              <p>The repo is also a Claude Code plugin. It turns Claude Code's status line into a stock ticker: <code>$CLAUDE 5h 34%</code>, then your weekly limit, how full the context is, what the session cost, and <code>MARKET OPEN</code>, which becomes MARGIN CALL at 80% of a limit and TRADING HALTED at 100%. It swaps the spinner for words like "Raising a Series B", adds a welcome banner and a <code>/dotcom</code> command, and matches your theme. To install it, say yes when the installer offers it, or run this in your terminal:</p>
+              <p>The repo is also a Claude Code plugin. It turns Claude Code's status line into a stock ticker: <code>$CLAUDE 5h 34%</code>, then your weekly limit, how full the context is, what the session cost, and <code>MARKET OPEN</code>, which becomes MARGIN CALL at 80% of a limit and TRADING HALTED at 100%. It swaps the spinner for words like "Raising a Series B", adds a welcome banner and a <code>/dotcom</code> command. Its colors follow your dotcom.os theme as you change it, <code>auto</code> and your own themes included. To install it, say yes when the installer offers it, or run this in your terminal:</p>
               <div class="cmd-row">
                 <code id="c-plugin">claude plugin install dotcom-os --marketplace shriyashzzz/dotcom-os</code>
                 <button class="btn copy" type="button" data-copy="#c-plugin">Copy</button>

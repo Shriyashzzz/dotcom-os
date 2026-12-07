@@ -280,7 +280,7 @@ The branch shows the moment the prompt does; `✱ ↑ ↓` fill in a blink later
 | `aqua-night` | bright aqua, tangerine and lime on deep navy |
 | `ice` | icy cyan and lavender, cool and calm |
 | `sunset` | Y2K hot pink, peach and cyan on purple |
-| `bondi` | light: frosty white and teal |
+| `bondi` | Bondi blue: teal and orange on the deep sea |
 
 **Full makeover**: their own words for errors, typos and slow commands, and most a prompt of their own.
 
@@ -288,30 +288,32 @@ The branch shows the moment the prompt does; `✱ ↑ ↓` fill in a blink later
 | --- | --- |
 | `geocities` | your 1997 homepage: rainbow name, errors are UNDER CONSTRUCTION, slow commands ask you to sign the guestbook |
 | `irc` | the prompt is a chat line, `[14:05] <you@code(main)>`; errors are server notices, slow commands a netsplit |
-| `dos` | a beige office PC: `C:\USERS\YOU\CODE [MAIN]>` and Bad command or file name |
+| `dos` | an office PC, gray on black: `C:\USERS\YOU\CODE [MAIN]>` and Bad command or file name |
 | `ticker` | you are a stock: `$YOU 104.20 ▲ +4.20%`, up when commands work, TRADING HALTED when they fail |
 | `matrix` | wake up, you… and failed commands are déjà vu |
 | `pager` | a 1997 beeper LCD: ALL CAPS, PAGE FAILED 911 |
 | `win98` | every prompt is a navy window title bar with `_ □ ×`; a failure pops up a gray "has performed an illegal operation" box |
 | `winamp` | a music player: your folder is the track on a green LCD, a failure is `■ STOPPED`, and slow commands fill a level meter |
-| `receipt` | light: a till receipt, every command a numbered item with dotted leaders, failures stamped VOID |
+| `receipt` | a till receipt, every command a numbered item with dotted leaders, failures stamped VOID |
 | `arcade` | a coin-op game: working commands score 100, a failure costs a life, three in a row is GAME OVER |
 | `blueprint` | a technical drawing: the prompt is a framed title block, slow commands get a `├── 3.2s ──┤` dimension line, failures are revision notes |
 | `metro` | your path is a subway line, one station per folder; the branch names the line, uncommitted work is `✱ minor delays`, a failure suspends service |
 | `heist` | ransom-note red, black and white: your folder spelled in cut-out letters, a failure trips the alarm |
-| `spreadsheet` | light: every prompt is a numbered row of cells, a failure is a `#VALUE!` cell, and you type into the formula bar |
+| `spreadsheet` | every prompt is a numbered row of cells, a failure is a `#VALUE!` cell, and you type into the formula bar |
 | `vitals` | a heart monitor: each command is a beat (a failure breaks the rhythm), with CPU, memory and battery |
 | `mission` | mission control: the repo is the mission, the folder the stage, the branch the vehicle; slow commands report `T+3.2s`, failures are an ABORT |
 | `script` | your session is a screenplay: `INT. CODE/SRC — MAIN — DAY`, failures are stage directions, and you type your lines after `YOU:` |
 | `weather` | a forecast for your repo: sunny when clean, cloudy with uncommitted work, a storm on failure, unpushed commits a front moving out |
 | `pill` | modern: one soft tag per fact, the folder you're in the one solid tag |
-| `swiss` | light, modern print design: a rule, a small label on every fact (`DIR`, `GIT`, `RUN`, `EXIT`) and one red, for failures |
+| `swiss` | modern print design: a rule, a small label on every fact (`DIR`, `GIT`, `RUN`, `EXIT`) and one red, for failures |
 | `http` | every prompt is a server response: `< HTTP/1.1 200 OK` or the error, then `Location`, `Branch` and `X-Runtime`; you type after `> GET` |
 | `dialup` | modem lights for git: SD lit means commits to push, RD commits to pull, CD drops when a command fails (NO CARRIER); you dial with `ATDT` |
 
 Every theme shows the same things: where you are, the branch with ✱ ↑ ↓, the Python or Node version, the clock, the error of a failed command and how long a slow one took. In a narrow window the badges and then the clock step aside first. `vitals` reads CPU, memory and battery in the background every 20 seconds, so it never slows the prompt down.
 
 `lime` and `tangerine` have been folded into their near twins: if your settings name one, you get `aqua-night` or `sunset`.
+
+Every built-in theme has a dark background, so each one reads well in any terminal, and the output of other programs (`ls`, `git`, npm) stays readable too. A theme you make yourself can be light; then your terminal needs a light background as well.
 
 In Terminal.app, switching themes also changes the window background, text and cursor colors of the dotcom-os profile, so every window using it changes at once. In other terminals the prompt changes and the background stays whatever your terminal is set to.
 
@@ -398,7 +400,7 @@ It doesn't start over SSH, and after 30 minutes it rests until you use that wind
 
 ### The plugin for Claude Code
 
-The repo is also a Claude Code plugin. It turns Claude Code's status line into a ticker, `$CLAUDE 5h 34% · wk 12% · ctx 41% · $0.82 burned · MARKET OPEN`, which turns into a MARGIN CALL at 80% of a limit and TRADING HALTED at 100%. It swaps the spinner for words like "Raising a Series B" and "Monetizing eyeballs", adds a welcome banner and a `/dotcom` command, matches your dotcom.os theme, and hands the limits to `dotcom claude`.
+The repo is also a Claude Code plugin. It turns Claude Code's status line into a ticker, `$CLAUDE 5h 34% · wk 12% · ctx 41% · $0.82 burned · MARKET OPEN`, which turns into a MARGIN CALL at 80% of a limit and TRADING HALTED at 100%. It swaps the spinner for words like "Raising a Series B" and "Monetizing eyeballs", adds a welcome banner and a `/dotcom` command, and hands the limits to `dotcom claude`. Its colors follow your dotcom.os theme as you change it, `auto` and your own themes included.
 
 Install it from your terminal:
 
