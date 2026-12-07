@@ -37,7 +37,7 @@ Back then everyone was getting rich writing HTML. Your terminal can at least loo
 - **Live stats**: uptime, today's commits, and a hit counter: every command you run today is a visitor.
 
 **Look**
-- **Twenty-seven themes.** Five color schemes, plus twenty-two with a whole personality, from **geocities** and **ticker** (your prompt is your own stock) to **win98** (every prompt is a window title bar), **http** (every prompt is a server response), **metro** (your path is a subway line) and **heist** (ransom-note letters). Every one shows the folder, branch, Python or Node, the clock and the error. Make **your own** with `dotcom theme create`.
+- **Twenty-seven themes.** Five color schemes, plus twenty-two full makeovers, from **geocities** and **ticker** (your prompt is your own stock) to **win98** (every prompt is a window title bar), **http** (every prompt is a server response), **metro** (your path is a subway line) and **heist** (ransom-note letters). Every one shows the folder, branch, Python or Node, the clock and the error. Make **your own** with `dotcom theme create`.
 - **Auto themes** that switch between a day and a night theme by the clock.
 
 **Screensavers**
@@ -282,7 +282,7 @@ The branch shows the moment the prompt does; `✱ ↑ ↓` fill in a blink later
 | `sunset` | Y2K hot pink, peach and cyan on purple |
 | `bondi` | light: frosty white and teal |
 
-**With a personality**: their own words for errors, typos and slow commands, and most a prompt of their own.
+**Full makeover**: their own words for errors, typos and slow commands, and most a prompt of their own.
 
 | Theme | Look |
 | --- | --- |

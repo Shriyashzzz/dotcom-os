@@ -602,7 +602,7 @@ if (picker) {
   picker.setAttribute("role", "radiogroup");
   picker.setAttribute("aria-label", "Themes");
   const groups = [
-    ["With a personality", "Their own words; most change the layout too.", PERSONALITY],
+    ["Full makeover", "Their own words, and most a prompt of their own.", PERSONALITY],
     ["Color schemes", "The classic layout in new colors.", Object.keys(THEMES).filter((n) => !PERSONALITY.includes(n))],
   ];
   groups.forEach(([heading, note, names], gi) => {
