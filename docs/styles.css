@@ -592,13 +592,16 @@ html:not(.js) .cmd-row code { border-right: 2px inset #c3cbd9; }
 
 .themes {
   display: grid;
-  grid-template-columns: 250px minmax(0, 1fr);
+  grid-template-columns: 330px minmax(0, 1fr);
   gap: 22px;
   margin: 0 22px;
   padding: 24px 0;
 }
 .theme-picker { display: flex; flex-direction: column; gap: 14px; }
-.theme-group, .theme-radios { display: flex; flex-direction: column; gap: 4px; }
+.theme-group { display: flex; flex-direction: column; gap: 4px; }
+/* two compact columns of name and swatch; the picked theme's description
+   shows under the preview (#theme-desc), so the list stays short */
+.theme-radios { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 4px; }
 .theme-group-title {
   margin: 0 0 2px;
   font: 700 12px var(--mono);
@@ -621,11 +624,11 @@ html:not(.js) .themes { grid-template-columns: minmax(0, 1fr); }
 html:not(.js) .theme-picker { display: none; }
 .theme-option {
   display: grid;
-  grid-template-columns: 54px 1fr;
+  grid-template-columns: 36px 1fr;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
-  padding: 6px 8px;
+  padding: 5px 6px;
   text-align: left;
   font: 13px var(--body);
   color: var(--ink);
@@ -639,10 +642,17 @@ html:not(.js) .theme-picker { display: none; }
   border-color: var(--web-blue);
 }
 .theme-option b { display: block; font-family: var(--mono); font-size: 13px; color: var(--navy); }
-.theme-option small { display: block; color: var(--ink-soft); font-size: 12px; line-height: 1.4; }
+/* still read out with the name, just not drawn */
+.theme-option small {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+.theme-option { position: relative; }
+.theme-desc { margin: 10px 0 0; font-size: 14px; color: var(--ink-soft); }
+.theme-desc b { font-family: var(--mono); color: var(--navy); }
 .swatch {
   display: flex;
-  height: 30px;
+  height: 22px;
   border: 1px solid rgba(0, 0, 0, 0.35);
   overflow: hidden;
 }
@@ -1201,9 +1211,7 @@ html:not(.js) .theme-picker { display: none; }
     overflow-wrap: anywhere;
   }
   .btn { width: 100%; }
-  .theme-radios { display: grid; grid-template-columns: 1fr 1fr; }
   .theme-option { grid-template-columns: 1fr; gap: 4px; }
-  .theme-option small { display: none; }
   .swatch { height: 18px; }
 }
 

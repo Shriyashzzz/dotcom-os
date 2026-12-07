@@ -93,22 +93,22 @@ const THEMES = {
   "ticker": ["#000000", "#c8c8c8", "#ffffff", "#6a6a6a", "#ffb000", "#4fc3ff", "#3ddc84", "#ffb000", "#ffb000", "#ff4040", "you are a stock"],
   "matrix": ["#020a02", "#8fd18f", "#d8ffd8", "#3d7a3d", "#b6ff9e", "#5cff5c", "#2fd12f", "#b6ff9e", "#5cff5c", "#ff6b6b", "wake up, you…"],
   "pager": ["#9aa77c", "#1d2614", "#0c1208", "#4f5b37", "#0c1208", "#1d2614", "#26331a", "#0c1208", "#0c1208", "#4a1010", "a 1997 beeper LCD"],
-  "win98": ["#008080", "#ffffff", "#ffffff", "#ffffff", "#ffff7f", "#ffffff", "#ffffff", "#ffff7f", "#ffff7f", "#ffff7f", "layout=win98|arrow=►|tidy=►|bar=#000080|face=#c0c0c0|alert=#c00000|barfg=#9fe8ff|bardim=#c9d3f0|err=dotcom-os has performed an illegal operation: {code} {text}|typo=Cannot find \"{cmd}\". Check the name and try again. (404)"],
-  "winamp": ["#0b0b10", "#b9c2b9", "#ffffff", "#7fb87f", "#3cff3c", "#3cff3c", "#7fd6ff", "#d6ff3c", "#3cff3c", "#ff9f3c", "layout=winamp|arrow=▸▸|tidy=▸▸|lcd=#142014|lcd2=#0f170f|unlit=#3f6f3f|err={code} {text}|typo=track not found: {cmd} (404)"],
-  "receipt": ["#f4efe3", "#2b2b2b", "#2b2b2b", "#6f6857", "#2b2b2b", "#2b2b2b", "#2b2b2b", "#8a5a00", "#2b2b2b", "#b3261e", "layout=receipt|arrow=$|tidy=$|leader=#9a927f|err={code} {text}|typo=item not found: {cmd} (404)"],
-  "arcade": ["#07060f", "#c9c6e0", "#ffffff", "#9f9ab8", "#ffffff", "#ffffff", "#00e5ff", "#ff8fe0", "#ffd400", "#ff4d4d", "layout=arcade|arrow=▶|tidy=▶|lost=#8a85a8|err={code} {text}|timer=TIME {t}|typo=unknown move: {cmd} (404)"],
-  "blueprint": ["#0f3b6e", "#d6e6f7", "#ffffff", "#8fb8e3", "#ffffff", "#ffffff", "#ffe08a", "#ffe08a", "#ffffff", "#ffc2b3", "layout=blueprint|arrow=└▶|tidy=└▶|err={code} {text}|typo=part not found: {cmd} (404)"],
-  "metro": ["#121417", "#c3c8d0", "#ffffff", "#8b939f", "#ffffff", "#ffffff", "#2fbf71", "#f2b84b", "#2fbf71", "#ff6b6b", "layout=metro|arrow=→|tidy=→|lines=#ff9f1c #3fa9ff #e84fa0 #f2c230 #9b6bff|err={code} {text}|timer=⏲ {t} between stations|typo=no such station: {cmd} (404)"],
-  "heist": ["#0d0d0d", "#e9e9e9", "#ffffff", "#b8b8b8", "#ffffff", "#ffffff", "#ffffff", "#ff4d56", "#ff4d56", "#ff4d56", "layout=heist|arrow=◣|tidy=◣|chip=#c8101b|scrap=#3a3a3a|err={code} {text}|timer=⌁ in and out in {t}|typo=no such target: {cmd} (404)"],
-  "spreadsheet": ["#ffffff", "#1f1f1f", "#1f1f1f", "#5f6368", "#1f1f1f", "#1f1f1f", "#1f1f1f", "#b06000", "#1e7145", "#b3261e", "layout=spreadsheet|arrow=fx =|tidy=fx =|head=#f1f3f4|grid=#80868b|sel=#d9efe2|bad=#fce8e6|err={code} {text}|timer==DURATION() → {t}|typo=#NAME? {cmd} (404)"],
-  "vitals": ["#050807", "#b5c7bd", "#ffffff", "#7f968a", "#ffffff", "#ffffff", "#6ad7ff", "#ffc857", "#4fe3d8", "#ff5a5a", "layout=vitals|arrow=♥|tidy=♥|meters=#ffc857|err={code} {text}|timer=⌁ {t}|typo=no pulse: {cmd} (404)"],
-  "mission": ["#0a1020", "#c8d0e0", "#ffffff", "#8a96b0", "#ffffff", "#ffb000", "#7fd0ff", "#ffb000", "#ffb000", "#ff8a80", "layout=mission|arrow=▸|tidy=▸|abort=#d93a2f|rule=#56658a|err=exit {code} · {text}|timer=T+{t} · NOMINAL|typo=unknown procedure: {cmd} (404)"],
-  "script": ["#1c1b19", "#e8e4da", "#ffffff", "#a39d90", "#c9b27c", "#ffffff", "#ffffff", "#ffffff", "#c9b27c", "#ff9a8c", "layout=script|arrow=YOU:|tidy=YOU:|err=The command fails: {code} {text}. Silence.|timer=                    ({t} LATER)|typo=Nobody here knows \"{cmd}\". (404)"],
-  "weather": ["#0e1a2b", "#cdd8e6", "#ffffff", "#8fa3bb", "#ffffff", "#ffffff", "#cdd8e6", "#ffcc4d", "#7fc4ff", "#ffcc4d", "layout=weather|arrow=›|tidy=›|err={code} {text}|timer=☁ that took {t}|typo=no forecast for {cmd} (404)"],
-  "pill": ["#17171c", "#c9c9d4", "#e4e4ec", "#8b8b99", "#c4b5fd", "#a78bfa", "#86efac", "#fcd34d", "#a78bfa", "#fca5a5", "layout=pill|arrow=❯|tidy=❯|chip=#2a2a35|gitchip=#1f2e26|badgechip=#1d2638|badgefg=#93c5fd|errchip=#3a1f22|err={code} {text}|typo=✕ {cmd}: not found (404)"],
-  "swiss": ["#f5f5f0", "#111111", "#111111", "#5f5f5a", "#111111", "#111111", "#111111", "#111111", "#111111", "#c8001a", "layout=swiss|arrow=→|tidy=→|err={code} {text}|timer=TIME {t}|typo=EXIT 404  {cmd}: not found"],
-  "http": ["#0f1117", "#c4c9d4", "#ffffff", "#858d9c", "#ffffff", "#ffffff", "#9ece6a", "#e0af68", "#7aa2f7", "#ff6b6b", "layout=http|arrow=> GET|tidy=> GET|ok=#9ece6a|err={code} {text}|timer=< X-Response-Time: {t}|typo=< HTTP/1.1 404 Not Found: {cmd}"],
-  "dialup": ["#11131a", "#c3c8d4", "#ffffff", "#8a93a6", "#ffffff", "#ffffff", "#7fd1ff", "#7fd1ff", "#7fd1ff", "#ff6b6b", "layout=dialup|arrow=ATDT|tidy=ATDT|lit=#ffb000|unlit=#868ea2|err={code} {text}|timer=handshake took {t}|typo=NO DIALTONE: {cmd} (404)"],
+  "win98": ["#008080", "#ffffff", "#ffffff", "#ffffff", "#ffff7f", "#ffffff", "#ffffff", "#ffff7f", "#ffff7f", "#ffff7f", "every prompt is a window title bar"],
+  "winamp": ["#0b0b10", "#b9c2b9", "#ffffff", "#7fb87f", "#3cff3c", "#3cff3c", "#7fd6ff", "#d6ff3c", "#3cff3c", "#ff9f3c", "a music player: your folder is the track"],
+  "receipt": ["#f4efe3", "#2b2b2b", "#2b2b2b", "#6f6857", "#2b2b2b", "#2b2b2b", "#2b2b2b", "#8a5a00", "#2b2b2b", "#b3261e", "light: a till receipt, failures stamped VOID"],
+  "arcade": ["#07060f", "#c9c6e0", "#ffffff", "#9f9ab8", "#ffffff", "#ffffff", "#00e5ff", "#ff8fe0", "#ffd400", "#ff4d4d", "score points, lose lives, GAME OVER"],
+  "blueprint": ["#0f3b6e", "#d6e6f7", "#ffffff", "#8fb8e3", "#ffffff", "#ffffff", "#ffe08a", "#ffe08a", "#ffffff", "#ffc2b3", "a technical drawing with revision notes"],
+  "metro": ["#121417", "#c3c8d0", "#ffffff", "#8b939f", "#ffffff", "#ffffff", "#2fbf71", "#f2b84b", "#2fbf71", "#ff6b6b", "your path is a subway line"],
+  "heist": ["#0d0d0d", "#e9e9e9", "#ffffff", "#b8b8b8", "#ffffff", "#ffffff", "#ffffff", "#ff4d56", "#ff4d56", "#ff4d56", "ransom-note red, black and white"],
+  "spreadsheet": ["#ffffff", "#1f1f1f", "#1f1f1f", "#5f6368", "#1f1f1f", "#1f1f1f", "#1f1f1f", "#b06000", "#1e7145", "#b3261e", "light: every prompt is a row of cells"],
+  "vitals": ["#050807", "#b5c7bd", "#ffffff", "#7f968a", "#ffffff", "#ffffff", "#6ad7ff", "#ffc857", "#4fe3d8", "#ff5a5a", "a heart monitor: CPU, memory, battery"],
+  "mission": ["#0a1020", "#c8d0e0", "#ffffff", "#8a96b0", "#ffffff", "#ffb000", "#7fd0ff", "#ffb000", "#ffb000", "#ff8a80", "mission control: failures are ABORTs"],
+  "script": ["#1c1b19", "#e8e4da", "#ffffff", "#a39d90", "#c9b27c", "#ffffff", "#ffffff", "#ffffff", "#c9b27c", "#ff9a8c", "your session is a screenplay"],
+  "weather": ["#0e1a2b", "#cdd8e6", "#ffffff", "#8fa3bb", "#ffffff", "#ffffff", "#cdd8e6", "#ffcc4d", "#7fc4ff", "#ffcc4d", "a forecast for your repo"],
+  "pill": ["#17171c", "#c9c9d4", "#e4e4ec", "#8b8b99", "#c4b5fd", "#a78bfa", "#86efac", "#fcd34d", "#a78bfa", "#fca5a5", "modern: one soft tag per fact"],
+  "swiss": ["#f5f5f0", "#111111", "#111111", "#5f5f5a", "#111111", "#111111", "#111111", "#111111", "#111111", "#c8001a", "light: labels, a rule and one red"],
+  "http": ["#0f1117", "#c4c9d4", "#ffffff", "#858d9c", "#ffffff", "#ffffff", "#9ece6a", "#e0af68", "#7aa2f7", "#ff6b6b", "every prompt is a server response"],
+  "dialup": ["#11131a", "#c3c8d4", "#ffffff", "#8a93a6", "#ffffff", "#ffffff", "#7fd1ff", "#7fd1ff", "#7fd1ff", "#ff6b6b", "modem lights for git, NO CARRIER"],
 };
 
 // the ones with their own words: most change the layout too (geocities and
@@ -587,6 +587,12 @@ function renderTheme(name) {
   });
   const status = $("#theme-status");
   if (status) status.textContent = `Previewing ${name}: ${THEMES[name][10]}`;
+  const desc = $("#theme-desc");
+  if (desc) {
+    const b = document.createElement("b");
+    b.textContent = name;
+    desc.replaceChildren(b, `: ${THEMES[name][10]}`);
+  }
   store.set("dotcom-theme", name);
 }
 
