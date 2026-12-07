@@ -373,7 +373,7 @@ After 10 idle minutes at an empty prompt, a random one of these takes over. Any 
 
 | Name | What happens |
 | --- | --- |
-| `stars` | fly through a starfield |
+| `stars` | fly through a starfield at warp speed, like every office PC in 1998 |
 | `bounce` | the logo bounces around; every corner adds a billion to your valuation |
 | `burn` | dollar bills fall into an ASCII fire, with a running total |
 | `rain` | it's raining dot-com: IPO, SYNERGY, EYEBALLS, VAPORWARE |
@@ -381,7 +381,7 @@ After 10 idle minutes at an empty prompt, a random one of these takes over. Any 
 | `popups` | pop-up ads pile up until the computer runs out of memory |
 | `y2k` | a giant clock counts down to midnight, 1999, and rolls over to 1900 |
 | `modem` | a 56k modem dials, connects, downloads forever, and loses the line when someone picks up the phone |
-| `clock` | just the time and date in big digits, moving once a minute so nothing burns in |
+| `clock` | the time and date in big digits, centered: the one screensaver your boss approves of. It drifts a few cells a minute so nothing burns in |
 
 `dotcom screensaver try tank` previews one, `dotcom screensaver style tank` keeps it.
 

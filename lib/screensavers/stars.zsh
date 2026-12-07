@@ -1,7 +1,7 @@
 # Screensaver: stars. Registers itself; lib/screensaver.zsh runs it.
 
 _dotcom_screensavers+=(stars)
-_dotcom_screensaver_desc[stars]='fly through a starfield'
+_dotcom_screensaver_desc[stars]='warp speed, like every office PC in 1998'
 
 # ---------------------------------------------------------------------------
 # stars: fly through a starfield

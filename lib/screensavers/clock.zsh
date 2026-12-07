@@ -1,11 +1,11 @@
 # Screensaver: clock. Registers itself; lib/screensaver.zsh runs it.
 
 _dotcom_screensavers+=(clock)
-_dotcom_screensaver_desc[clock]='just the time and date, drifting so nothing burns in'
+_dotcom_screensaver_desc[clock]='the time, big and centered: the one your boss approves of'
 
 # ---------------------------------------------------------------------------
-# clock: a big digital clock and today's date. Once a minute it moves to a
-# new spot, the way screensavers kept old monitors from burning in.
+# clock: a big digital clock and today's date, centered. Once a minute it
+# drifts a few cells, the way screensavers kept old monitors from burning in.
 # ---------------------------------------------------------------------------
 
 _dotcom_ss_clock_init() {
