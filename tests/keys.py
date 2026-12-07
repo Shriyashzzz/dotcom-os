@@ -33,7 +33,7 @@ BASE = {k: v for k, v in os.environ.items()
 # may ask about insecure folders, eating the first key
 ENV = dict(BASE, skip_global_compinit="1", HOME=f"{TMP}/home", ZDOTDIR=f"{TMP}/zdot",
            XDG_CONFIG_HOME=f"{TMP}/config", PATH=f"{TMP}/bin:" + os.environ["PATH"],
-           TERM="xterm-256color", DOTCOM_BANNER="off", DOTCOM_SCREENSAVER="off",
+           TERM="xterm-256color", TERM_PROGRAM="dotcom-tests", DOTCOM_BANNER="off", DOTCOM_SCREENSAVER="off",
            DOTCOM_GIT_ASYNC="off")
 
 

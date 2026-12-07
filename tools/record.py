@@ -83,7 +83,7 @@ def record(tmp, cols, rows, start, steps, env_extra, still):
             and k not in ("ZDOTDIR", "VIRTUAL_ENV", "CONDA_DEFAULT_ENV")}
     env = dict(base, HOME=home, ZDOTDIR=f"{tmp}/zdot", XDG_CONFIG_HOME=f"{tmp}/config",
                XDG_CACHE_HOME=f"{tmp}/cache", PATH=f"{tmp}/bin:" + os.environ["PATH"],
-               TERM="xterm-256color", COLORTERM="truecolor", CLICOLOR="1", USER="you", LANG="en_US.UTF-8",
+               TERM="xterm-256color", TERM_PROGRAM="dotcom-tests", COLORTERM="truecolor", CLICOLOR="1", USER="you", LANG="en_US.UTF-8",
                DOTCOM_SCREENSAVER="off", DOTCOM_GIT_ASYNC="off", **env_extra)
     pid, fd = pty.fork()
     if pid == 0:
