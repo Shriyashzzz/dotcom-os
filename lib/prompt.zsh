@@ -487,7 +487,7 @@ _dotcom_layout_chat() {
   PROMPT=$p
 }
 
-# ── layout: dos (the beige office PC) ─────────────────────────────────────
+# ── layout: dos (the office PC) ───────────────────────────────────────────
 #   Bad command or file name (404)
 #   C:\USERS\SHRIYASH\DESKTOP [MAIN]>
 
