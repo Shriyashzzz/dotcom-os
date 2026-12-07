@@ -134,6 +134,7 @@ _dotcom_sync_terminal_profile
 # ---------------------------------------------------------------------------
 
 _dotcom_source prompt       # the prompt and its layouts
+_dotcom_source layouts      # the themes with a shape of their own
 _dotcom_source bubble       # the bubble's timeline, a quarter a day
 _dotcom_source banner       # the startup banner
 _dotcom_source command      # the dotcom command and /help

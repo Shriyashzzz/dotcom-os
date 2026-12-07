@@ -428,6 +428,8 @@ _dotcom_theme_preview() {
     dos)   REPLY="%F{$v[3]}C:\\\\USERS\\\\YOU\\\\CODE%f %F{$v[7]}[MAIN]%f%F{$v[3]}>%f" ;;
     quote) REPLY="%B%F{$v[5]}\$YOU%f%b %F{$v[3]}104.20%f %F{$v[7]}▲ +4.20%%%f %F{$v[4]}│%f %F{$v[6]}~/code%f" ;;
     pager) REPLY="%F{$v[4]}▣%f %F{$v[3]}2:05P%f %B%F{$v[5]}YOU%f%b %F{$v[6]}~/CODE%f %F{$v[7]}[MAIN]%f" ;;
+    # the layouts in lib/layouts.zsh draw their own sample
+    *) if (( $+functions[_dotcom_preview_${f[layout]}] )); then _dotcom_preview_${f[layout]}; return; fi ;|
     *)
       # the same parts, in the same order, as _dotcom_layout_twoline
       local d=${f[dots]} who="%B%F{$v[5]}you%f%b" sep='  '

@@ -4,6 +4,24 @@ All notable changes to dotcom.os. The format follows [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Added
+
+- **Sixteen themes with a shape of their own**, each its own idea, and each showing the folder, the branch with ✱ ↑ ↓, the Python or Node version, the clock, the error of a failed command and how long a slow one took:
+  - *the '90s and the dot-com era:* `win98` (every prompt is a window title bar; failures "performed an illegal operation"), `winamp` (your folder is the track on a green LCD), `http` (every prompt is a server response, `< HTTP/1.1 200 OK`), `dialup` (modem lights for git: SD to push, RD to pull, NO CARRIER on failure) and `arcade` (score points, lose lives, GAME OVER);
+  - *paper:* `receipt` (numbered items, failures stamped VOID), `spreadsheet` (a row of cells, a `#VALUE!` error, you type into the formula bar), `blueprint` (a title block, a dimension line for slow commands) and `script` (`INT. APP/SRC — MAIN — DAY`);
+  - *a metaphor:* `metro` (your path is a subway line), `weather` (a forecast for your repo), `vitals` (a heart monitor, with CPU, memory and battery measured in the background), `mission` (repo, stage and vehicle; failures are an ABORT) and `heist` (ransom-note letters in red, black and white);
+  - *modern:* `pill` (one soft tag per fact) and `swiss` (labels, a rule and one red).
+- In a narrow window these themes drop the badges and then the clock before anything else, so the folder, branch and error always fit.
+
+### Removed
+
+- **The `lime` and `tangerine` themes**, which repeated colors already in `aqua-night` and `sunset`. Settings that name them get those two instead.
+
+### Fixed
+
+- The **clock screensaver** sits in the middle of the screen, the date centered under it, and drifts only a few cells a minute instead of jumping anywhere.
+- **soft-silver and sunset are easier to read:** the quiet color (folders above the one you're in, badges, the clock) is brighter, and in soft-silver your name no longer looks like ordinary text.
+
 ### Changed
 
 - **Tab shows a menu, with what each choice does,** for every `dotcom` subcommand, theme, screensaver, banner style and mod (`dotcom pet <Tab>`: feed, name). `dotcom <Tab>` on its own lists just the names, in three groups (commands, mods, switches); type a letter or two and the few that match come with descriptions. Where you type your own words, it says so (`dotcom away <Tab>`: or type a message, like: lunch, back at 1), and a single choice (like `on`) is listed, never typed in for you. `dotcom mods on <Tab>` offers only the mods that are off.

@@ -17,12 +17,10 @@ type Reading = { limits: Limit[]; context?: number; usd?: number }
 
 // user dir branch spark error dim text, from themes.zsh
 const THEMES: Record<string, string[]> = {
-  'soft-silver': ['#b9c8e6', '#8fb3ff', '#9fd3a8', '#e8b4d8', '#f08a8a', '#56617a', '#e7ecf5'],
+  'soft-silver': ['#c5b8ef', '#8fb3ff', '#9fd3a8', '#e8b4d8', '#f08a8a', '#6b7792', '#e7ecf5'],
   'aqua-night': ['#3fa9ff', '#ff9a2e', '#a6e22e', '#ff6ac1', '#ff5f57', '#5d6c88', '#eef3fb'],
-  tangerine: ['#ff9a2e', '#ffd166', '#7bdff2', '#ff6ac1', '#ff5f57', '#7a6450', '#fff3e2'],
   ice: ['#7fe7ff', '#e6f1ff', '#9be38a', '#c9a7ff', '#ff6b81', '#557080', '#f0f7ff'],
-  lime: ['#a6e22e', '#eef2f5', '#3fa9ff', '#ff9a2e', '#ff5f57', '#59626d', '#eef2f5'],
-  sunset: ['#ff7bd5', '#ffb86b', '#7fe7ff', '#ffe66d', '#ff5f87', '#6e6390', '#ffffff'],
+  sunset: ['#ff7bd5', '#ffb86b', '#7fe7ff', '#ffe66d', '#ff5f87', '#7d72a0', '#ffffff'],
   bondi: ['#00788a', '#c45f0c', '#3b7f14', '#8a4fd0', '#c8322a', '#8aa3ab', '#10262e'],
   geocities: ['#ff00ff', '#00ffff', '#00ff00', '#ffff00', '#ff3333', '#808080', '#ffffff'],
   irc: ['#55ffff', '#ffff55', '#55ff55', '#ff55ff', '#ff5555', '#6a6a6a', '#ffffff'],
@@ -30,6 +28,22 @@ const THEMES: Record<string, string[]> = {
   ticker: ['#ffb000', '#4fc3ff', '#3ddc84', '#ffb000', '#ff4040', '#6a6a6a', '#ffffff'],
   matrix: ['#b6ff9e', '#5cff5c', '#2fd12f', '#b6ff9e', '#ff6b6b', '#3d7a3d', '#d8ffd8'],
   pager: ['#0c1208', '#1d2614', '#26331a', '#0c1208', '#4a1010', '#4f5b37', '#0c1208'],
+  win98: ['#ffff7f', '#ffffff', '#ffffff', '#ffff7f', '#ffff7f', '#ffffff', '#ffffff'],
+  winamp: ['#3cff3c', '#3cff3c', '#7fd6ff', '#d6ff3c', '#ff9f3c', '#7fb87f', '#ffffff'],
+  receipt: ['#2b2b2b', '#2b2b2b', '#2b2b2b', '#8a5a00', '#b3261e', '#6f6857', '#2b2b2b'],
+  arcade: ['#ffffff', '#ffffff', '#00e5ff', '#ff8fe0', '#ff4d4d', '#9f9ab8', '#ffffff'],
+  blueprint: ['#ffffff', '#ffffff', '#ffe08a', '#ffe08a', '#ffc2b3', '#8fb8e3', '#ffffff'],
+  metro: ['#ffffff', '#ffffff', '#2fbf71', '#f2b84b', '#ff6b6b', '#8b939f', '#ffffff'],
+  heist: ['#ffffff', '#ffffff', '#ffffff', '#ff4d56', '#ff4d56', '#b8b8b8', '#ffffff'],
+  spreadsheet: ['#1f1f1f', '#1f1f1f', '#1f1f1f', '#b06000', '#b3261e', '#5f6368', '#1f1f1f'],
+  vitals: ['#ffffff', '#ffffff', '#6ad7ff', '#ffc857', '#ff5a5a', '#7f968a', '#ffffff'],
+  mission: ['#ffffff', '#ffb000', '#7fd0ff', '#ffb000', '#ff8a80', '#8a96b0', '#ffffff'],
+  script: ['#c9b27c', '#ffffff', '#ffffff', '#ffffff', '#ff9a8c', '#a39d90', '#ffffff'],
+  weather: ['#ffffff', '#ffffff', '#cdd8e6', '#ffcc4d', '#ffcc4d', '#8fa3bb', '#ffffff'],
+  pill: ['#c4b5fd', '#a78bfa', '#86efac', '#fcd34d', '#fca5a5', '#8b8b99', '#e4e4ec'],
+  swiss: ['#111111', '#111111', '#111111', '#111111', '#c8001a', '#5f5f5a', '#111111'],
+  http: ['#ffffff', '#ffffff', '#9ece6a', '#e0af68', '#ff6b6b', '#858d9c', '#ffffff'],
+  dialup: ['#ffffff', '#ffffff', '#7fd1ff', '#7fd1ff', '#ff6b6b', '#8a93a6', '#ffffff'],
 }
 
 const SPINNER = [
@@ -135,7 +149,10 @@ export const register: Register = on => {
 
   on('session.start', async ($, e, next) => {
     // match the terminal's dotcom.os theme
-    const theme = await terminalTheme($)
+    // (lime and tangerine were folded into their near twins)
+    const was: Record<string, string> = { lime: 'aqua-night', tangerine: 'sunset' }
+    const found = await terminalTheme($)
+    const theme = found && !THEMES[found] ? was[found] ?? found : found
     if (theme && THEMES[theme]) colors = THEMES[theme]!
 
     await $.command.register({ name: 'dotcom', description: 'Your Claude account statement, dot-com style' })

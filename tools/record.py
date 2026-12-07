@@ -241,7 +241,7 @@ SCENES = {
         ("type", "sleep 3"), ("key", ENTER), ("wait", 4.2),
         ("type", "cd ../profi"), ("wait", 2.5),
     ], {"DOTCOM_BANNER": "on", "DOTCOM_BUBBLE_YEAR": "2000q1"}, False),
-    "themes": (["assets/themes.png"], 112, 24, "", [
+    "themes": (["assets/themes.png"], 112, 40, "", [
         ("type", "dotcom theme"), ("key", ENTER), ("wait", 1.5),
     ], {"DOTCOM_BANNER": "off"}, True),
     "timer": (["docs/img/timer.png"], 28, 5, "", [

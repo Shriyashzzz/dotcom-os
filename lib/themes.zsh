@@ -18,16 +18,16 @@
 
 typeset -ga _dotcom_theme_keys=(bg fg text dim user dir branch spark arrow error)
 typeset -ga _dotcom_builtin_themes=(
-  soft-silver aqua-night tangerine ice lime sunset bondi
+  soft-silver aqua-night ice sunset bondi
   geocities irc dos ticker matrix pager
+  win98 winamp receipt arcade blueprint metro heist spreadsheet
+  vitals mission script weather pill swiss http dialup
 )
 
 typeset -gA _dotcom_theme_desc=(
   soft-silver 'quiet pastels on late-night navy'
   aqua-night  'aqua, tangerine and lime on navy'
-  tangerine   'warm orange and gold on dark brown'
   ice         'icy cyan and lavender'
-  lime        'lime green on graphite'
   sunset      'Y2K pink, peach and cyan on purple'
   bondi       'light: frosty white and teal'
   geocities   'your 1997 homepage, UNDER CONSTRUCTION'
@@ -36,16 +36,30 @@ typeset -gA _dotcom_theme_desc=(
   ticker      'you are a stock: up when commands work'
   matrix      'failed commands are déjà vu'
   pager       'a 1997 beeper: ALL CAPS, PAGE FAILED'
+  win98       'every prompt is a window title bar'
+  winamp      'a music player: your folder is the track'
+  receipt     'light: a till receipt, failures stamped VOID'
+  arcade      'score points, lose lives, GAME OVER'
+  blueprint   'a technical drawing with revision notes'
+  metro       'your path is a subway line'
+  heist       'ransom-note red, black and white'
+  spreadsheet 'light: every prompt is a row of cells'
+  vitals      'a heart monitor: CPU, memory, battery'
+  mission     'mission control: failures are ABORTs'
+  script      'your session is a screenplay'
+  weather     'a forecast for your repo'
+  pill        'modern: one soft tag per fact'
+  swiss       'light: labels, a rule and one red'
+  http        'every prompt is a server response'
+  dialup      'modem lights for git, NO CARRIER'
 )
 
 typeset -gA _dotcom_theme_data=(
   #            bg      fg      text    dim     user    dir     branch  spark   arrow   error
-  soft-silver '#101624 #a9b3c6 #e7ecf5 #56617a #b9c8e6 #8fb3ff #9fd3a8 #e8b4d8 #8fb3ff #f08a8a'
+  soft-silver '#101624 #a9b3c6 #e7ecf5 #6b7792 #c5b8ef #8fb3ff #9fd3a8 #e8b4d8 #8fb3ff #f08a8a'
   aqua-night  '#0b1630 #b9c2cf #eef3fb #5d6c88 #3fa9ff #ff9a2e #a6e22e #ff6ac1 #3fa9ff #ff5f57'
-  tangerine   '#17110c #d9c8b4 #fff3e2 #7a6450 #ff9a2e #ffd166 #7bdff2 #ff6ac1 #ff9a2e #ff5f57'
   ice         '#0c1822 #b8cad6 #f0f7ff #557080 #7fe7ff #e6f1ff #9be38a #c9a7ff #7fe7ff #ff6b81'
-  lime        '#14171b #aeb6bf #eef2f5 #59626d #a6e22e #eef2f5 #3fa9ff #ff9a2e #a6e22e #ff5f57'
-  sunset      '#1a1030 #cfc6e6 #ffffff #6e6390 #ff7bd5 #ffb86b #7fe7ff #ffe66d #ff7bd5 #ff5f87'
+  sunset      '#1a1030 #cfc6e6 #ffffff #7d72a0 #ff7bd5 #ffb86b #7fe7ff #ffe66d #ff7bd5 #ff5f87'
   bondi       '#eef6f8 #2e4a55 #10262e #8aa3ab #00788a #c45f0c #3b7f14 #8a4fd0 #0095a8 #c8322a'
   geocities   '#000000 #c0c0c0 #ffffff #808080 #ff00ff #00ffff #00ff00 #ffff00 #ff00ff #ff3333'
   irc         '#000000 #c0c0c0 #ffffff #6a6a6a #55ffff #ffff55 #55ff55 #ff55ff #c0c0c0 #ff5555'
@@ -53,6 +67,22 @@ typeset -gA _dotcom_theme_data=(
   ticker      '#000000 #c8c8c8 #ffffff #6a6a6a #ffb000 #4fc3ff #3ddc84 #ffb000 #ffb000 #ff4040'
   matrix      '#020a02 #8fd18f #d8ffd8 #3d7a3d #b6ff9e #5cff5c #2fd12f #b6ff9e #5cff5c #ff6b6b'
   pager       '#9aa77c #1d2614 #0c1208 #4f5b37 #0c1208 #1d2614 #26331a #0c1208 #0c1208 #4a1010'
+  win98       '#008080 #ffffff #ffffff #ffffff #ffff7f #ffffff #ffffff #ffff7f #ffff7f #ffff7f'
+  winamp      '#0b0b10 #b9c2b9 #ffffff #7fb87f #3cff3c #3cff3c #7fd6ff #d6ff3c #3cff3c #ff9f3c'
+  receipt     '#f4efe3 #2b2b2b #2b2b2b #6f6857 #2b2b2b #2b2b2b #2b2b2b #8a5a00 #2b2b2b #b3261e'
+  arcade      '#07060f #c9c6e0 #ffffff #9f9ab8 #ffffff #ffffff #00e5ff #ff8fe0 #ffd400 #ff4d4d'
+  blueprint   '#0f3b6e #d6e6f7 #ffffff #8fb8e3 #ffffff #ffffff #ffe08a #ffe08a #ffffff #ffc2b3'
+  metro       '#121417 #c3c8d0 #ffffff #8b939f #ffffff #ffffff #2fbf71 #f2b84b #2fbf71 #ff6b6b'
+  heist       '#0d0d0d #e9e9e9 #ffffff #b8b8b8 #ffffff #ffffff #ffffff #ff4d56 #ff4d56 #ff4d56'
+  spreadsheet '#ffffff #1f1f1f #1f1f1f #5f6368 #1f1f1f #1f1f1f #1f1f1f #b06000 #1e7145 #b3261e'
+  vitals      '#050807 #b5c7bd #ffffff #7f968a #ffffff #ffffff #6ad7ff #ffc857 #4fe3d8 #ff5a5a'
+  mission     '#0a1020 #c8d0e0 #ffffff #8a96b0 #ffffff #ffb000 #7fd0ff #ffb000 #ffb000 #ff8a80'
+  script      '#1c1b19 #e8e4da #ffffff #a39d90 #c9b27c #ffffff #ffffff #ffffff #c9b27c #ff9a8c'
+  weather     '#0e1a2b #cdd8e6 #ffffff #8fa3bb #ffffff #ffffff #cdd8e6 #ffcc4d #7fc4ff #ffcc4d'
+  pill        '#17171c #c9c9d4 #e4e4ec #8b8b99 #c4b5fd #a78bfa #86efac #fcd34d #a78bfa #fca5a5'
+  swiss       '#f5f5f0 #111111 #111111 #5f5f5a #111111 #111111 #111111 #111111 #111111 #c8001a'
+  http        '#0f1117 #c4c9d4 #ffffff #858d9c #ffffff #ffffff #9ece6a #e0af68 #7aa2f7 #ff6b6b'
+  dialup      '#11131a #c3c8d4 #ffffff #8a93a6 #ffffff #ffffff #7fd1ff #7fd1ff #7fd1ff #ff6b6b'
 )
 
 # Flavors: what a theme does besides its colors. Keys (all optional):
@@ -67,6 +97,8 @@ typeset -gA _dotcom_theme_data=(
 #   timer      slow-command text; {t}
 #   typo       unknown-command text; {cmd}
 #   tidy       what old prompts shrink to
+# The layouts in lib/layouts.zsh read a few more keys for colors that are
+# not one of the ten (a title bar, a chip), named in each theme below.
 typeset -gA _dotcom_theme_flavor=(
   geocities 'dots=~*~|sep=~|spark=☆|arrow=☞|rainbow=1|err=✖ {code} UNDER CONSTRUCTION|timer=☆ page loaded in {t}! please sign my guestbook ☆|typo=✖ {cmd}.html is UNDER CONSTRUCTION (404)|tidy=☞'
   irc       'layout=chat|err=-!- {code} {text}|timer=-!- netsplit over, that took {t}|typo=-!- {cmd}: No such nick/channel (404)|tidy=>'
@@ -74,6 +106,22 @@ typeset -gA _dotcom_theme_flavor=(
   ticker    'layout=quote|err=▼ TRADING HALTED: {code} {text}|timer=trade settled in {t} (T+0)|typo=▼ UNKNOWN SYMBOL: {cmd}|tidy=»'
   matrix    'greet=wake up, {name}…|sep=▸|spark=|arrow=▸|err=déjà vu: {code} {text}|timer=that took {t}. it was always going to.|typo=there is no {cmd}.|tidy=▸'
   pager     'layout=pager|err=PAGE FAILED 911 ({code})|timer=MSG RCVD AFTER {t}|typo=PAGE FAILED: {cmd} NOT FOUND|tidy=>'
+  win98     'layout=win98|arrow=►|tidy=►|bar=#000080|face=#c0c0c0|alert=#c00000|barfg=#9fe8ff|bardim=#c9d3f0|err=dotcom-os has performed an illegal operation: {code} {text}|typo=Cannot find "{cmd}". Check the name and try again. (404)'
+  winamp    'layout=winamp|arrow=▸▸|tidy=▸▸|lcd=#142014|lcd2=#0f170f|unlit=#3f6f3f|err={code} {text}|typo=track not found: {cmd} (404)'
+  receipt   'layout=receipt|arrow=$|tidy=$|leader=#9a927f|err={code} {text}|typo=item not found: {cmd} (404)'
+  arcade    'layout=arcade|arrow=▶|tidy=▶|lost=#8a85a8|err={code} {text}|timer=TIME {t}|typo=unknown move: {cmd} (404)'
+  blueprint 'layout=blueprint|arrow=└▶|tidy=└▶|err={code} {text}|typo=part not found: {cmd} (404)'
+  metro     'layout=metro|arrow=→|tidy=→|lines=#ff9f1c #3fa9ff #e84fa0 #f2c230 #9b6bff|err={code} {text}|timer=⏲ {t} between stations|typo=no such station: {cmd} (404)'
+  heist     'layout=heist|arrow=◣|tidy=◣|chip=#c8101b|scrap=#3a3a3a|err={code} {text}|timer=⌁ in and out in {t}|typo=no such target: {cmd} (404)'
+  spreadsheet 'layout=spreadsheet|arrow=fx =|tidy=fx =|head=#f1f3f4|grid=#80868b|sel=#d9efe2|bad=#fce8e6|err={code} {text}|timer==DURATION() → {t}|typo=#NAME? {cmd} (404)'
+  vitals    'layout=vitals|arrow=♥|tidy=♥|meters=#ffc857|err={code} {text}|timer=⌁ {t}|typo=no pulse: {cmd} (404)'
+  mission   'layout=mission|arrow=▸|tidy=▸|abort=#d93a2f|rule=#56658a|err=exit {code} · {text}|timer=T+{t} · NOMINAL|typo=unknown procedure: {cmd} (404)'
+  script    'layout=script|arrow=YOU:|tidy=YOU:|err=The command fails: {code} {text}. Silence.|timer=                    ({t} LATER)|typo=Nobody here knows "{cmd}". (404)'
+  weather   'layout=weather|arrow=›|tidy=›|err={code} {text}|timer=☁ that took {t}|typo=no forecast for {cmd} (404)'
+  pill      'layout=pill|arrow=❯|tidy=❯|chip=#2a2a35|gitchip=#1f2e26|badgechip=#1d2638|badgefg=#93c5fd|errchip=#3a1f22|err={code} {text}|typo=✕ {cmd}: not found (404)'
+  swiss     'layout=swiss|arrow=→|tidy=→|err={code} {text}|timer=TIME {t}|typo=EXIT 404  {cmd}: not found'
+  http      'layout=http|arrow=> GET|tidy=> GET|ok=#9ece6a|err={code} {text}|timer=< X-Response-Time: {t}|typo=< HTTP/1.1 404 Not Found: {cmd}'
+  dialup    'layout=dialup|arrow=ATDT|tidy=ATDT|lit=#ffb000|unlit=#868ea2|err={code} {text}|timer=handshake took {t}|typo=NO DIALTONE: {cmd} (404)'
 )
 
 # The active flavor, defaults filled in, in _dotcom_fl.
@@ -158,6 +206,13 @@ _dotcom_resolve_theme() {
     else
       theme=${DOTCOM_THEME_NIGHT:-sunset}
     fi
+  fi
+  # themes that were folded into a near twin keep working
+  if [[ -z ${_dotcom_theme_data[$theme]} ]]; then
+    case $theme in
+      lime)      theme=aqua-night ;;
+      tangerine) theme=sunset ;;
+    esac
   fi
   [[ -n ${_dotcom_theme_data[$theme]} ]] || theme=soft-silver
   REPLY=$theme

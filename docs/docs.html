@@ -123,7 +123,7 @@
                   <p><strong>Make a typo.</strong> Type <code>gti status</code>. Instead of an error you get <code>✖ 404 page gti not found</code> and <code>did you mean git status ?</code>, plus your first achievement.</p>
                 </li>
                 <li>
-                  <p><strong>Pick your colors.</strong> <code>dotcom theme</code> lists all thirteen themes with a preview; <code>dotcom theme ice</code> switches to one. The window you're in changes at once, and every new window opens with it.</p>
+                  <p><strong>Pick your colors.</strong> <code>dotcom theme</code> lists all twenty-seven themes with a preview; <code>dotcom theme ice</code> switches to one. The window you're in changes at once, and every new window opens with it.</p>
                 </li>
                 <li>
                   <p><strong>Find everything else.</strong> Type <code>/help</code>. It lists every command and shows how yours is set up right now.</p>
@@ -229,7 +229,7 @@ cd dotcom-os
               <table class="ref">
                 <thead><tr><th scope="col">I want to…</th><th scope="col">Do this</th></tr></thead>
                 <tbody>
-                  <tr><th scope="row">change the colors</th><td><code>dotcom theme</code> lists all thirteen; <code>dotcom theme ice</code> switches</td></tr>
+                  <tr><th scope="row">change the colors</th><td><code>dotcom theme</code> lists all twenty-seven; <code>dotcom theme ice</code> switches</td></tr>
                   <tr><th scope="row">make my own theme</th><td><code>dotcom theme create &lt;name&gt;</code>; see <a href="#own-theme">Make your own</a></td></tr>
                   <tr><th scope="row">change one color</th><td><code>DOTCOM_<wbr>COLOR_DIR='#ffb86b'</code> in <code>~/.zshrc</code>; all eight are under <a href="#colors">Colors</a></td></tr>
                   <tr><th scope="row">use a light theme by day</th><td><code>dotcom theme auto bondi sunset</code></td></tr>
@@ -394,7 +394,7 @@ cd dotcom-os
               <p>A command that takes 3 seconds or more (<code>DOTCOM_<wbr>TIMER_MIN</code>) prints <code>⏱ downloaded in 42.0s @ 56k</code>. Once you press Enter, the two-line prompt shrinks to <code>➜ command</code>, so scrolling back stays clean (<code>dotcom tidy off</code> keeps every full prompt).</p>
 
               <h3 id="layouts">Layouts</h3>
-              <p>Most themes only change colors. Four change the whole layout (<code>irc</code>, <code>dos</code>, <code>ticker</code>, <code>pager</code>), and two change its symbols and words (<code>geocities</code>, <code>matrix</code>):</p>
+              <p>Five themes only change colors. Twenty change the whole layout, and two change its symbols and words (<code>geocities</code>, <code>matrix</code>). Every one shows the folder, the branch with ✱ ↑ ↓, the Python or Node version, the clock and the error of a failed command; in a narrow window the badges and then the clock step aside first.</p>
               <table class="ref">
                 <thead><tr><th scope="col">Theme</th><th scope="col">Looks like</th></tr></thead>
                 <tbody>
@@ -404,6 +404,22 @@ cd dotcom-os
                   <tr><th scope="row"><code>pager</code></th><td><code>▣ 2:05P YOU ~/APP [MAIN]</code>, all caps, <code>PAGE FAILED 911</code></td></tr>
                   <tr><th scope="row"><code>geocities</code></th><td><code>~*~</code> and <code>~</code> separators, your name in rainbow letters when it shows, errors are <code>UNDER CONSTRUCTION</code></td></tr>
                   <tr><th scope="row"><code>matrix</code></th><td><code>wake up, you…</code>; failures are <code>déjà vu</code></td></tr>
+                  <tr><th scope="row"><code>win98</code></th><td>a navy title bar, <code>▣ app — main ✱&nbsp;&nbsp;_ □ ×</code>; a failure pops up a gray <code>has performed an illegal operation</code> box</td></tr>
+                  <tr><th scope="row"><code>winamp</code></th><td>a green LCD, <code>▶ PLAYING  1. app  ♫ main</code>; <code>■ STOPPED</code> on failure, a level meter for slow commands</td></tr>
+                  <tr><th scope="row"><code>receipt</code></th><td><code>#0043  app ..... main ..... 2:05PM</code>; failures stamped <code>VOID</code></td></tr>
+                  <tr><th scope="row"><code>arcade</code></th><td><code>1UP 004200  ♥♥♡  STAGE app</code>: 100 points a command, a life a failure, <code>GAME OVER</code> after three</td></tr>
+                  <tr><th scope="row"><code>blueprint</code></th><td><code>┌─ app ─ main ──── DWG 0043 ─┐</code>; slow commands get a <code>├── 3.2s ──┤</code> dimension line, failures a <code>△ REV A</code> note</td></tr>
+                  <tr><th scope="row"><code>metro</code></th><td><code>● code ━━ ◉ app</code>, one station per folder; the branch names the line, a failure suspends service</td></tr>
+                  <tr><th scope="row"><code>heist</code></th><td><code>◣ TARGET app</code> in cut-out letters; a failure trips the <code>ALARM</code></td></tr>
+                  <tr><th scope="row"><code>spreadsheet</code></th><td>a numbered row of cells, <code>43 │ app │ main │ 2:05pm</code>; a failure is a <code>#VALUE!</code> cell, you type after <code>fx =</code></td></tr>
+                  <tr><th scope="row"><code>vitals</code></th><td><code>♥ ╌╱╲╌╱╲╌</code>, a beat per command, with CPU, memory and battery (measured in the background)</td></tr>
+                  <tr><th scope="row"><code>mission</code></th><td><code>MISSION app │ STAGE src │ VEHICLE main</code>; slow commands report <code>T+3.2s</code>, failures are an <code>ABORT</code></td></tr>
+                  <tr><th scope="row"><code>script</code></th><td><code>INT. APP/SRC — MAIN — DAY</code>; failures are stage directions, you type after <code>YOU:</code></td></tr>
+                  <tr><th scope="row"><code>weather</code></th><td><code>☁ app   main ✱ cloudy   ↑2 front moving out</code>; a failure is a storm warning</td></tr>
+                  <tr><th scope="row"><code>pill</code></th><td>one soft tag per fact; the folder you're in is the solid one</td></tr>
+                  <tr><th scope="row"><code>swiss</code></th><td>a rule, then <code>DIR app   GIT main   RUN node 22   EXIT 500</code>; red only for failures</td></tr>
+                  <tr><th scope="row"><code>http</code></th><td><code>&lt; HTTP/1.1 200 OK</code>, then <code>Location</code>, <code>Branch</code> and <code>X-Runtime</code>; you type after <code>&gt; GET</code></td></tr>
+                  <tr><th scope="row"><code>dialup</code></th><td>modem lights: <code>SD</code> commits to push, <code>RD</code> to pull, <code>CD</code> drops on failure (<code>NO CARRIER</code>); you dial with <code>ATDT</code></td></tr>
                 </tbody>
               </table>
               <p class="back"><a href="#contents">Back to contents</a></p>
@@ -412,18 +428,16 @@ cd dotcom-os
             <!-- ── themes ──────────────────────────────────────────────── -->
             <section id="themes" aria-labelledby="h-themes">
               <h2 class="bar" id="h-themes">Themes</h2>
-              <p>Thirteen built in. Switch with <code>dotcom theme &lt;name&gt;</code>, or try them all on the <a href="index.html#themes">homepage</a>.</p>
+              <p>Twenty-seven built in. Switch with <code>dotcom theme &lt;name&gt;</code>, or try them all on the <a href="index.html#themes">homepage</a>.</p>
               <table class="ref">
                 <thead><tr><th scope="col">Theme</th><th scope="col">Look</th></tr></thead>
                 <tbody>
                   <tr><th scope="row"><code>soft-silver</code></th><td>quiet pastels on late-night navy (the default)</td></tr>
                   <tr><th scope="row"><code>aqua-night</code></th><td>bright aqua, tangerine and lime on deep navy</td></tr>
-                  <tr><th scope="row"><code>tangerine</code></th><td>warm orange and gold on dark brown</td></tr>
                   <tr><th scope="row"><code>ice</code></th><td>icy cyan and lavender</td></tr>
-                  <tr><th scope="row"><code>lime</code></th><td>lime green on graphite</td></tr>
                   <tr><th scope="row"><code>sunset</code></th><td>hot pink, peach and cyan on purple</td></tr>
                   <tr><th scope="row"><code>bondi</code></th><td>light: frosty white and teal</td></tr>
-                  <tr><th scope="row"><code>geocities</code> · <code>irc</code> · <code>dos</code> · <code>ticker</code> · <code>matrix</code> · <code>pager</code></th><td>their own words, and most a <a href="#layouts">layout</a> of their own</td></tr>
+                  <tr><th scope="row">the other twenty-two</th><td>their own words, and most a <a href="#layouts">layout</a> of their own: <code>geocities</code>, <code>irc</code>, <code>dos</code>, <code>ticker</code>, <code>matrix</code>, <code>pager</code>, <code>win98</code>, <code>winamp</code>, <code>receipt</code>, <code>arcade</code>, <code>blueprint</code>, <code>metro</code>, <code>heist</code>, <code>spreadsheet</code>, <code>vitals</code>, <code>mission</code>, <code>script</code>, <code>weather</code>, <code>pill</code>, <code>swiss</code>, <code>http</code> and <code>dialup</code></td></tr>
                 </tbody>
               </table>
 

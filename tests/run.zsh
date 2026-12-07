@@ -88,7 +88,8 @@ refute "the theme list previews the prompt as it really looks (no »)" "»" '_do
 check "…with your name only when the prompt shows it" "you" 'DOTCOM_USERNAME=on; _dotcom_theme_preview soft-silver; print -rP -- "$REPLY"'
 check "unknown themes are refused" 'no theme called "nope"' 'dotcom theme nope'
 check "auto picks the day theme by day" "day -> ice" 'DOTCOM_THEME=auto DOTCOM_THEME_DAY=ice DOTCOM_DAY_STARTS=0 DOTCOM_NIGHT_STARTS=24; _dotcom_resolve_theme; print "day -> $REPLY"'
-check "auto picks the night theme by night" "night -> lime" 'DOTCOM_THEME=auto DOTCOM_THEME_NIGHT=lime DOTCOM_DAY_STARTS=24; _dotcom_resolve_theme; print "night -> $REPLY"'
+check "auto picks the night theme by night" "night -> ice" 'DOTCOM_THEME=auto DOTCOM_THEME_NIGHT=ice DOTCOM_DAY_STARTS=24; _dotcom_resolve_theme; print "night -> $REPLY"'
+check "lime and tangerine live on as their near twins" "aqua-night sunset" 'DOTCOM_THEME=lime; _dotcom_resolve_theme; a=$REPLY; DOTCOM_THEME=tangerine; _dotcom_resolve_theme; print "$a $REPLY"'
 check "theme create saves a theme from answers" "switched to my-theme" 'print -l "#202020" "" "ff0000" "" "" "" "" | dotcom theme create my-theme'
 check "a theme file holds all ten colors" "arrow=" 'print -r -- "$(<$XDG_CONFIG_HOME/dotcom-os/themes/my-theme.theme)"'
 check "bad theme names are refused" "lowercase letters" 'dotcom theme create Bad_Name'
@@ -97,7 +98,7 @@ check "your own themes can be deleted" "deleted my-theme" 'dotcom theme delete m
 mkdir -p $TMP/config/dotcom-os/themes
 print -r -- 'bg=#000000' > $TMP/config/dotcom-os/themes/half.theme
 check "incomplete theme files are skipped" "no half" '(( ${_dotcom_theme_names[(Ie)half]} )) || print "no half"'
-check "thirteen built-in themes" "13" 'print ${#_dotcom_builtin_themes}'
+check "twenty-seven built-in themes" "27" 'print ${#_dotcom_builtin_themes}'
 check "theme dos: a DOS prompt" 'C:\USERS' 'DOTCOM_THEME=dos; _dotcom_apply_colors; _dotcom_precmd >/dev/null; print -r -- ${(%)${(e)PROMPT}}'
 check "theme dos: bad command" "Bad command or file name" 'DOTCOM_THEME=dos; _dotcom_apply_colors; command_not_found_handler gti'
 check "theme irc: a chat line" "@" 'DOTCOM_THEME=irc; _dotcom_apply_colors; _dotcom_precmd >/dev/null; print -r -- ${(%)${(e)PROMPT}}'
@@ -106,6 +107,34 @@ check "theme ticker: failures drop the price" "▼" 'DOTCOM_THEME=ticker; _dotco
 check "theme pager: all caps" "▣" 'DOTCOM_THEME=pager; _dotcom_apply_colors; _dotcom_precmd >/dev/null; print -r -- ${(%)${(e)PROMPT}}'
 check "theme geocities: under construction" "UNDER CONSTRUCTION" 'DOTCOM_THEME=geocities; _dotcom_apply_colors; _dotcom_preexec make; false; _dotcom_precmd >/dev/null; print -r -- ${(%)${(e)PROMPT}}'
 check "theme matrix: wake up" "wake up," 'DOTCOM_THEME=matrix; _dotcom_apply_colors; _dotcom_precmd >/dev/null; print -r -- ${(%)${(e)PROMPT}}'
+
+# the themes with a shape of their own (lib/layouts.zsh), each after a
+# failed command: its own way of saying so
+failed_prompt='_dotcom_apply_colors; _dotcom_cmd_ran=1; (exit 1); _dotcom_precmd >/dev/null; print -r -- ${(%)${(e)PROMPT}}'
+check "theme win98: an illegal operation" "illegal operation" "DOTCOM_THEME=win98; $failed_prompt"
+check "theme winamp: the music stops" "STOPPED" "DOTCOM_THEME=winamp; $failed_prompt"
+check "theme receipt: VOID" "VOID" "DOTCOM_THEME=receipt; $failed_prompt"
+check "theme arcade: you lose a life" "-1 LIFE" "DOTCOM_THEME=arcade; $failed_prompt"
+check "theme blueprint: a revision note" "REV A" "DOTCOM_THEME=blueprint; $failed_prompt"
+check "theme metro: service suspended" "service suspended" "DOTCOM_THEME=metro; $failed_prompt"
+check "theme heist: the alarm" "ALARM TRIPPED" "DOTCOM_THEME=heist; $failed_prompt"
+check "theme spreadsheet: a #VALUE! cell" "#VALUE!" "DOTCOM_THEME=spreadsheet; $failed_prompt"
+check "theme vitals: arrhythmia" "ARRHYTHMIA" "DOTCOM_THEME=vitals; $failed_prompt"
+check "theme mission: ABORT" "ABORT" "DOTCOM_THEME=mission; $failed_prompt"
+check "theme script: a stage direction" "The command fails" "DOTCOM_THEME=script; $failed_prompt"
+check "theme weather: a storm warning" "storm warning" "DOTCOM_THEME=weather; $failed_prompt"
+check "theme pill: an error tag" "✕ 500" "DOTCOM_THEME=pill; $failed_prompt"
+check "theme swiss: EXIT" "EXIT 500" "DOTCOM_THEME=swiss; $failed_prompt"
+check "theme http: the status line" "HTTP/1.1 500" "DOTCOM_THEME=http; $failed_prompt"
+check "theme dialup: NO CARRIER" "NO CARRIER" "DOTCOM_THEME=dialup; $failed_prompt"
+check "theme http: 200 OK when all is well" "HTTP/1.1 200 OK" 'DOTCOM_THEME=http; _dotcom_apply_colors; _dotcom_precmd >/dev/null; print -r -- ${(%)${(e)PROMPT}}'
+check "theme arcade: three failures is GAME OVER" "GAME OVER" 'DOTCOM_THEME=arcade; _dotcom_apply_colors; for i in 1 2 3; do _dotcom_cmd_ran=1; typeset -gF _dotcom_cmd_start=$(( EPOCHREALTIME - 0.1 )); (exit 1); _dotcom_precmd >/dev/null; done; print -r -- ${(%)${(e)PROMPT}}'
+check "theme receipt: commands are numbered" "#0003" 'DOTCOM_THEME=receipt; _dotcom_apply_colors; for i in 1 2; do _dotcom_cmd_ran=1; typeset -gF _dotcom_cmd_start=$(( EPOCHREALTIME - 0.1 )); true; _dotcom_precmd >/dev/null; done; print -r -- ${(%)${(e)PROMPT}}'
+check "theme blueprint: a slow command gets a dimension line" "├" 'DOTCOM_THEME=blueprint; _dotcom_apply_colors; _dotcom_cmd_ran=1; _dotcom_last_cmd=sleep; typeset -gF _dotcom_cmd_start=$(( EPOCHREALTIME - 5 )); true; _dotcom_precmd'
+check "theme spreadsheet: a long error gets a row of its own" "#VALUE!" 'COLUMNS=40; DOTCOM_THEME=spreadsheet; _dotcom_apply_colors; _dotcom_cmd_ran=1; (exit 1); _dotcom_precmd >/dev/null; print -r -- ${(%)${(e)PROMPT}}'
+check "the new themes fit an 80-column window, even after a failure" "fits" 'setopt extended_glob; for t in win98 winamp receipt arcade blueprint metro heist spreadsheet vitals mission script weather pill swiss http dialup; do DOTCOM_THEME=$t; _dotcom_apply_colors; _dotcom_cmd_ran=1; (exit 1); _dotcom_precmd >/dev/null; out=${(%)${(e)PROMPT}}; out=${out//$'"'"'\e'"'"'\[[0-9;]#m/}; for l in ${(f)out}; do (( ${(m)#l} <= 79 )) || { print -r -- "$t too wide: $l"; exit; }; done; done; print fits'
+check "a folder called \$(…) is shown, not run, in every new theme" "safe" 'mkdir -p "x\$(touch $HOME/pwned)%F{red}" && cd "x\$(touch $HOME/pwned)%F{red}"; for t in win98 winamp receipt arcade blueprint metro heist spreadsheet vitals mission script weather pill swiss http dialup; do DOTCOM_THEME=$t; _dotcom_apply_colors; _dotcom_precmd >/dev/null; print -rP -- "$PROMPT" >/dev/null; done; [[ -e $HOME/pwned ]] && print RAN || print safe'
+check "the theme list previews the new layouts too" "TARGET" 'dotcom theme'
 check "color mixing" "#7f7f7f" '_dotcom_mix "#000000" "#ffffff" 50; print $REPLY'
 dotcom_reset() { rm -rf $TMP/config/dotcom-os }
 dotcom_reset

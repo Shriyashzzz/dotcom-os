@@ -79,15 +79,13 @@ const HEADLINES = [
   "Venture capitalist asks \"but does it have a dot-com in it?\"",
 ];
 
-// The thirteen built-in themes, straight from lib/themes.zsh:
+// The built-in themes, straight from lib/themes.zsh:
 // bg fg text dim user dir branch spark arrow error
 const THEMES = {
-  "soft-silver": ["#101624", "#a9b3c6", "#e7ecf5", "#56617a", "#b9c8e6", "#8fb3ff", "#9fd3a8", "#e8b4d8", "#8fb3ff", "#f08a8a", "quiet pastels on late-night navy"],
+  "soft-silver": ["#101624", "#a9b3c6", "#e7ecf5", "#6b7792", "#c5b8ef", "#8fb3ff", "#9fd3a8", "#e8b4d8", "#8fb3ff", "#f08a8a", "quiet pastels on late-night navy"],
   "aqua-night": ["#0b1630", "#b9c2cf", "#eef3fb", "#5d6c88", "#3fa9ff", "#ff9a2e", "#a6e22e", "#ff6ac1", "#3fa9ff", "#ff5f57", "bright aqua, tangerine and lime"],
-  "tangerine": ["#17110c", "#d9c8b4", "#fff3e2", "#7a6450", "#ff9a2e", "#ffd166", "#7bdff2", "#ff6ac1", "#ff9a2e", "#ff5f57", "warm orange and gold"],
   "ice": ["#0c1822", "#b8cad6", "#f0f7ff", "#557080", "#7fe7ff", "#e6f1ff", "#9be38a", "#c9a7ff", "#7fe7ff", "#ff6b81", "icy cyan and lavender"],
-  "lime": ["#14171b", "#aeb6bf", "#eef2f5", "#59626d", "#a6e22e", "#eef2f5", "#3fa9ff", "#ff9a2e", "#a6e22e", "#ff5f57", "lime on neutral graphite"],
-  "sunset": ["#1a1030", "#cfc6e6", "#ffffff", "#6e6390", "#ff7bd5", "#ffb86b", "#7fe7ff", "#ffe66d", "#ff7bd5", "#ff5f87", "Y2K pink, peach and cyan"],
+  "sunset": ["#1a1030", "#cfc6e6", "#ffffff", "#7d72a0", "#ff7bd5", "#ffb86b", "#7fe7ff", "#ffe66d", "#ff7bd5", "#ff5f87", "Y2K pink, peach and cyan"],
   "bondi": ["#eef6f8", "#2e4a55", "#10262e", "#8aa3ab", "#00788a", "#c45f0c", "#3b7f14", "#8a4fd0", "#0095a8", "#c8322a", "light: frosty white and teal"],
   "geocities": ["#000000", "#c0c0c0", "#ffffff", "#808080", "#ff00ff", "#00ffff", "#00ff00", "#ffff00", "#ff00ff", "#ff3333", "your 1997 homepage, rainbow name"],
   "irc": ["#000000", "#c0c0c0", "#ffffff", "#6a6a6a", "#55ffff", "#ffff55", "#55ff55", "#ff55ff", "#c0c0c0", "#ff5555", "the prompt is a chat line"],
@@ -95,11 +93,31 @@ const THEMES = {
   "ticker": ["#000000", "#c8c8c8", "#ffffff", "#6a6a6a", "#ffb000", "#4fc3ff", "#3ddc84", "#ffb000", "#ffb000", "#ff4040", "you are a stock"],
   "matrix": ["#020a02", "#8fd18f", "#d8ffd8", "#3d7a3d", "#b6ff9e", "#5cff5c", "#2fd12f", "#b6ff9e", "#5cff5c", "#ff6b6b", "wake up, you…"],
   "pager": ["#9aa77c", "#1d2614", "#0c1208", "#4f5b37", "#0c1208", "#1d2614", "#26331a", "#0c1208", "#0c1208", "#4a1010", "a 1997 beeper LCD"],
+  "win98": ["#008080", "#ffffff", "#ffffff", "#ffffff", "#ffff7f", "#ffffff", "#ffffff", "#ffff7f", "#ffff7f", "#ffff7f", "layout=win98|arrow=►|tidy=►|bar=#000080|face=#c0c0c0|alert=#c00000|barfg=#9fe8ff|bardim=#c9d3f0|err=dotcom-os has performed an illegal operation: {code} {text}|typo=Cannot find \"{cmd}\". Check the name and try again. (404)"],
+  "winamp": ["#0b0b10", "#b9c2b9", "#ffffff", "#7fb87f", "#3cff3c", "#3cff3c", "#7fd6ff", "#d6ff3c", "#3cff3c", "#ff9f3c", "layout=winamp|arrow=▸▸|tidy=▸▸|lcd=#142014|lcd2=#0f170f|unlit=#3f6f3f|err={code} {text}|typo=track not found: {cmd} (404)"],
+  "receipt": ["#f4efe3", "#2b2b2b", "#2b2b2b", "#6f6857", "#2b2b2b", "#2b2b2b", "#2b2b2b", "#8a5a00", "#2b2b2b", "#b3261e", "layout=receipt|arrow=$|tidy=$|leader=#9a927f|err={code} {text}|typo=item not found: {cmd} (404)"],
+  "arcade": ["#07060f", "#c9c6e0", "#ffffff", "#9f9ab8", "#ffffff", "#ffffff", "#00e5ff", "#ff8fe0", "#ffd400", "#ff4d4d", "layout=arcade|arrow=▶|tidy=▶|lost=#8a85a8|err={code} {text}|timer=TIME {t}|typo=unknown move: {cmd} (404)"],
+  "blueprint": ["#0f3b6e", "#d6e6f7", "#ffffff", "#8fb8e3", "#ffffff", "#ffffff", "#ffe08a", "#ffe08a", "#ffffff", "#ffc2b3", "layout=blueprint|arrow=└▶|tidy=└▶|err={code} {text}|typo=part not found: {cmd} (404)"],
+  "metro": ["#121417", "#c3c8d0", "#ffffff", "#8b939f", "#ffffff", "#ffffff", "#2fbf71", "#f2b84b", "#2fbf71", "#ff6b6b", "layout=metro|arrow=→|tidy=→|lines=#ff9f1c #3fa9ff #e84fa0 #f2c230 #9b6bff|err={code} {text}|timer=⏲ {t} between stations|typo=no such station: {cmd} (404)"],
+  "heist": ["#0d0d0d", "#e9e9e9", "#ffffff", "#b8b8b8", "#ffffff", "#ffffff", "#ffffff", "#ff4d56", "#ff4d56", "#ff4d56", "layout=heist|arrow=◣|tidy=◣|chip=#c8101b|scrap=#3a3a3a|err={code} {text}|timer=⌁ in and out in {t}|typo=no such target: {cmd} (404)"],
+  "spreadsheet": ["#ffffff", "#1f1f1f", "#1f1f1f", "#5f6368", "#1f1f1f", "#1f1f1f", "#1f1f1f", "#b06000", "#1e7145", "#b3261e", "layout=spreadsheet|arrow=fx =|tidy=fx =|head=#f1f3f4|grid=#80868b|sel=#d9efe2|bad=#fce8e6|err={code} {text}|timer==DURATION() → {t}|typo=#NAME? {cmd} (404)"],
+  "vitals": ["#050807", "#b5c7bd", "#ffffff", "#7f968a", "#ffffff", "#ffffff", "#6ad7ff", "#ffc857", "#4fe3d8", "#ff5a5a", "layout=vitals|arrow=♥|tidy=♥|meters=#ffc857|err={code} {text}|timer=⌁ {t}|typo=no pulse: {cmd} (404)"],
+  "mission": ["#0a1020", "#c8d0e0", "#ffffff", "#8a96b0", "#ffffff", "#ffb000", "#7fd0ff", "#ffb000", "#ffb000", "#ff8a80", "layout=mission|arrow=▸|tidy=▸|abort=#d93a2f|rule=#56658a|err=exit {code} · {text}|timer=T+{t} · NOMINAL|typo=unknown procedure: {cmd} (404)"],
+  "script": ["#1c1b19", "#e8e4da", "#ffffff", "#a39d90", "#c9b27c", "#ffffff", "#ffffff", "#ffffff", "#c9b27c", "#ff9a8c", "layout=script|arrow=YOU:|tidy=YOU:|err=The command fails: {code} {text}. Silence.|timer=                    ({t} LATER)|typo=Nobody here knows \"{cmd}\". (404)"],
+  "weather": ["#0e1a2b", "#cdd8e6", "#ffffff", "#8fa3bb", "#ffffff", "#ffffff", "#cdd8e6", "#ffcc4d", "#7fc4ff", "#ffcc4d", "layout=weather|arrow=›|tidy=›|err={code} {text}|timer=☁ that took {t}|typo=no forecast for {cmd} (404)"],
+  "pill": ["#17171c", "#c9c9d4", "#e4e4ec", "#8b8b99", "#c4b5fd", "#a78bfa", "#86efac", "#fcd34d", "#a78bfa", "#fca5a5", "layout=pill|arrow=❯|tidy=❯|chip=#2a2a35|gitchip=#1f2e26|badgechip=#1d2638|badgefg=#93c5fd|errchip=#3a1f22|err={code} {text}|typo=✕ {cmd}: not found (404)"],
+  "swiss": ["#f5f5f0", "#111111", "#111111", "#5f5f5a", "#111111", "#111111", "#111111", "#111111", "#111111", "#c8001a", "layout=swiss|arrow=→|tidy=→|err={code} {text}|timer=TIME {t}|typo=EXIT 404  {cmd}: not found"],
+  "http": ["#0f1117", "#c4c9d4", "#ffffff", "#858d9c", "#ffffff", "#ffffff", "#9ece6a", "#e0af68", "#7aa2f7", "#ff6b6b", "layout=http|arrow=> GET|tidy=> GET|ok=#9ece6a|err={code} {text}|timer=< X-Response-Time: {t}|typo=< HTTP/1.1 404 Not Found: {cmd}"],
+  "dialup": ["#11131a", "#c3c8d4", "#ffffff", "#8a93a6", "#ffffff", "#ffffff", "#7fd1ff", "#7fd1ff", "#7fd1ff", "#ff6b6b", "layout=dialup|arrow=ATDT|tidy=ATDT|lit=#ffb000|unlit=#868ea2|err={code} {text}|timer=handshake took {t}|typo=NO DIALTONE: {cmd} (404)"],
 };
 
-// the six with their own words: four change the layout too, geocities and
-// matrix keep it and change the symbols; the rest only change colors
-const PERSONALITY = ["geocities", "irc", "dos", "ticker", "matrix", "pager"];
+// the ones with their own words: most change the layout too (geocities and
+// matrix keep it and change the symbols); the rest only change colors
+const PERSONALITY = [
+  "geocities", "irc", "dos", "ticker", "matrix", "pager",
+  "win98", "winamp", "receipt", "arcade", "blueprint", "metro", "heist", "spreadsheet",
+  "vitals", "mission", "script", "weather", "pill", "swiss", "http", "dialup",
+];
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -338,9 +356,10 @@ function readable(color, bg, toward) {
   return out;
 }
 
-function span(color, text, bold = false) {
+function span(color, text, bold = false, background = "") {
   const s = document.createElement("span");
   s.style.color = color;
+  if (background) s.style.backgroundColor = background;
   if (bold) s.className = "b";
   s.textContent = text;
   return s;
@@ -389,6 +408,139 @@ function renderTheme(name) {
       timer: [span(dim, "that took "), span(text, "42.0s"), span(dim, ". it was always going to.")],
       prompt: [span(branch, "wake up, "), span(user, "shriyash", true), span(branch, "…"), span(dim, " ▸ "), span(dir, "~/startup"), span(dim, " ▸ "), span(branch, "⎇ main")],
       arrow: "▸ ",
+    },
+    // the themes with a shape of their own (lib/layouts.zsh); a few colors
+    // that are not one of the ten (a title bar, a chip) come from the theme
+    win98: {
+      typo: [span(error, 'Cannot find "gti". Check the name and try again. (404)')],
+      timer: [span("#000000", " ⌛ Copying files… done.  ", false, "#c0c0c0"), span("#000000", "42.0s ", true, "#c0c0c0")],
+      prompt: [
+        span("#ffffff", " ▣ ", false, "#000080"), span("#ffffff", "startup", true, "#000080"), span("#ffffff", " — ", false, "#000080"),
+        span("#9fe8ff", "main ✱ ↑2", false, "#000080"), span("#c9d3f0", "  node 22.11     2:05PM ", false, "#000080"),
+        span("#000000", " _ ", false, "#c0c0c0"), span("#000000", " ", false, "#000080"), span("#000000", " □ ", false, "#c0c0c0"),
+        span("#000000", " ", false, "#000080"), span("#000000", " × ", false, "#c0c0c0"),
+      ],
+      arrow: "► ",
+    },
+    winamp: {
+      typo: [span(error, "track not found: gti (404)")],
+      timer: [span(user, "♪ 42.0s "), span(user, "▮▮▮▮"), span("#3f6f3f", "▮▮▮▮")],
+      prompt: [
+        span(user, " ▶ PLAYING  ", true, "#142014"), span(dir, "1. startup", true, "#142014"), span(branch, "  ♫ main ✱ ↑2          ", false, "#142014"), span(fg, "\n"),
+        span(dim, "  ◀◀  ▶  ❚❚  ■  ▶▶     node 22.11      2:05pm ", false, "#0f170f"),
+      ],
+      arrow: "▸▸ ",
+    },
+    receipt: {
+      typo: [span(error, "item not found: gti (404)")],
+      timer: [span(dim, "  subtotal"), span("#9a927f", " ............................ "), span(text, "42.0s", true)],
+      prompt: [span(dim, "#0003  "), span(dir, "startup", true), span("#9a927f", " ....... "), span(branch, "main ✱ ↑2"), span("#9a927f", " ....... "), span(dim, "node 22.11 · 2:05PM")],
+      arrow: "$ ",
+    },
+    arcade: {
+      typo: [span(error, "unknown move: gti (404)")],
+      timer: [span(dim, "TIME "), span(text, "42.0s")],
+      prompt: [span(error, "1UP", true), span(text, " 000300   "), span(error, "♥♥♥   "), span(branch, "STAGE "), span(dir, "startup", true), span(branch, "   ⚑ main ✱ ↑2"), span(dim, "   node 22.11")],
+      arrow: "▶ ",
+    },
+    blueprint: {
+      typo: [span(error, "part not found: gti (404)")],
+      timer: [span(dim, "├────────────────── "), span(text, "42.0s"), span(dim, " ──────────────────┤")],
+      prompt: [span(dim, "┌─ "), span(dir, "startup", true), span(dim, " ─ "), span(branch, "main ✱ ↑2"), span(dim, " ─ "), span(fg, "node 22.11"), span(dim, " ─── DWG 0003 · 2:05pm ─┐")],
+      arrow: "└▶ ",
+    },
+    metro: {
+      typo: [span(error, "no such station: gti (404)")],
+      timer: [span(dim, "⏲ 42.0s between stations")],
+      prompt: [
+        span(THEMES.metro[0], " M ", true, THEMES.metro[6]), span(branch, " main line", true), span(spark, "  ✱ minor delays"), span(dim, "  ↑2 waiting to depart"), span(fg, "\n"),
+        span(dim, "○"), span(fg, " ~ "), span(branch, "━━ ● "), span(fg, "code "), span(branch, "━━ "), span(text, "◉ startup", true),
+      ],
+      arrow: "→ ",
+    },
+    heist: {
+      typo: [span(error, "no such target: gti (404)")],
+      timer: [span(dim, "⌁ in and out in "), span(text, "42.0s")],
+      prompt: [
+        span(error, "◣"), span("#ffffff", " TARGET ", true, "#c8101b"), span(fg, " "),
+        ..."startup".split("").map((ch, i) => span(["#0d0d0d", "#ffffff", "#ffffff"][i % 3], ch, true, ["#ffffff", "#c8101b", "#3a3a3a"][i % 3])),
+        span(dim, " in code"), span(text, "   ✂ main ✱ ↑2", true), span(dim, "   node 22.11"),
+      ],
+      arrow: "◣ ",
+    },
+    spreadsheet: {
+      typo: [span(error, "#NAME? gti (404)")],
+      timer: [span(dim, "=DURATION() → "), span(text, "42.0s")],
+      prompt: [
+        span(dim, "   ", false, "#f1f3f4"), span("#80868b", "│"), span(dim, " A       ", false, "#f1f3f4"), span("#80868b", "│"),
+        span(dim, " B         ", false, "#f1f3f4"), span("#80868b", "│"), span(dim, " C          ", false, "#f1f3f4"), span("#80868b", "│"), span(fg, "\n"),
+        span(dim, " 3 ", false, "#f1f3f4"), span("#80868b", "│"), span(dir, " startup ", true, "#d9efe2"), span("#80868b", "│"),
+        span(fg, " main ✱ ↑2 "), span("#80868b", "│"), span(fg, " node 22.11 "), span("#80868b", "│"),
+      ],
+      arrow: "fx = ",
+    },
+    vitals: {
+      typo: [span(error, "no pulse: gti (404)")],
+      timer: [span(dim, "⌁ "), span(text, "42.0s")],
+      prompt: [
+        span(arrow, "♥", true), span(arrow, " ╌╱╲╌╱╲╌╱╲╌  "), span(dir, "startup", true), span(dim, " in code"), span(branch, "  main ✱ ↑2"), span(dim, "  node 22.11"), span(fg, "\n"),
+        span("#ffc857", "CPU 18%  MEM 61%  BAT 82%⚡"),
+      ],
+      arrow: "♥ ",
+    },
+    mission: {
+      typo: [span(error, "unknown procedure: gti (404)")],
+      timer: [span(dim, "T+"), span(text, "42.0s"), span(dim, " · NOMINAL")],
+      prompt: [span(dim, "MISSION "), span(text, "startup", true), span("#56658a", " │ "), span(dim, "STAGE "), span(dir, "base", true), span("#56658a", " │ "), span(dim, "VEHICLE "), span(branch, "main ✱ ↑2"), span("#56658a", " │ "), span(fg, "node 22.11")],
+      arrow: "▸ ",
+    },
+    script: {
+      typo: [span(error, 'Nobody here knows "gti". (404)')],
+      timer: [span(dim, "                    (42.0s LATER)")],
+      prompt: [span(text, "INT. ~/STARTUP — MAIN ✱ ↑2 — DAY", true), span(dim, "     node 22.11 · 2:05pm")],
+      arrow: "YOU: ",
+    },
+    weather: {
+      typo: [span(error, "no forecast for gti (404)")],
+      timer: [span(dim, "☁ that took "), span(text, "42.0s")],
+      prompt: [span(fg, "☁ "), span(dir, "startup", true), span(dim, " in code"), span(branch, "   main ✱"), span(dim, " cloudy"), span(arrow, "   ↑2 front moving out"), span(dim, "   2:05pm")],
+      arrow: "› ",
+    },
+    pill: {
+      typo: [span(error, "✕ gti: not found (404)")],
+      timer: [span(text, " ⏱ 42.0s ", false, "#2a2a35")],
+      prompt: [
+        span(THEMES.pill[0], " startup ", true, THEMES.pill[6]), span(fg, " "), span(fg, " code ", false, "#2a2a35"), span(fg, " "),
+        span(branch, " main ✱ ↑2 ", false, "#1f2e26"), span(fg, " "), span("#93c5fd", " node 22.11 ", false, "#1d2638"), span(dim, "      2:05pm"),
+      ],
+      arrow: "❯ ",
+    },
+    swiss: {
+      typo: [span(error, "EXIT 404  gti: not found")],
+      timer: [span(dim, "TIME "), span(text, "42.0s")],
+      prompt: [
+        span(fg, "━".repeat(56)), span(fg, "\n"),
+        span(dim, "DIR "), span(dir, "startup", true), span(dim, "   GIT "), span(branch, "main ✱ ↑2"), span(dim, "   RUN "), span(fg, "node 22.11"), span(dim, "     14:05"),
+      ],
+      arrow: "→ ",
+    },
+    http: {
+      typo: [span(error, "< HTTP/1.1 404 Not Found: gti")],
+      timer: [span(dim, "< X-Response-Time: "), span(text, "42.0s")],
+      prompt: [
+        span(dim, "< HTTP/1.1 "), span(THEMES.http[6], "200 OK"), span(dim, "                    Date: 2:05pm"), span(fg, "\n"),
+        span(dim, "< Location: "), span(dir, "startup", true), span(dim, "  < Branch: "), span(branch, "main ✱ ↑2"), span(dim, "  < X-Runtime: "), span(fg, "node 22.11"),
+      ],
+      arrow: "> GET ",
+    },
+    dialup: {
+      typo: [span(error, "NO DIALTONE: gti (404)")],
+      timer: [span(dim, "handshake took "), span(text, "42.0s")],
+      prompt: [
+        span("#ffb000", "● SD", true), span(fg, "  "), span("#868ea2", "○ RD"), span(fg, "  "), span("#ffb000", "● CD", true), span(fg, "   "),
+        span(dir, "startup", true), span(dim, " in code"), span(branch, "   main ✱ ↑2"), span(dim, "   node 22.11"),
+      ],
+      arrow: "ATDT ",
     },
     pager: {
       typo: [span(error, "PAGE FAILED: gti NOT FOUND")],
@@ -439,7 +591,7 @@ function renderTheme(name) {
 }
 
 if (picker) {
-  // one choice, so one radio group of all thirteen; the two category headings
+  // one choice, so one radio group of every theme; the two category headings
   // are drawn for the eye, and each radio carries its category as a description
   picker.setAttribute("role", "radiogroup");
   picker.setAttribute("aria-label", "Themes");
@@ -496,7 +648,7 @@ if (picker) {
     group.append(btn);
   }
 
-  // arrow keys, Home and End move through all thirteen, like any radio group
+  // arrow keys, Home and End move through all of them, like any radio group
   picker.addEventListener("keydown", (event) => {
     const from = event.target.closest(".theme-option");
     if (!from) return;

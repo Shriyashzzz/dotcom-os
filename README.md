@@ -37,7 +37,7 @@ Back then everyone was getting rich writing HTML. Your terminal can at least loo
 - **Live stats**: uptime, today's commits, and a hit counter: every command you run today is a visitor.
 
 **Look**
-- **Thirteen themes.** Seven color schemes, plus six with a whole personality: **geocities**, **irc**, **dos**, **ticker** (your prompt is your own stock), **matrix** and **pager**. Make **your own** with `dotcom theme create`.
+- **Twenty-seven themes.** Five color schemes, plus twenty-two with a whole personality, from **geocities** and **ticker** (your prompt is your own stock) to **win98** (every prompt is a window title bar), **http** (every prompt is a server response), **metro** (your path is a subway line) and **heist** (ransom-note letters). Every one shows the folder, branch, Python or Node, the clock and the error. Make **your own** with `dotcom theme create`.
 - **Auto themes** that switch between a day and a night theme by the clock.
 
 **Screensavers**
@@ -272,21 +272,46 @@ The branch shows the moment the prompt does; `✱ ↑ ↓` fill in a blink later
 
 | Theme | Look |
 | --- | --- |
+**Color schemes**: the classic layout in new colors.
+
+| Theme | Look |
+| --- | --- |
 | `soft-silver` | quiet pastels on late-night navy (default) |
 | `aqua-night` | bright aqua, tangerine and lime on deep navy |
-| `tangerine` | warm orange and gold on dark brown |
 | `ice` | icy cyan and lavender, cool and calm |
-| `lime` | lime green on neutral graphite |
 | `sunset` | Y2K hot pink, peach and cyan on purple |
 | `bondi` | light: frosty white and teal |
+
+**With a personality**: their own words for errors, typos and slow commands, and most a prompt of their own.
+
+| Theme | Look |
+| --- | --- |
 | `geocities` | your 1997 homepage: rainbow name, errors are UNDER CONSTRUCTION, slow commands ask you to sign the guestbook |
 | `irc` | the prompt is a chat line, `[14:05] <you@code(main)>`; errors are server notices, slow commands a netsplit |
 | `dos` | a beige office PC: `C:\USERS\YOU\CODE [MAIN]>` and Bad command or file name |
 | `ticker` | you are a stock: `$YOU 104.20 ▲ +4.20%`, up when commands work, TRADING HALTED when they fail |
 | `matrix` | wake up, you… and failed commands are déjà vu |
 | `pager` | a 1997 beeper LCD: ALL CAPS, PAGE FAILED 911 |
+| `win98` | every prompt is a navy window title bar with `_ □ ×`; a failure pops up a gray "has performed an illegal operation" box |
+| `winamp` | a music player: your folder is the track on a green LCD, a failure is `■ STOPPED`, and slow commands fill a level meter |
+| `receipt` | light: a till receipt, every command a numbered item with dotted leaders, failures stamped VOID |
+| `arcade` | a coin-op game: working commands score 100, a failure costs a life, three in a row is GAME OVER |
+| `blueprint` | a technical drawing: the prompt is a framed title block, slow commands get a `├── 3.2s ──┤` dimension line, failures are revision notes |
+| `metro` | your path is a subway line, one station per folder; the branch names the line, uncommitted work is `✱ minor delays`, a failure suspends service |
+| `heist` | ransom-note red, black and white: your folder spelled in cut-out letters, a failure trips the alarm |
+| `spreadsheet` | light: every prompt is a numbered row of cells, a failure is a `#VALUE!` cell, and you type into the formula bar |
+| `vitals` | a heart monitor: each command is a beat (a failure breaks the rhythm), with CPU, memory and battery |
+| `mission` | mission control: the repo is the mission, the folder the stage, the branch the vehicle; slow commands report `T+3.2s`, failures are an ABORT |
+| `script` | your session is a screenplay: `INT. CODE/SRC — MAIN — DAY`, failures are stage directions, and you type your lines after `YOU:` |
+| `weather` | a forecast for your repo: sunny when clean, cloudy with uncommitted work, a storm on failure, unpushed commits a front moving out |
+| `pill` | modern: one soft tag per fact, the folder you're in the one solid tag |
+| `swiss` | light, modern print design: a rule, a small label on every fact (`DIR`, `GIT`, `RUN`, `EXIT`) and one red, for failures |
+| `http` | every prompt is a server response: `< HTTP/1.1 200 OK` or the error, then `Location`, `Branch` and `X-Runtime`; you type after `> GET` |
+| `dialup` | modem lights for git: SD lit means commits to push, RD commits to pull, CD drops when a command fails (NO CARRIER); you dial with `ATDT` |
 
-The last six change more than colors: each has its own words for errors, typos and slow commands, and irc, dos, ticker and pager have a prompt layout of their own.
+Every theme shows the same things: where you are, the branch with ✱ ↑ ↓, the Python or Node version, the clock, the error of a failed command and how long a slow one took. In a narrow window the badges and then the clock step aside first. `vitals` reads CPU, memory and battery in the background every 20 seconds, so it never slows the prompt down.
+
+`lime` and `tangerine` have been folded into their near twins: if your settings name one, you get `aqua-night` or `sunset`.
 
 In Terminal.app, switching themes also changes the window background, text and cursor colors of the dotcom-os profile, so every window using it changes at once. In other terminals the prompt changes and the background stays whatever your terminal is set to.
 
@@ -575,7 +600,8 @@ dotcom-os/
 ├── get.sh                 the one-line installer
 ├── lib/                   one file per feature
 │   ├── prompt.zsh         the prompt: git, badges, timer, the five layouts, your stock
-│   ├── themes.zsh         the 13 themes, flavors, theme files, day/night
+│   ├── layouts.zsh        the sixteen themes with a shape of their own
+│   ├── themes.zsh         the 27 themes, flavors, theme files, day/night
 │   ├── bubble.zsh         the bubble's timeline: a quarter a day, its numbers and headlines
 │   ├── banner.zsh         the dial-up intro, banner styles, headlines, stats
 │   ├── command.zsh        the dotcom command, /help, switches, tab completion

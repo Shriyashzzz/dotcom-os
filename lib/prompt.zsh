@@ -272,8 +272,13 @@ _dotcom_precmd() {
   # (not for dotcom's own commands: those wait on you, not a download)
   if [[ ${DOTCOM_TIMER:-on} != off && $_dotcom_last_cmd != (dotcom|/help)(| *) ]] && (( elapsed >= ${DOTCOM_TIMER_MIN:-3} )); then
     _dotcom_format_duration $elapsed
-    _dotcom_fill "${_dotcom_fl[timer]}" t "%F{${c[text]}}$REPLY%F{${c[dim]}}"
-    print -P -- "%F{${c[dim]}}${REPLY}%f"
+    # a layout may draw this line its own way (lib/layouts.zsh)
+    if (( $+functions[_dotcom_timer_${_dotcom_fl[layout]}] )); then
+      _dotcom_timer_${_dotcom_fl[layout]} $REPLY $elapsed
+    else
+      _dotcom_fill "${_dotcom_fl[timer]}" t "%F{${c[text]}}$REPLY%F{${c[dim]}}"
+      print -P -- "%F{${c[dim]}}${REPLY}%f"
+    fi
   fi
 
   # let the extras (notifications, your stock) react to the finished command
@@ -309,6 +314,8 @@ _dotcom_precmd() {
     _dotcom_err_now=${REPLY//\%/%%}
     [[ -n $DOTCOM_SHOW_EXIT_CODE ]] && _dotcom_err_now+=" (exit ${last_status})"
   fi
+  # the layouts that keep score (receipt numbers, arcade lives…) count it
+  (( elapsed > 0 && $+functions[_dotcom_lay_tick] )) && _dotcom_lay_tick $(( ${#_dotcom_err_now} > 0 ))
 
   _dotcom_render
   typeset -gF _dotcom_prompt_ms=$(( (EPOCHREALTIME - draw_start) * 1000 ))
@@ -580,7 +587,9 @@ _dotcom_stock_tick() {
 _dotcom_transient() {
   emulate -L zsh
   [[ ${DOTCOM_TRANSIENT:-on} == off ]] && return
-  PROMPT="%B%F{${_dotcom_color[arrow]}}${_dotcom_fl[tidy]//\%/%%}%f%b "
+  # through a variable, so a tidy mark like $ is shown as it is
+  typeset -g _dotcom_tidy_text=${_dotcom_fl[tidy]}
+  PROMPT="%B%F{${_dotcom_color[arrow]}}"'${_dotcom_tidy_text//\%/%%}'"%f%b "
   RPROMPT=''
   zle .reset-prompt
 }
