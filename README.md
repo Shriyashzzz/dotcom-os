@@ -37,7 +37,7 @@ Back then everyone was getting rich writing HTML. Your terminal can at least loo
 - **Live stats**: uptime, today's commits, and a hit counter: every command you run today is a visitor.
 
 **Look**
-- **Twenty-seven themes.** Five color schemes, plus twenty-two full makeovers, from **geocities** and **ticker** (your prompt is your own stock) to **win98** (every prompt is a window title bar), **http** (every prompt is a server response), **metro** (your path is a subway line) and **heist** (ransom-note letters). Every one shows the folder, branch, Python or Node, the clock and the error. Make **your own** with `dotcom theme create`.
+- **Twenty-seven themes.** Five color schemes, plus twenty-two full makeovers, from **geocities** and **ticker** (your prompt is your own stock) to **win98** (every prompt is a window title bar), **http** (every prompt is a server response), **metro** (your path is a subway line) and **heist** (a ransom note). Every one shows the folder, branch, Python or Node, the clock and the error. Make **your own** with `dotcom theme create`.
 - **Auto themes** that switch between a day and a night theme by the clock.
 
 **Screensavers**
@@ -298,7 +298,7 @@ The branch shows the moment the prompt does; `✱ ↑ ↓` fill in a blink later
 | `arcade` | a coin-op game: working commands score 100, a failure costs a life, three in a row is GAME OVER |
 | `blueprint` | a technical drawing: the prompt is a framed title block, slow commands get a `├── 3.2s ──┤` dimension line, failures are revision notes |
 | `metro` | your path is a subway line, one station per folder; the branch names the line, uncommitted work is `✱ minor delays`, a failure suspends service |
-| `heist` | ransom-note red, black and white: your folder spelled in cut-out letters, a failure trips the alarm |
+| `heist` | ransom-note red, black and white: your folder on a cut-out scrap of paper, a failure trips the alarm |
 | `spreadsheet` | every prompt is a numbered row of cells, a failure is a `#VALUE!` cell, and you type into the formula bar |
 | `vitals` | a heart monitor: each command is a beat (a failure breaks the rhythm), with CPU, memory and battery |
 | `mission` | mission control: the repo is the mission, the folder the stage, the branch the vehicle; slow commands report `T+3.2s`, failures are an ABORT |

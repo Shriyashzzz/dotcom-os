@@ -407,24 +407,18 @@ _dotcom_preview_metro() {
 }
 
 # ── heist: ransom-note red, black and white ───────────────────────────────
-#   ◣ TARGET [s][r][c] in dotcom-os   ✂ main ✱ ↑2   node 22          2:05pm
+#   ◣ TARGET [ src ] in dotcom-os   ✂ main ✱ ↑2   node 22          2:05pm
 #    ALARM TRIPPED ◢ 500 server error
 #   ◣
 
 _dotcom_layout_heist() {
   local -A c=("${(@kv)_dotcom_color}") fl=("${(@kv)_dotcom_fl}")
-  local p='' left right='' name
-  local -i i
+  local p='' left right=''
   _dotcom_lay_dir
   left="%F{${c[error]}}◣%f%B%K{${fl[chip]}}%F{#ffffff} TARGET %k%f%b "
-  # the folder you're in, cut out of mismatched scraps of paper
-  name=${_dotcom_dir_here//\%\%/%}
-  if (( ${#name} <= 24 )); then
-    local -a paper=('#ffffff' "${fl[chip]}" "${fl[scrap]}") ink=("${c[bg]}" '#ffffff' '#ffffff')
-    typeset -ga _dotcom_lay_scraps=("${(@s::)name}")
-    for (( i = 1; i <= ${#_dotcom_lay_scraps}; i++ )); do
-      left+="%B%K{${paper[(i - 1) % 3 + 1]}}%F{${ink[(i - 1) % 3 + 1]}}"'${_dotcom_lay_scraps['$i']//\%/%%}'"%k%f%b"
-    done
+  # the folder you're in, on one scrap of paper cut from a magazine
+  if (( ${#_dotcom_dir_here} <= 24 )); then
+    left+="%B%K{#ffffff}%F{${c[bg]}} "'${_dotcom_dir_here}'" %k%f%b"
   else
     left+="%B%F{${c[dir]}}"'${_dotcom_dir_here}'"%f%b"
   fi
@@ -440,7 +434,7 @@ _dotcom_layout_heist() {
 }
 
 _dotcom_preview_heist() {
-  REPLY="%F{$v[10]}◣%B%K{#c8101b}%F{#ffffff} TARGET %K{#ffffff}%F{$v[1]}c%K{#c8101b}%F{#ffffff}o%K{#3a3a3a}d%K{#ffffff}%F{$v[1]}e%K{$v[1]}%b %F{$v[7]}✂ main%f"
+  REPLY="%F{$v[10]}◣%B%K{#c8101b}%F{#ffffff} TARGET %k%f %K{#ffffff}%F{$v[1]} code %k%b %F{$v[7]}✂ main%f"
 }
 
 # ── spreadsheet: every prompt is a row of cells ───────────────────────────

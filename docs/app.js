@@ -463,7 +463,7 @@ function renderTheme(name) {
       timer: [span(dim, "⌁ in and out in "), span(text, "42.0s")],
       prompt: [
         span(error, "◣"), span("#ffffff", " TARGET ", true, "#c8101b"), span(fg, " "),
-        ..."startup".split("").map((ch, i) => span(["#0d0d0d", "#ffffff", "#ffffff"][i % 3], ch, true, ["#ffffff", "#c8101b", "#3a3a3a"][i % 3])),
+        span("#0d0d0d", " startup ", true, "#ffffff"),
         span(dim, " in code"), span(text, "   ✂ main ✱ ↑2", true), span(dim, "   node 22.11"),
       ],
       arrow: "◣ ",

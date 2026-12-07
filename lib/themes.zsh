@@ -112,7 +112,7 @@ typeset -gA _dotcom_theme_flavor=(
   arcade    'layout=arcade|arrow=▶|tidy=▶|lost=#8a85a8|err={code} {text}|timer=TIME {t}|typo=unknown move: {cmd} (404)'
   blueprint 'layout=blueprint|arrow=└▶|tidy=└▶|err={code} {text}|typo=part not found: {cmd} (404)'
   metro     'layout=metro|arrow=→|tidy=→|lines=#ff9f1c #3fa9ff #e84fa0 #f2c230 #9b6bff|err={code} {text}|timer=⏲ {t} between stations|typo=no such station: {cmd} (404)'
-  heist     'layout=heist|arrow=◣|tidy=◣|chip=#c8101b|scrap=#3a3a3a|err={code} {text}|timer=⌁ in and out in {t}|typo=no such target: {cmd} (404)'
+  heist     'layout=heist|arrow=◣|tidy=◣|chip=#c8101b|err={code} {text}|timer=⌁ in and out in {t}|typo=no such target: {cmd} (404)'
   spreadsheet 'layout=spreadsheet|arrow=fx =|tidy=fx =|head=#2a2d33|grid=#6b7380|sel=#1f3b2c|bad=#3d1f22|err={code} {text}|timer==DURATION() → {t}|typo=#NAME? {cmd} (404)'
   vitals    'layout=vitals|arrow=♥|tidy=♥|meters=#ffc857|err={code} {text}|timer=⌁ {t}|typo=no pulse: {cmd} (404)'
   mission   'layout=mission|arrow=▸|tidy=▸|abort=#d93a2f|rule=#56658a|err=exit {code} · {text}|timer=T+{t} · NOMINAL|typo=unknown procedure: {cmd} (404)'
